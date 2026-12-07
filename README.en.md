@@ -4,7 +4,7 @@
 
 <h1 align="center">StudyDesk</h1>
 
-<p align="center">Use AI to study a whole course at your own pace. Turn your materials into lessons and practice, then come back when it’s time to review.</p>
+<p align="center">Study at your own pace with your own materials and your choice of AI. StudyDesk keeps your lessons, questions and review schedule together on your PC.</p>
 
 <p align="center">
   <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>Windows installer</strong></a> ·
@@ -15,6 +15,8 @@
 
 <p align="center"><sub>Windows 11 x64 · RC7 preview · Unsigned</sub></p>
 
+You can start with the sample course without a key. For your own course, connect ChatGPT via Codex, Claude, DeepSeek, Gemini or a local model.
+
 <picture>
   <source media="(max-width: 620px)" srcset="docs/readme/today-narrow.png">
   <img src="docs/readme/today.png" width="100%" alt="The Today view shows what to study next, time estimates and the exam calendar.">
@@ -22,41 +24,49 @@
 
 *The Today view with sample courses. The screenshots show the current source build. The RC7 download still has the previous icon.*
 
-## Pick up where you left off
+## Start with a chapter
 
-You ask AI to walk you through a problem. Every step makes sense. A few days later, with the solution out of sight, you’re stuck on the first line again.
+If you're following a class, pick the pages your lecturer covered this week. If you're teaching yourself, start with a chapter you've been meaning to read. StudyDesk accepts PDFs, Word documents (.docx), PowerPoint slides (.pptx), EPUB books, images and plain text. Check formulas and diagrams against the original, especially on scanned pages.
 
-StudyDesk keeps the lesson, your questions and your practice history together. When you open it tomorrow, you can see which topic comes next and which problems are due for another try.
+AI turns the material into lessons, practice questions and flashcards. The [course overview](docs/readme/course.png) shows how the topics fit together. Add an exam date to spread the work over the days you have left. Today’s plan shows what’s due and roughly how long it will take.
 
-## Studying a course in StudyDesk
+### Ask about the line that lost you
 
-**Start with your own materials.** Whether you’re following a class or teaching yourself, choose the pages you want to cover in a PDF. AI turns them into lessons, practice questions and flashcards. Set an exam date or deadline to spread the work across the time you have. The [course overview](docs/readme/course.png) shows the topics and suggests where to start.
+The diagram says 150°, but the next line uses 30°. Select the line, right-click and ask the [tutor beside the lesson](docs/readme/lesson.png), "Where did 30° come from? Give me a hint and let me try the rest."
 
-**Ask about the exact step that lost you.** In the sample trigonometry lesson, the diagram shows an angle of 150°. Why does the calculation use 30°? Select the relevant passage, right-click and ask the tutor for a hint. The diagram stays in view while you work it out. Each course can have several conversations, with separate drafts and attachments.
+You can keep a separate conversation for another solution. Each thread saves its history, drafts and attachments. You can change models mid-conversation and adjust reasoning effort on models that support it.
 
-[See the lesson and tutor side by side](docs/readme/lesson.png)
+### Find out what you remember
 
-**Try again without the explanation.** When a missed question comes due, solve it before opening the hint. You can also mix chapters so you have to decide which method applies without the chapter heading giving it away.
+A chapter title can give away which formula to use. Mix missed questions from several chapters and try them again without hints. Practice also includes matching, ordering, fill-in-the-blank and written questions.
 
-## Practice under exam conditions
+For flashcards, rate how well you remembered each answer. StudyDesk uses FSRS to schedule the next review. The statistics page shows when you've studied and how you're doing by topic.
 
-Choose the topics, question types and marks. If you have a past paper, use it as a reference for a new one. A separate AI review checks the questions, answers and explanations against your instructions. A single question can be regenerated without replacing the rest of the paper. Difficulty and grading are estimates, so check them against your course materials.
+### Make a practice exam
 
-## Try it with a sample course
+Choose the topics, question types and marks. If you have a past paper, AI can use it as a guide to write new questions at a similar difficulty. A separate AI review checks the answers, explanations and your instructions. You can replace one question and keep the rest. Check disputed answers against your sources. Difficulty and grading are estimates.
 
-Open the sample course to read a lesson and try an exercise before connecting an AI service. To generate your own course, choose a provider in Settings.
+## Choose your AI in Settings
 
-You can study in Chinese or English. In bilingual mode, StudyDesk asks the model to keep questions and final answers in English and explain the reasoning in Chinese. The interface language is independent.
+| What you already use | How to connect |
+| --- | --- |
+| ChatGPT, Claude or OpenCode | Set up Codex CLI, Claude Code or OpenCode on your computer and sign in or configure the provider there. Access depends on your account. |
+| An API key | Choose DeepSeek, Google Gemini, OpenAI, Anthropic, OpenRouter, Xiaomi MiMo, Mistral, Groq, xAI or OpenCode Zen. You can also enter a custom OpenAI-compatible endpoint and model. |
+| A model on your PC | Start Ollama or LM Studio and choose an available model. Memory requirements vary by model. |
 
-[User guide in Chinese](StudyDesk-Guide.txt)
+StudyDesk is free and comes without AI credits. API use may cost extra. These are connection options in the app. Model capabilities vary, especially for images and long documents.
+
+You can set the interface and study languages separately. Choose Chinese, English or bilingual study. Bilingual mode asks AI to write questions and final answers in English and explain the reasoning in Chinese.
+
+## Take your work with you
+
+Export a library backup in Settings before moving to another PC. Restoring it creates a new library with your courses, progress, tutor conversations, drafts and draft attachments. Check paused tasks and reconnect your AI provider if needed. See the [backup and installation guide](StudyDesk-Guide.txt).
 
 ## Installation and privacy
 
 Run the installer or extract the entire portable ZIP and open `StudyDesk/StudyDesk.exe`. Both use the same default library. RC7 has no Windows publisher signature. Compare `Get-FileHash` output with the [published checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/SHA256SUMS.txt). Keep Windows protection enabled if the file is blocked.
 
 StudyDesk stores courses and progress on your PC. Back up the library before upgrading and keep the unencrypted ZIP private. When you use cloud AI, the provider may receive lecture excerpts, attachments, answers and chat history. Only use material you have permission to share.
-
-StudyDesk includes no AI credits. ChatGPT sign-in depends on your local Codex setup and account eligibility. You can also configure an OpenAI-compatible service. API charges may apply.
 
 ## Project and support
 
