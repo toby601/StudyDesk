@@ -4,7 +4,7 @@
 
 <h1 align="center">StudyDesk</h1>
 
-<p align="center">A Windows study app for students who take classes in English and prefer explanations in Chinese.</p>
+<p align="center">Use AI to study a whole course at your own pace. Turn your materials into lessons and practice, then come back when it’s time to review.</p>
 
 <p align="center">
   <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>Windows installer</strong></a> ·
@@ -16,27 +16,39 @@
 <p align="center"><sub>Windows 11 x64 · RC7 preview · Unsigned</sub></p>
 
 <picture>
-  <source media="(max-width: 620px)" srcset="docs/readme/lesson-narrow.png">
-  <img src="docs/readme/lesson.png" width="100%" alt="Reference angles in the built-in trigonometry course. The diagram shows a 150° angle and its 30° reference angle.">
+  <source media="(max-width: 620px)" srcset="docs/readme/today-narrow.png">
+  <img src="docs/readme/today.png" width="100%" alt="The Today view shows what to study next, time estimates and the exam calendar.">
 </picture>
 
-*The built-in trigonometry lesson in the current source build. [Open the wide view with the tutor](docs/readme/lesson.png). RC7 uses the earlier icon.*
+*The Today view with sample courses. The screenshots show the current source build. The RC7 download still has the previous icon.*
 
-## Why keep the question in English?
+## Pick up where you left off
 
-Suppose you can translate *terminal side* but still can’t tell which line it refers to. In the lesson above, you can select the phrase, right-click and ask the tutor in Chinese why the reference angle is 30° when the original angle is 150°. The draft in the screenshot hasn’t been sent.
+You ask AI to walk you through a problem. Every step makes sense. A few days later, with the solution out of sight, you’re stuck on the first line again.
 
-StudyDesk keeps the lesson open while you ask follow-up questions. In bilingual mode, the AI is asked to write questions and final answers in English and explain the reasoning in Chinese. You can also study entirely in English or Chinese. The interface language is a separate setting.
+StudyDesk keeps the lesson, your questions and your practice history together. When you open it tomorrow, you can see which topic comes next and which problems are due for another try.
 
-## From a lecture to a review session
+## Studying a course in StudyDesk
 
-Start with the sample course if you want to try the reader and exercises before connecting an AI provider. To study your own material, select a PDF and the pages you need. Your chosen model uses that material to generate a course.
+**Start with your own materials.** Whether you’re following a class or teaching yourself, choose the pages you want to cover in a PDF. AI turns them into lessons, practice questions and flashcards. Set an exam date or deadline to spread the work across the time you have. The [course overview](docs/readme/course.png) shows the topics and suggests where to start.
 
-- **While reading**, keep separate conversations for different questions in the same course. Each thread remembers its history, unsent drafts and attachments. Model and reasoning options vary by provider.
-- **After practice**, return to missed questions when they’re due or mix chapters for a review session. Try the question again before looking at the explanation.
-- **Before an exam**, choose the topics, question types and marks. A past paper can guide generation. A second AI pass checks the proposed questions and answers and can regenerate individual items. Check the results against your course material, especially the difficulty and scoring.
+**Ask about the exact step that lost you.** In the sample trigonometry lesson, the diagram shows an angle of 150°. Why does the calculation use 30°? Select the relevant passage, right-click and ask the tutor for a hint. The diagram stays in view while you work it out. Each course can have several conversations, with separate drafts and attachments.
 
-[View the sample course overview](docs/readme/course.png) · [Read the Chinese user guide](StudyDesk-Guide.txt)
+[See the lesson and tutor side by side](docs/readme/lesson.png)
+
+**Try again without the explanation.** When a missed question comes due, solve it before opening the hint. You can also mix chapters so you have to decide which method applies without the chapter heading giving it away.
+
+## Practice under exam conditions
+
+Choose the topics, question types and marks. If you have a past paper, use it as a reference for a new one. A separate AI review checks the questions, answers and explanations against your instructions. A single question can be regenerated without replacing the rest of the paper. Difficulty and grading are estimates, so check them against your course materials.
+
+## Try it with a sample course
+
+Open the sample course to read a lesson and try an exercise before connecting an AI service. To generate your own course, choose a provider in Settings.
+
+You can study in Chinese or English. In bilingual mode, StudyDesk asks the model to keep questions and final answers in English and explain the reasoning in Chinese. The interface language is independent.
+
+[User guide in Chinese](StudyDesk-Guide.txt)
 
 ## Installation and privacy
 
@@ -50,6 +62,6 @@ StudyDesk includes no AI credits. ChatGPT sign-in depends on your local Codex se
 
 [Report an issue](https://github.com/toby601/StudyDesk/issues) · [Report a vulnerability privately](SECURITY.md) · [Build from source](PUBLIC_BUILD.md) · [Contribute](CONTRIBUTING.md)
 
-StudyDesk is an independent modification of [Aula](https://github.com/luumlabs/aula) © 2026 Luum Labs, without upstream endorsement. StudyDesk contributors added bilingual study, tutor conversations, exam generation, review and backup workflows. RC7 was released on 7 December 2026. The icon and interface labels in the source tree were updated on 8 December 2026.
+StudyDesk is an independent modification of [Aula](https://github.com/luumlabs/aula) © 2026 Luum Labs, without upstream endorsement. StudyDesk contributors added tutor conversations, exam generation, review, backups and bilingual study. RC7 was released on 7 December 2026. The icon and interface labels in the source tree were updated on 8 December 2026.
 
 [AGPL-3.0-only](LICENSE.md) · [Additional terms](NOTICE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
