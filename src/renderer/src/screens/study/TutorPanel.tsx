@@ -158,7 +158,7 @@ export function TutorPanel({ screenKey, course }: { screenKey: string; course: s
     <div className="pt-3">
       <div className="mb-1 flex items-center gap-2 text-text">
         <AulaMark size={24} state={emptyMark} hover />
-        <span className="font-serif text-[calc(16rem/15)] font-medium">Aula</span>
+        <span className="font-serif text-[calc(16rem/15)] font-medium">StudyDesk</span>
       </div>
       <p className="pl-[32px] font-serif text-[calc(15.5rem/15)] leading-[1.55] text-text2">{t('tutorEmpty')}</p>
       <IdeaList ideas={quick} onPick={ask} className="mt-5 ml-[32px]" />

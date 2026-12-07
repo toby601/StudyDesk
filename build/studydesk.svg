@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>StudyDesk</title>
+  <defs>
+    <linearGradient id="clay" x1=".22" y1="0" x2=".76" y2="1">
+      <stop stop-color="#d77349"/><stop offset=".54" stop-color="#b8502d"/><stop offset="1" stop-color="#92391f"/>
+    </linearGradient>
+    <linearGradient id="paper">
+      <stop stop-color="#fffdf9"/><stop offset=".87" stop-color="#faf4e8"/><stop offset="1" stop-color="#edddc8"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="url(#clay)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" stroke="#fffdf9" stroke-opacity=".18" fill="none"/>
+  <path fill="#762d19" opacity=".56" d="M18 40Q42 37 64 49Q86 37 110 40V96Q86 94 64 104Q42 94 18 96Z"/>
+  <path fill="#edd0af" d="M18 37Q42 35 64 46Q86 35 110 37V92Q86 90 64 101Q42 90 18 92Z"/>
+  <path fill="url(#paper)" d="M22 29Q43 27 62 39V95Q43 84 22 85Z"/>
+  <path fill="#fffdf9" d="M66 39Q84 27 106 29V85Q85 84 66 95Z"/>
+  <path fill="#b8502d" d="M82 31Q88 29 95 29V61L88.5 56L82 63Z"/>
+</svg>

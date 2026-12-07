@@ -125,7 +125,7 @@ export function Sidebar({ todayCount = 0 }: { todayCount?: number }) {
       aria-label="Aula"
     >
       <div className={cx('drag flex h-[52px] shrink-0 items-center px-3', isMac ? 'justify-end' : 'justify-between pl-4')}>
-        {!isMac && !collapsed && <span className="t-headline font-serif text-[17px] font-medium tracking-[-0.2px]">Aula</span>}
+        {!isMac && !collapsed && <span className="t-headline font-serif text-[17px] font-medium tracking-[-0.2px]">StudyDesk</span>}
         {/* plegada, el botón pasa a la barra superior (en macOS aquí están los semáforos de la ventana) */}
         {!collapsed && <SidebarToggle />}
       </div>

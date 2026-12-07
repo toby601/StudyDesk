@@ -1,45 +1,55 @@
 <p align="center">
-  <img src="resources/icon.png" width="76" height="76" alt="">
+  <img src="resources/icon.png" alt="" width="88" height="88">
 </p>
+
 <h1 align="center">StudyDesk</h1>
-<p align="center"><strong>Read the question in English. Work through the reasoning in Chinese.</strong></p>
-<p align="center">Turn lecture notes into lessons, practice and scheduled review on Windows.</p>
+
+<p align="center">A Windows study app for students who take classes in English and prefer explanations in Chinese.</p>
+
 <p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>Download for Windows</strong></a>　·　
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Windows-x64-0.3.0-rc.7.zip">Portable ZIP</a><br>
-  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.7">Release notes</a>　·　
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>Windows installer</strong></a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Windows-x64-0.3.0-rc.7.zip">Portable ZIP</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.7">Release notes</a> ·
   <a href="README.md">简体中文</a>
 </p>
-<p align="center"><sub>Windows 11 x64 · RC7 preview · AGPL-3.0-only</sub></p>
+
+<p align="center"><sub>Windows 11 x64 · RC7 preview · Unsigned</sub></p>
 
 <picture>
-  <source media="(max-width: 620px)" srcset="docs/readme/gas-mobile.png">
-  <img src="docs/readme/gas.png" width="100%" alt="Bilingual example. A sealed gas at 90 kPa is compressed from 30 to 20 mL at constant temperature. Boyle’s law gives a final pressure of 135 kPa.">
+  <source media="(max-width: 620px)" srcset="docs/readme/lesson-narrow.png">
+  <img src="docs/readme/lesson.png" width="100%" alt="Reference angles in the built-in trigonometry course. The diagram shows a 150° angle and its 30° reference angle.">
 </picture>
 
-## Try a lesson
+*The built-in trigonometry lesson in the current source build. [Open the wide view with the tutor](docs/readme/lesson.png). RC7 uses the earlier icon.*
 
-1. **Open the sample course.** Run the installer or extract the entire portable ZIP and open `StudyDesk/StudyDesk.exe`. You can explore the built-in sample before connecting an AI provider.
-2. **Choose your study language.** Set the interface language separately. Choose Chinese, English or bilingual study. In bilingual mode, the question and final answer stay in English, with the reasoning in Chinese.
-3. **Bring a PDF.** Connect your AI provider in Settings. Choose the pages you want to study and generate a course. Select a confusing phrase such as *at constant temperature*, then right-click to ask the tutor why it matters.
-4. **Come back to mistakes.** Work through a practice set and retry missed questions when they come due. You can also review early or mix chapters.
+## Why keep the question in English?
 
-## Study tools
+Suppose you can translate *terminal side* but still can’t tell which line it refers to. In the lesson above, you can select the phrase, right-click and ask the tutor in Chinese why the reference angle is 30° when the original angle is 150°. The draft in the screenshot hasn’t been sent.
 
-- **Tutor conversations** — Keep separate threads for different topics in a course. Drafts and attachments survive restarts. Model and reasoning controls depend on the provider.
-- **Mock exams** — Choose chapters, question types and marks. Supply a reference paper to guide generation and review individual questions before use.
-- **Library backups** — Export your progress and tutor history before upgrading. Both Windows packages use the same default library.
+StudyDesk keeps the lesson open while you ask follow-up questions. In bilingual mode, the AI is asked to write questions and final answers in English and explain the reasoning in Chinese. You can also study entirely in English or Chinese. The interface language is a separate setting.
 
-## Before installing
+## From a lecture to a review session
 
-RC7 has no Windows publisher signature. Compare the installer’s SHA-256 with the [release checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/SHA256SUMS.txt) using `Get-FileHash`. If Windows blocks the file, keep security protections enabled. The signed update manifest verifies the expected installer digest. Online checks are optional and do not install updates.
+Start with the sample course if you want to try the reader and exercises before connecting an AI provider. To study your own material, select a PDF and the pages you need. Your chosen model uses that material to generate a course.
 
-AI providers may charge fees and receive document excerpts, answers, attachments and conversation history. Only share material you have permission to process. Check generated answers and keep unencrypted backup ZIPs private.
+- **While reading**, keep separate conversations for different questions in the same course. Each thread remembers its history, unsent drafts and attachments. Model and reasoning options vary by provider.
+- **After practice**, return to missed questions when they’re due or mix chapters for a review session. Try the question again before looking at the explanation.
+- **Before an exam**, choose the topics, question types and marks. A past paper can guide generation. A second AI pass checks the proposed questions and answers and can regenerate individual items. Check the results against your course material, especially the difficulty and scoring.
 
-[Chinese user guide](StudyDesk-Guide.txt) · [Report an issue](https://github.com/toby601/StudyDesk/issues) · [Report a vulnerability privately](SECURITY.md)
+[View the sample course overview](docs/readme/course.png) · [Read the Chinese user guide](StudyDesk-Guide.txt)
 
-## Build and license
+## Installation and privacy
 
-[Build instructions](PUBLIC_BUILD.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [AGPL-3.0-only](LICENSE.md) · [Additional terms](NOTICE.md)
+Run the installer or extract the entire portable ZIP and open `StudyDesk/StudyDesk.exe`. Both use the same default library. RC7 has no Windows publisher signature. Compare `Get-FileHash` output with the [published checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/SHA256SUMS.txt). Keep Windows protection enabled if the file is blocked.
 
-StudyDesk is an independent modification of [Aula](https://github.com/luumlabs/aula) © 2026 Luum Labs, without upstream endorsement. Modified on 2026-12-07 by StudyDesk contributors. Changes include bilingual learning, tutor sessions, mock exams, review, backups and Windows distribution. The media test uses a locally synthesized 11.6-second 440 Hz tone.
+StudyDesk stores courses and progress on your PC. Back up the library before upgrading and keep the unencrypted ZIP private. When you use cloud AI, the provider may receive lecture excerpts, attachments, answers and chat history. Only use material you have permission to share.
+
+StudyDesk includes no AI credits. ChatGPT sign-in depends on your local Codex setup and account eligibility. You can also configure an OpenAI-compatible service. API charges may apply.
+
+## Project and support
+
+[Report an issue](https://github.com/toby601/StudyDesk/issues) · [Report a vulnerability privately](SECURITY.md) · [Build from source](PUBLIC_BUILD.md) · [Contribute](CONTRIBUTING.md)
+
+StudyDesk is an independent modification of [Aula](https://github.com/luumlabs/aula) © 2026 Luum Labs, without upstream endorsement. StudyDesk contributors added bilingual study, tutor conversations, exam generation, review and backup workflows. RC7 was released on 7 December 2026. The icon and interface labels in the source tree were updated on 8 December 2026.
+
+[AGPL-3.0-only](LICENSE.md) · [Additional terms](NOTICE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
