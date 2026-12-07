@@ -373,6 +373,8 @@
     "switchLibrary": "Switch libraries?",
     "switchHint": "Your current library is retained. Restart to open the selected library. You can switch back here.",
     "restartLibrary": "Restart and switch",
+    "vaultNotes": "Export Markdown course notes",
+    "vaultPlugin": "Run export plugin (JSON)",
     "exportAll": "Export everything",
     "deleteAll": "Delete all data",
     "deleteConfirm": "Delete all your courses, progress and settings?",

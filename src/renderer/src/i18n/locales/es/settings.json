@@ -373,6 +373,8 @@
     "switchLibrary": "¿Cambiar biblioteca?",
     "switchHint": "Se conserva la biblioteca actual. Puedes volver aquí tras reiniciar.",
     "restartLibrary": "Reiniciar y cambiar",
+    "vaultNotes": "Exportar notas en Markdown",
+    "vaultPlugin": "Ejecutar complemento de exportación (JSON)",
     "exportAll": "Exportar todo",
     "deleteAll": "Eliminar todos los datos",
     "deleteConfirm": "¿Eliminar todos tus cursos, progreso y ajustes?",

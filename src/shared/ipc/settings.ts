@@ -7,6 +7,7 @@ declare module './contract' {
     /** Los idiomas preferidos del sistema («de-DE», «en-US»…): con «Idioma de los cursos nuevos» en «auto» manda el primero que Aula escribe. */
     'settings.systemLanguages': { args: void; result: string[] }
     /** «Exportar todo»: elige dónde y guarda un .zip de la carpeta de datos (sin claves ni cookies). null = cancelado. */
+    'data.vault': { args: { custom: boolean }; result: { path: string; count: number } | null }
     'data.libraries': { args: void; result: { current: string; ids: string[] } }
     'data.restoreLibrary': { args: void; result: string | null }
     'data.selectLibrary': { args: { id: string }; result: void }

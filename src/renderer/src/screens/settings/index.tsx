@@ -386,6 +386,15 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
   const { t } = useTranslation(['settings', 'common'])
   const [confirm, setConfirm] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [savingVault, setSavingVault] = useState(false)
+  const saveVault = async (custom: boolean) => {
+    setSavingVault(true)
+    try {
+      const result = await api.invoke('data.vault', { custom })
+      if (result) toast.success(t('data.exported'), result.path)
+    } catch (e) { toast.error((e as Error).message) }
+    finally { setSavingVault(false) }
+  }
   const [library, setLibrary] = useState<string | null>(null)
   const [restoring, setRestoring] = useState(false)
   const { data: libs, reload: reloadLibs } = useRpc('data.libraries', undefined, { skip: api.remote })
@@ -421,6 +430,8 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
           <Button size="md" icon={<Icon name="folder-open" size={15} />} onClick={() => info && void api.invoke('app.showItemInFolder', { path: info.dataPath + '/settings.json' })}>
             {t('data.openFolder')}
           </Button>
+          <Button size="md" disabled={savingVault} onClick={() => void saveVault(false)}>{t('data.vaultNotes')}</Button>
+          <Button size="md" disabled={savingVault} onClick={() => void saveVault(true)}>{t('data.vaultPlugin')}</Button>
           <Button size="md" loading={exporting} icon={<Icon name="archive" size={15} />} onClick={() => void exportAll()}>
             {t('data.exportAll')}
           </Button>

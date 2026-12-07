@@ -1,3 +1,4 @@
+import { exportVault, recipe, standard } from '@main/services/vault'
 import { app, BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
 import { extname, join } from 'node:path'
 import { handle, emit } from '../rpc'
@@ -32,6 +33,26 @@ export function register(): void {
   handle('settings.systemLanguages', () => systemLanguages())
 
   const base = process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk')
+  handle('data.vault', async (args, ctx) => {
+    if (ctx.remote || typeof args?.custom !== 'boolean') throw invalidArgs('Desktop only')
+    let plugin = standard
+    if (args.custom) {
+      const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk plugin', extensions: ['json'] }] })
+      if (pick.canceled || !pick.filePaths[0]) return null
+      plugin = await recipe(pick.filePaths[0])
+    }
+    const zh = app.getLocale().startsWith('zh')
+    const answer = await dialog.showMessageBox({
+      type: 'question', defaultId: 0, cancelId: 0,
+      buttons: zh ? ['取消', '选择保存位置'] : ['Cancel', 'Choose destination'],
+      message: zh ? '导出当前资料库中所有课程的标题和以下内容？' : 'Export all course titles and the following fields?',
+      detail: [plugin.id, plugin.format, ...plugin.sections.map(k => zh ? { topics: '主题与摘要', objectives: '学习目标', glossary: '术语表' }[k] : k)].join(' · ')
+    })
+    if (answer.response !== 1) return null
+    const target = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+    if (target.canceled || !target.filePaths[0]) return null
+    return exportVault(paths.root(), target.filePaths[0], plugin)
+  })
   handle('data.libraries', () => {
     const ids = libraries(base)
     return { current: ids.find(id => join(base + '-libraries', id) === paths.root()) ?? '', ids }
