@@ -53,6 +53,7 @@ jobs:
            bool ok=false;
            EnumWindows((h,l)=>{
            uint id;GetWindowThreadProcessId(h,out id);
+           if(id==pid && name=="#close"){ok=PostMessage(h,16,IntPtr.Zero,IntPtr.Zero);return !ok;}
            if(id==pid)EnumChildWindows(h,(c,x)=>{
            if(!IsWindowEnabled(c))return true;
            var b=new StringBuilder(180);SendMessage(c,13,(IntPtr)180,b);
@@ -95,5 +96,6 @@ jobs:
           Press $helper.Id '#ok'
           Start-Sleep 6
           if((Test-Path $key) -or (Test-Path $exe) -or ($links|Where-Object {Test-Path $_}) -or !(Test-Path "$env:STUDYDESK_HOME/Packs/welcome-aula")){throw 'Incomplete uninstall or data loss'}
-          Press $helper.Id '#ok'
+          $helper.Refresh()
+          if(!$helper.HasExited){ [void][UI]::Click($helper.Id,'#close'); if(!$helper.WaitForExit(10000)){throw 'Completion dialog did not close'} }
           Write-Host 'Normal uninstall, shortcut cleanup and library retention passed'
