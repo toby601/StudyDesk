@@ -1,6 +1,6 @@
 // Proceso principal de Aula.
 import { app, BrowserWindow, protocol, session } from 'electron'
-import { join } from 'node:path'
+import { join, basename, sep } from 'node:path'
 import electronLog from 'electron-log/main'
 import { emit, installRpc, setTrustedPage } from './electron/rpc'
 import { createMainWindow, getMainWindow, isAppURL } from './electron/window'
@@ -8,6 +8,7 @@ import { guardHiddenWindows, reveal, windowsAlwaysHidden } from './electron/visi
 import { registerAllHandlers } from './electron/handlers'
 import { remoteInitPromise } from './electron/handlers/remote'
 import { installShutdownCoordinator } from './electron/shutdown'
+import { mkdirSync } from 'node:fs'
 import { libraryRoot } from './services/settings/libraryBackup'
 import { setDataRoot, paths } from './services/paths'
 import { setPackaged } from './services/runtime'
@@ -56,9 +57,13 @@ if (serverMode) {
 // los servicios no importan Electron: así saben si es la app instalada (sin atajos de desarrollo)
 setPackaged(app.isPackaged)
 // Carpeta de datos: la misma que la app Swift (~/Library/Application Support/Aula) o $AULA_HOME.
-const dataRoot = libraryRoot(process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk'))
-app.setPath('userData', dataRoot)
-setDataRoot(dataRoot)
+const baseProfile = process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk')
+const dataRoot = libraryRoot(baseProfile)
+const profile = dataRoot === baseProfile || dataRoot.startsWith(baseProfile + '-libraries' + sep)
+  ? dataRoot : join(baseProfile + '-profiles', basename(dataRoot))
+mkdirSync(profile, { recursive: true })
+app.setPath('userData', profile)
+setDataRoot(dataRoot, profile)
 // una sola instancia: la segunda solo avisa a la primera (y nunca toca la carpeta de datos)
 const primaryInstance = app.requestSingleInstanceLock()
 // «Borrar todos los datos» se completa aquí, antes de abrir nada de la carpeta (y solo en la instancia que tiene el cerrojo)

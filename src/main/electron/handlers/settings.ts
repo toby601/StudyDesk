@@ -4,8 +4,8 @@ import { extname, join } from 'node:path'
 import { handle, emit } from '../rpc'
 import { paths } from '@main/services/paths'
 import { log } from '@main/services/log'
-import { existsSync, readFileSync, unlinkSync } from 'node:fs'
-import { backupLibrary, chooseLibrary, libraries, restoreLibrary } from '@main/services/settings/libraryBackup'
+import { mkdtempSync, rmSync, realpathSync, existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { location, backupLibrary, chooseLibrary, libraries, restoreLibrary } from '@main/services/settings/libraryBackup'
 import { scheduleDataWipe } from '@main/services/settings/data'
 import { getSettings, updateSettings, onSettingsChange } from '@main/services/settings'
 import { invalidArgs } from '@main/services/errors'
@@ -55,7 +55,23 @@ export function register(): void {
   })
   handle('data.libraries', () => {
     const ids = libraries(base)
-    return { current: ids.find(id => join(base + '-libraries', id) === paths.root()) ?? '', ids }
+    const locations = Object.fromEntries(ids.map(id => [id, location(base, id)]))
+    return { current: ids.find(id => locations[id] === paths.root()) ?? '', ids, locations }
+  })
+  handle('data.copyLibrary', async (_, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    const pick = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+    if (pick.canceled || !pick.filePaths[0]) return null
+    const dest = realpathSync(pick.filePaths[0])
+    const source = realpathSync(paths.root())
+    if (dest === source || dest.startsWith(join(source, '/'))) throw Error('Choose a folder outside the current library')
+    const temp = mkdtempSync(join(app.getPath('temp'), 'StudyDesk-copy-'))
+    try {
+      const archive = join(temp, 'copy.zip')
+      const entries = await ctx.sender.executeJavaScript("Object.entries(localStorage).filter(([key]) => ['studydesk.composer.v1:', 'tutor.active.', 'studydesk.exam.v1:'].some(prefix => key.startsWith(prefix)))")
+      await backupLibrary(source, archive, entries)
+      return await restoreLibrary(base, archive, dest)
+    } finally { rmSync(temp, { recursive: true, force: true }) }
   })
   handle('data.restoreLibrary', async (_, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')

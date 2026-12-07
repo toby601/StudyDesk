@@ -398,10 +398,10 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
   const [library, setLibrary] = useState<string | null>(null)
   const [restoring, setRestoring] = useState(false)
   const { data: libs, reload: reloadLibs } = useRpc('data.libraries', undefined, { skip: api.remote })
-  const restore = async () => {
+  const restore = async (copy = false) => {
     setRestoring(true)
     try {
-      const id = await api.invoke('data.restoreLibrary')
+      const id = copy ? await api.invoke('data.copyLibrary') : await api.invoke('data.restoreLibrary')
       if (id) { void reloadLibs(); setLibrary(id) }
     } catch (err) { toast.error((err as Error).message) }
     finally { setRestoring(false) }
@@ -436,10 +436,12 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
             {t('data.exportAll')}
           </Button>
           <Button size="md" loading={restoring} onClick={() => void restore()}>{t('data.restoreZip')}</Button>
+          <Button size="md" loading={restoring} onClick={() => void restore(true)}>{t('data.copyLibrary')}</Button>
+          <p className="basis-full t-footnote text-text3 break-all">{info?.dataPath}</p>
           <p className="basis-full t-footnote text-text3">{t('data.backupHint')}</p>
           {!!libs?.ids.length && <select className="rounded-lg bg-fill2 p-2" aria-label={t('data.library')} value={libs.current} onChange={e => setLibrary(e.target.value)}>
             <option value="">{t('data.originalLibrary')}</option>
-            {libs.ids.map(id => <option key={id} value={id}>{t('data.library')} · {new Date(Number(id.split('-')[0])).toLocaleString()}</option>)}
+            {libs.ids.map(id => <option key={id} value={id}>{t('data.library')} · {libs.locations[id]}</option>)}
           </select>}
           <ConfirmDialog open={library !== null} title={t('data.switchLibrary')} description={t('data.switchHint')}
             confirmLabel={t('data.restartLibrary')} cancelLabel={t('common:cancel')} onClose={() => setLibrary(null)}

@@ -373,6 +373,7 @@
     "switchLibrary": "¿Cambiar biblioteca?",
     "switchHint": "Se conserva la biblioteca actual. Puedes volver aquí tras reiniciar.",
     "restartLibrary": "Reiniciar y cambiar",
+    "copyLibrary": "Copiar biblioteca a otra carpeta",
     "vaultNotes": "Exportar notas en Markdown",
     "vaultPlugin": "Ejecutar complemento de exportación (JSON)",
     "exportAll": "Exportar todo",

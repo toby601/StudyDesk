@@ -2,7 +2,7 @@ import { it, expect } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { backupLibrary, restoreLibrary } from './libraryBackup'
+import { backupLibrary, restoreLibrary, chooseLibrary, libraryRoot } from './libraryBackup'
 it('restored jobs stay paused, including fallback copies, without changing the original', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'restore-check-'))
   try {
@@ -20,5 +20,32 @@ it('restored jobs stay paused, including fallback copies, without changing the o
     expect(get('proactive.json').enabled).toBe(false)
     expect(existsSync(join(dest, 'automations.json.bak'))).toBe(false)
     expect(readFileSync(join(jobs, 'automations.json'), 'utf8')).toBe(data)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+it('switches to an independent copy and falls back when disconnected', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'desk-copy-'))
+  try {
+    const base = join(dir, 'original')
+    const folder = join(dir, 'external')
+    const archive = join(dir, 'copy.zip')
+    const file = join('Packs', 'demo', 'progress.json')
+    mkdirSync(join(base, 'Packs', 'demo'), { recursive: true })
+    writeFileSync(join(base, file), '{"score":1}')
+    writeFileSync(join(base, 'secrets.enc'), 'private')
+    await backupLibrary(base, archive, [])
+    const id = await restoreLibrary(base, archive, folder)
+    chooseLibrary(base, id)
+    const copy = libraryRoot(base)
+    expect(copy).toBe(join(folder, 'StudyDesk-' + id))
+    expect(existsSync(join(copy, 'secrets.enc'))).toBe(false)
+    expect(readFileSync(join(copy, file), 'utf8')).toBe('{"score":1}')
+    writeFileSync(join(copy, file), '{"score":2}')
+    chooseLibrary(base, '')
+    expect(readFileSync(join(libraryRoot(base), file), 'utf8')).toBe('{"score":1}')
+    chooseLibrary(base, id)
+    expect(readFileSync(join(libraryRoot(base), file), 'utf8')).toBe('{"score":2}')
+    rmSync(folder, { recursive: true })
+    expect(libraryRoot(base)).toBe(base)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

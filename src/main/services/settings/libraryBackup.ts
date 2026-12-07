@@ -11,15 +11,34 @@ import { includedInExport } from './data'
 const valid = (id: string) => /^\d{13}-[a-f0-9]{12}$/.test(id)
 const shelf = (base: string) => base + '-libraries'
 const marker = (base: string) => join(base, '.active-library')
+export function location(base: string, id: string) {
+  if (!valid(id)) return base
+  const ref = join(shelf(base), id + '.location')
+  if (!existsSync(ref)) return join(shelf(base), id)
+  const path = readFileSync(ref, 'utf8')
+  if (resolve(path) !== path || lstatSync(path).isSymbolicLink() ||
+      readFileSync(join(path, '.studydesk-id'), 'utf8') !== id) throw Error('Invalid library')
+  return path
+}
+
 export function libraries(base: string) {
   const folder = shelf(base)
   if (!existsSync(folder) || lstatSync(folder).isSymbolicLink()) return []
-  return readdirSync(folder, { withFileTypes: true }).filter(e => e.isDirectory() && valid(e.name) && existsSync(join(folder, e.name, 'settings.json'))).map(e => e.name).sort().reverse()
+  const ids = new Set<string>()
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const id = entry.isDirectory() ? entry.name : entry.name.replace(/\.location$/, '')
+    if (!valid(id)) continue
+    try {
+      const path = location(base, id)
+      if (lstatSync(path).isDirectory() && existsSync(join(path, 'settings.json'))) ids.add(id)
+    } catch { /* disconnected drive */ }
+  }
+  return [...ids].sort().reverse()
 }
 export function libraryRoot(base: string) {
   try {
     const id = readFileSync(marker(base), 'utf8')
-    if (libraries(base).includes(id)) return join(shelf(base), id)
+    if (libraries(base).includes(id)) return location(base, id)
   } catch { /* original library */ }
   return base
 }
@@ -68,8 +87,8 @@ export async function backupLibrary(root: string, dest: string, entries: unknown
     { name: 'StudyDesk.json', bytes: Buffer.from(JSON.stringify(manifest)) }, ...files
   ])
 }
-export async function restoreLibrary(base: string, archive: string) {
-  const folder = shelf(base)
+export async function restoreLibrary(base: string, archive: string, destination?: string) {
+  const folder = destination ?? shelf(base)
   mkdirSync(folder, { recursive: true })
   if (lstatSync(folder).isSymbolicLink()) throw Error('资料库目录不可用')
   const stage = mkdtempSync(join(folder, '.restore-'))
@@ -122,7 +141,13 @@ export async function restoreLibrary(base: string, archive: string) {
     rmSync(join(root, 'StudyDesk.json'))
     writeFileSync(join(root, 'draft-restore.json'), JSON.stringify(manifest.entries))
     const id = Date.now() + '-' + randomBytes(6).toString('hex')
-    renameSync(root, join(folder, id))
+    if (destination) {
+      mkdirSync(shelf(base), { recursive: true })
+      const target = join(folder, 'StudyDesk-' + id)
+      writeFileSync(join(root, '.studydesk-id'), id, { flag: 'wx' })
+      renameSync(root, target)
+      writeFileSync(join(shelf(base), id + '.location'), target, { flag: 'wx' })
+    } else renameSync(root, join(folder, id))
     return id
   } finally { rmSync(stage, { recursive: true, force: true }) }
 }

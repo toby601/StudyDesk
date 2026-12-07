@@ -9,7 +9,9 @@ let root: string | null = process.env.AULA_HOME || null
  * Fija la carpeta de datos y la deja solo para este usuario (0700): chats, memoria y cursos no los leen otros usuarios del
  * equipo (en Linux, ~/.config puede ser legible por todos). En Windows los permisos son otros (ACL del perfil).
  */
-export function setDataRoot(path: string): void {
+let privateRoot: string | undefined
+export function setDataRoot(path: string, profile = path): void {
+  privateRoot = profile
   root = path
   mkdirSync(path, { recursive: true, mode: 0o700 })
   restrictToOwner(path)
@@ -36,7 +38,7 @@ export function dataRoot(): string {
 export const paths = {
   root: () => dataRoot(),
   settings: () => join(dataRoot(), 'settings.json'),
-  secrets: () => join(dataRoot(), 'secrets.enc'),
+  secrets: () => join(privateRoot ?? dataRoot(), 'secrets.enc'),
   packs: () => join(dataRoot(), 'Packs'),
   pack: (id: string) => join(dataRoot(), 'Packs', id),
   assistant: () => join(dataRoot(), 'Assistant'),

@@ -373,6 +373,7 @@
     "switchLibrary": "切换资料库？",
     "switchHint": "当前资料库将保留。重启后打开所选资料库，可在这里切回。",
     "restartLibrary": "重启并切换",
+    "copyLibrary": "复制资料库到其他文件夹",
     "vaultNotes": "导出 Markdown 课程笔记",
     "vaultPlugin": "运行导出插件（JSON）",
     "exportAll": "导出全部数据",

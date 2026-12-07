@@ -373,6 +373,7 @@
     "switchLibrary": "Switch libraries?",
     "switchHint": "Your current library is retained. Restart to open the selected library. You can switch back here.",
     "restartLibrary": "Restart and switch",
+    "copyLibrary": "Copy library to another folder",
     "vaultNotes": "Export Markdown course notes",
     "vaultPlugin": "Run export plugin (JSON)",
     "exportAll": "Export everything",
