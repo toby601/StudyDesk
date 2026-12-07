@@ -1,0 +1,23 @@
+{
+  "hello": "把你的笔记变成一门课。",
+  "helloBody": "我是 StudyDesk。把笔记、课件或一个主题交给我，我会帮你准备备考用的课程、练习和闪卡。然后我们一起学。",
+  "name": "怎么称呼你？",
+  "namePlaceholder": "你的名字（选填）",
+  "start": "开始",
+  "aiTitle": "选择你要使用的 AI",
+  "aiBody": "使用你自己的 AI。可以连接已有账号、填写服务商的 API 密钥，或选择本机模型。之后可在设置中更换。",
+  "later": "稍后设置",
+  "continue": "继续",
+  "platformTitle": "你在用学习平台吗？",
+  "platformBody": "Canvas、Moodle、Classroom、Blackboard……只需登录一次，StudyDesk 就能导入你的日程和学习资料。此步可跳过。",
+  "platformSkip": "我不用学习平台",
+  "doneTitle": "准备就绪",
+  "doneBody": "新建一门课程，或打开示例课程看看怎么用。",
+  "create": "创建我的第一门课程",
+  "explore": "打开示例课程",
+  "step": "第 {{n}} 步，共 {{total}} 步",
+  "trySample": "先试用示例课程",
+  "selectedAI": "已选 {{provider}} · 首次收到回复后即可确认连接正常",
+  "offlineHint": "示例课程无需连接 AI。生成课程或提问前，可在设置中连接自己的 AI。",
+  "offlineTitle": "先体验示例课程"
+}

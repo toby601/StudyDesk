@@ -1,0 +1,38 @@
+StudyDesk 0.3.0-rc.7 | Windows 11 x64 免费试用 | 2026-12-07
+独立修改版，原作 Aula © 2026 Luum Labs。非上游官方产品，无担保。AGPL-3.0-only。修改包含中文界面、双语学习、复习、多对话、备份和模拟考试。源码与许可见 StudyDesk/resources 中的 StudyDesk-source.zip、LICENSE.md、NOTICE.md 和第三方声明。转发请保留完整目录。
+
+首次使用
+从可信渠道下载安装程序或 ZIP，核对发布者另行提供的 SHA-256。任选一种即可。
+安装版：运行 StudyDesk-Setup-x64-0.3.0-rc.7.exe，点击安装，可取消桌面快捷方式。安装位置为 %LOCALAPPDATA%\Programs\StudyDesk\0.3.0-rc.7。安装完成后点“打开 StudyDesk”，也可以从开始菜单选择版本。
+免安装版：将 ZIP 全部解压到新的本地目录，运行 StudyDesk/StudyDesk.exe。两种方式默认共用同一个用户资料库。
+此候选版未签名，如系统拦截请停止并联系分发者，不要关闭防护。无需管理员权限。设置中分别选择界面和学习语言。中英结合模式以英文呈现题目和答案，中文解释思路。先用无敏感内容的小文件试学。
+AI 需要你自行连接账户或服务，免费软件不含模型额度。ChatGPT 登录取决于本机 Codex 和账户资格，API 可能另行计费。AI 生成内容和评分可能有误，请核对原始资料。
+
+隐私
+课程、对话、草稿和进度保存在本机。使用联网 AI 时，题目、资料片段、附件、作答或历史上下文可能发给所选服务，适用其数据政策。只上传有权处理的内容。联网功能可能下载模型资源。无需远程访问时保持关闭，仅配对自己的设备。资料库和导出 ZIP 含私人内容，请按未加密文件保管。不要分享个人备份、日志原件、密钥或登录文件。
+反馈请联系本次分发者，注明版本、系统、操作和脱敏报错。不要将修改版问题提交给 Aula 上游。
+
+手动升级与回退
+先在设置的数据页导出备份，再完全退出。默认安装还应离线复制 %APPDATA% 下的 StudyDesk 和 StudyDesk-libraries（如存在），自定义目录则复制对应数据目录及同名 -libraries 目录。保留旧程序。安装新版本或解压到另一目录，核对课程和进度。只恢复自己可信的备份，恢复会新建资料库，检查任务后手动启用，AI 连接可能需重设。
+回退前退出并另存新数据，将现有两个目录改名保留，按原位置放回升级前的副本，再运行旧程序。不要直接覆盖新数据。删除程序目录不会清除默认资料库。
+
+第一节课
+1. 想先体验可选择“先试用示例课程”。准备好后，在设置中选择自己的 AI，收到首次回复再确认连接正常。
+2. 设置学习语言为中英结合，创建课程，选取有权使用的 PDF，填写范围后开始。仅上传必要的资料。生成暂停时，在首页点“查看进度”，确认继续后可能消耗 AI 额度。
+3. 打开练习并提交答案。错题复习会按计划到期，也可以点“练习全部”提前复习。在题目或讲解里选中文字，右键向导师提问。
+
+版本检查与更新
+打开设置 → 关于 → 检查本地清单，选择 StudyDesk-release.json。程序会先验证签名，再显示版本和安装包 SHA-256。旧版无签名清单会被拒绝。请用 PowerShell 的 Get-FileHash 检查下载文件，哈希不一致请勿安装。
+在线检查固定查询 toby601/StudyDesk 最近 20 条发行记录，不自动安装。启动检查默认关闭，可随时取消。发布页 https://github.com/toby601/StudyDesk/releases
+
+反馈与排查
+设置 → 关于 → 问题反馈。填写操作、预期与实际表现，检查预览，删去敏感信息后复制给分发者。可打开问题页，自行粘贴和提交。网络失败先确认仓库名称和网络环境，无法登录可先打开示例课。不要公开个人资料库、密钥、日志原件或安全漏洞细节。
+
+卸载
+先完全退出所有版本。安装版请在 Windows 设置 → 应用 → 已安装的应用中搜索 StudyDesk，核对版本并卸载，或运行该版本目录中的 Uninstall.exe。其他版本、学习资料和修改过的文件保留。免安装版和 RC5 没有注册卸载项，退出后手动移除对应版本程序目录和快捷方式。不要删除用户资料目录。若同版本重装提示文件不完整，请将残留的版本子目录改名保管后重试。路径过长时请将免安装 ZIP 解压到较短的本地路径。
+
+Independent fork of Aula, without warranty. Run the per-user installer or extract the ZIP fully and run StudyDesk.exe. Each installed version has its own Start menu entry. To uninstall, close the app, choose the matching version in Windows Settings > Apps > Installed apps. For a portable copy remove only its program folder. Check versions in Settings > About with a signed local manifest or the fixed toby601/StudyDesk GitHub feed. Startup checks are optional. Preview and copy feedback before sharing. Unsigned preview. Use your own AI account. Providers may receive study content and charge fees. Keep backups private, restore only trusted archives and review paused jobs. Before manual upgrades, close the app and copy both data folders listed above. Retain the previous executable and restore matching data before rollback. Source, notices and license are bundled in resources. Contact the distributor for support.
+
+RC7 仅接受本项目签名的本地清单。在线版本提醒只查询 toby601/StudyDesk。请比对清单中的 SHA-256 与安装器实际哈希。清单签名不等同于 Windows 发布者签名。
+
+

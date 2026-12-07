@@ -1,0 +1,23 @@
+{
+  "hello": "Your notes become a course.",
+  "helloBody": "I’m StudyDesk. Give me your notes, your slides or just a topic, and I’ll make lessons, exercises and flashcards for your exam. Then we study them together.",
+  "name": "What’s your name?",
+  "namePlaceholder": "Your name (optional)",
+  "start": "Start",
+  "aiTitle": "Choose your AI",
+  "aiBody": "Connect your own AI account, enter a provider API key, or choose a local model. You can switch providers later in Settings.",
+  "later": "I’ll do it later",
+  "continue": "Continue",
+  "platformTitle": "Do you use a study platform?",
+  "platformBody": "Canvas, Moodle, Classroom, Blackboard… Sign in once and StudyDesk brings your dates and materials. Optional.",
+  "platformSkip": "I don’t use one",
+  "doneTitle": "All set",
+  "doneBody": "Start with a new course or open the sample to see how it works.",
+  "create": "Create my first course",
+  "explore": "Open the sample course",
+  "step": "Step {{n}} of {{total}}",
+  "trySample": "Try a sample course",
+  "selectedAI": "Selected {{provider}} · Your first reply confirms the connection",
+  "offlineHint": "Samples work without AI. Connect your AI in Settings before generating a course or asking questions.",
+  "offlineTitle": "Explore a sample course"
+}

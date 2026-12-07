@@ -1,0 +1,96 @@
+{
+  "draft": {
+    "discard": "舍弃草稿",
+    "discardTitle": "舍弃这份草稿？",
+    "discardBody": "课程标题、笔记以及 StudyDesk 已为本课程读取的资料都将被删除。",
+    "discardConfirm": "舍弃",
+    "keep": "保留草稿",
+    "replaceTitle": "你有一门课程尚未设置完成",
+    "replaceBody": "你之前已开始设置“{{title}}”。要舍弃那份草稿，改为设置当前课程吗？",
+    "replaceBodyUntitled": "你之前已开始设置另一门课程。要舍弃那份草稿，改为设置当前课程吗？",
+    "replaceConfirm": "舍弃草稿并设置当前课程"
+  },
+  "title": "新建课程",
+  "heading": "你想学什么？",
+  "subheading": "输入科目或考试名称。也可以添加笔记，让学习安排更适合你。",
+  "titlePlaceholder": "微积分 I（第二次期中考试）、B2 英语、艺术史…",
+  "examDate": "考试日期",
+  "addDate": "添加日期",
+  "clearDate": "移除日期",
+  "level": "学习阶段或目标",
+  "levels": {
+    "school": "初中",
+    "highschool": "高中",
+    "university": "大学",
+    "official": "公务员考试",
+    "language": "语言",
+    "hobby": "兴趣学习"
+  },
+  "materials": "我的资料",
+  "materialsHint": "拖入 PDF、Word 文档、PowerPoint 演示文稿、笔记或白板照片、历年试卷、课堂录音或录像等",
+  "materialsHint_touch": "添加 PDF、Word 文档、PowerPoint 演示文稿、笔记或白板照片、历年试卷、课堂录音或录像等",
+  "drop": "将文件拖到这里",
+  "drop_touch": "在这里添加文件",
+  "browse": "选择文件",
+  "pasteText": "粘贴文本",
+  "addLink": "添加链接",
+  "add": "添加",
+  "addText": "将这段文本添加到资料中",
+  "addLinkNow": "将此链接添加到资料中",
+  "linkPlaceholder": "https://…",
+  "textPlaceholder": "粘贴笔记或老师的原话…",
+  "official": "官方资料（由老师提供）",
+  "pages_one": "{{count}} 页",
+  "pages_other": "{{count}} 页",
+  "reading": "正在读取…",
+  "fromPlatform": "在 {{platform}} 上查找我的资料",
+  "fromPlatformHint": "StudyDesk 会使用你当前的登录状态，以只读方式查找资料并提取考试范围。",
+  "more": "更多详情（选填）",
+  "topics": "考试范围",
+  "topicsPlaceholder": "第 3、4 单元：三角恒等式、方程等",
+  "examNotes": "考试形式",
+  "examNotesPlaceholder": "满分 100 分，可使用计算器，需写出解题过程等",
+  "lessonMode": "你希望怎样上课？",
+  "lessonModes": {
+    "stepByStep": {
+      "title": "分步学习",
+      "body": "每一步都先讲解，确认你理解后再继续。"
+    },
+    "explore": {
+      "title": "探索",
+      "body": "按自己的节奏学习，可自由选择是否答题。"
+    },
+    "read": {
+      "title": "只阅读",
+      "body": "专心阅读课程，全程无需答题。"
+    }
+  },
+  "courseLanguage": "课程语言",
+  "courseLanguageHint": "StudyDesk 会用这种语言讲解所有内容，并记住你的选择，供后续课程使用。",
+  "depth": "课程篇幅",
+  "depths": {
+    "quick": {
+      "title": "速学",
+      "body": "只讲重点，适合考前一天突击。"
+    },
+    "standard": {
+      "title": "标准",
+      "body": "完整课程，包含练习、闪卡和答案核验。"
+    },
+    "deep": {
+      "title": "深入学习",
+      "body": "主题、练习和幻灯片更多，学习时间也更长。"
+    }
+  },
+  "web": "内容有缺漏时联网搜索",
+  "verify": "用另一个 AI 核验答案",
+  "create": "创建课程",
+  "creating": "正在准备…",
+  "needTitle": "输入你想学的内容",
+  "noAI": "创建课程需要 AI",
+  "noAIBody": "StudyDesk 会自动检测已有的 AI，你可以在设置中选择。",
+  "chooseAI": "选择 AI",
+  "removed": "已移除资料",
+  "mixedLanguageHint": "题目、选项和最终答案用英文，提示、推导和错因用中文。可在设置中更改。",
+  "presetLanguageHint": "此处使用你在设置中选择的学习内容语言。"
+}

@@ -1,0 +1,55 @@
+name: Windows RC7 smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Fetch RC7 assets and check pinned hashes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v0.3.0-rc.7 --repo toby601/StudyDesk --pattern 'StudyDesk-*'
+          if ($LASTEXITCODE) { throw 'Download failed' }
+          $files = @{}
+          $files['StudyDesk-Guide.txt'] = 'fb4e8c86de9041240ec34e159cc5c536bd997f9e3da199517cdf97fb1f8a416b'
+          $files['StudyDesk-release.json'] = '24305d62b8c4fc2e0e038a2c8a82c87ce046098dfe915496a652f790eddc37cc'
+          $files['StudyDesk-Setup-x64-0.3.0-rc.7.exe'] = '3436dd3e15d1c62d901fcd8193ff55e225a94e2946eaf692bcc7eb9dd1c98352'
+          $files['StudyDesk-source.zip'] = 'd2524cb3ba37290b1a35b5f07c00edac47e3a4aba1ad51986d4816631b0f27dc'
+          $files['StudyDesk-Windows-x64-0.3.0-rc.7.zip'] = 'abd278e09d00ad12f2fdda01d4437d95803cae4a515b194fdac977caf77d4977'
+          foreach ($name in $files.Keys) {
+            if ((Get-FileHash -LiteralPath $name).Hash -ne $files[$name]) { throw "Invalid asset $name" }
+          }
+          Write-Host 'All pinned SHA-256 digests verified'
+      - name: Install, launch in a new library and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'StudyDeskQA'
+          New-Item -ItemType Directory $dir | Out-Null
+          New-Item -ItemType File "$dir/.studydesk-test" | Out-Null
+          $argsQA = @('--test-root', ('"{0}"' -f $dir))
+          $installer = (Resolve-Path 'StudyDesk-Setup-x64-0.3.0-rc.7.exe').Path
+          $setup = Start-Process $installer -ArgumentList $argsQA -Wait -PassThru -WindowStyle Hidden
+          if ($setup.ExitCode) { Get-Content "$dir/failure.txt"; throw 'Install failed' }
+          $root = "$dir/Programs/StudyDesk/0.3.0-rc.7"
+          if ((Get-FileHash "$root/resources/StudyDesk-source.zip").Hash -ne (Get-FileHash StudyDesk-source.zip).Hash) { throw 'Source mismatch' }
+          $env:STUDYDESK_HOME = "$dir/profile"
+          $app = Start-Process "$root/StudyDesk.exe" -PassThru -WindowStyle Hidden
+          try {
+            Start-Sleep 15
+            if ($app.HasExited -or !(Test-Path "$dir/profile/Packs/welcome-aula") -or !(Test-Path "$dir/Desktop/StudyDesk 0.3.0-rc.7.lnk")) { throw 'Startup or shortcut failed' }
+            Write-Host 'Isolated desktop startup passed'
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
+          Start-Sleep 3
+          Start-Process "$root/Uninstall.exe" -ArgumentList $argsQA -WindowStyle Hidden -Wait
+          for ($i=0; $i -lt 30 -and !(Test-Path "$dir/removed.txt"); $i++) { Start-Sleep 1 }
+          if (!(Test-Path "$dir/removed.txt") -or (Test-Path "$root/StudyDesk.exe") -or !(Test-Path "$dir/profile/Packs/welcome-aula")) { throw 'Removal or retention failed' }
+          Write-Host 'Removal and library retention passed'

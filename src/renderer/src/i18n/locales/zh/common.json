@@ -1,0 +1,138 @@
+{
+  "app": {
+    "name": "StudyDesk",
+    "tagline": "你的学习伙伴"
+  },
+  "nav": {
+    "home": "今天",
+    "calendar": "日历",
+    "chat": "导师",
+    "tools": "工具",
+    "documents": "文档",
+    "inbox": "收件箱",
+    "stats": "统计",
+    "settings": "设置",
+    "courses": "你的课程",
+    "coursesShort": "课程",
+    "moreMenu": "更多栏目",
+    "newCourse": "新建课程",
+    "collapse": "收起侧边栏",
+    "expand": "展开侧边栏",
+    "back": "后退",
+    "forward": "前进",
+    "noCourses": "暂无课程",
+    "examToday": "今天考试",
+    "examTomorrow": "明天考试",
+    "examInDays_one": "距考试还有 {{count}} 天",
+    "examInDays_other": "距考试还有 {{count}} 天",
+    "sampleCourse": "示例课程"
+  },
+  "search": {
+    "placeholder": "搜索 StudyDesk",
+    "hint": "课程、课时、工具、操作",
+    "empty": "没有找到结果，换个关键词试试。"
+  },
+  "actions": {
+    "cancel": "取消",
+    "save": "保存",
+    "done": "已完成",
+    "close": "关闭",
+    "delete": "删除",
+    "edit": "编辑",
+    "retry": "重试",
+    "continue": "继续",
+    "start": "开始",
+    "open": "打开",
+    "more": "更多",
+    "back": "后退",
+    "next": "下一页",
+    "skip": "跳过",
+    "copy": "复制",
+    "copied": "已复制"
+  },
+  "time": {
+    "today": "今天",
+    "tomorrow": "明天",
+    "inDays_one": "{{count}} 天后",
+    "inDays_other": "{{count}} 天后",
+    "daysAgo_one": "{{count}} 天前",
+    "daysAgo_other": "{{count}} 天前"
+  },
+  "greeting": {
+    "morning": "早上好",
+    "afternoon": "下午好",
+    "evening": "晚上好",
+    "withName": "{{greeting}}，{{name}}"
+  },
+  "errors": {
+    "generic": "出了点问题",
+    "retry": "请稍后再试。",
+    "screen": "无法显示此页面。你的课程和学习进度均未受影响。",
+    "details": "技术详情",
+    "reloadApp": "重新加载 StudyDesk",
+    "goHome": "前往“今天”",
+    "reconnecting": "正在重新连接 StudyDesk…"
+  },
+  "approval": {
+    "action": {
+      "click": "StudyDesk 请求点击“{{label}}”",
+      "navigate": "StudyDesk 请求打开“{{label}}”",
+      "download": "StudyDesk 请求下载“{{label}}”",
+      "submit": "StudyDesk 请求发送“{{label}}”"
+    },
+    "allow": "允许",
+    "deny": "否",
+    "timeLeft": "剩余响应时间",
+    "autoDeny": "如果你未回应，StudyDesk 将不会执行此操作（剩余 {{seconds}} 秒）",
+    "more_one": "另有 {{count}} 个请求待处理",
+    "more_other": "另有 {{count}} 个请求待处理"
+  },
+  "aiConsent": {
+    "title": "使用 AI 前须知",
+    "lead": "为了解答问题、批改答案和创建课程，你 Mac 上的 StudyDesk 会向第三方 AI 发送以下数据：",
+    "leadWin": "为了解答问题、批改答案和创建课程，你 Windows 电脑上的 StudyDesk 会向第三方 AI 发送以下数据：",
+    "leadLinux": "为了解答问题、批改答案和创建课程，你 Linux 电脑上的 StudyDesk 会向第三方 AI 发送以下数据：",
+    "leadServer": "为了解答问题、批改答案和创建课程，你的 StudyDesk 服务器会向第三方 AI 发送以下数据：",
+    "usesAnswers": "你在这里输入和添加的内容，以及从你的课程、学习进度和 StudyDesk 对你的记忆中提取的必要信息",
+    "usesRecordings": "你添加的录音，用于转写成文字",
+    "policy": "各服务提供商按各自的隐私政策处理这些数据。Luum Labs 不会收到任何数据。",
+    "change": "你可以在“设置 → 你的 AI”中更换 AI，也可以选择在你的 Mac 上本地运行的模型。",
+    "changeWin": "你可以在“设置 → 你的 AI”中更换 AI，也可以选择在你的 Windows 电脑上本地运行的模型。",
+    "changeLinux": "你可以在“设置 → 你的 AI”中更换 AI，也可以选择在你的 Linux 电脑上本地运行的模型。",
+    "changeServer": "你可以在“设置 → 你的 AI”中更换 AI，也可以选择在服务器上本地运行的模型。",
+    "privacy": "隐私政策",
+    "accept": "继续",
+    "cancel": "取消",
+    "declined": "未向 AI 发送任何内容。",
+    "demo": "本演示使用预先录制的回答，不会向任何地方发送数据。在你的 Mac 上，StudyDesk 会将你输入的内容和课程中的必要信息发送给你在 Mac 上选择的 AI 服务提供商（例如 Anthropic、OpenAI 或 Google）。发送前，它会像现在这样先在这里征求你的同意。"
+  },
+  "sample": {
+    "tag": "示例",
+    "hint": "这门示例课程随 StudyDesk 提供，方便你了解如何使用。你可以随时删除它。"
+  },
+  "live": {
+    "title": "StudyDesk 浏览器",
+    "opening": "正在打开…",
+    "reload": "重新加载",
+    "close": "关闭",
+    "yourTurn": "轮到你了，现在可以操作页面。",
+    "aulaTurn": "StudyDesk 正在查看你目前完成的内容。",
+    "signInHint": "请照常登录。StudyDesk 无法查看你的密码，也不会保存密码。",
+    "give": "让 StudyDesk 检查页面",
+    "take": "接管页面",
+    "confirmSignIn": "我已登录",
+    "signedIn": "已登录 {{name}}",
+    "notSignedIn": "StudyDesk 尚未检测到登录状态。请完成登录后再次点击“我已登录”。",
+    "aulaLooking": "StudyDesk 正在检查你的页面",
+    "aulaLookingHint": "它只会读取页面，不会点击、输入或提交任何内容。检查结果会发到聊天中。",
+    "typeHere": "在此输入",
+    "openHere": "在此登录",
+    "gone": "浏览器窗口已关闭。请让 StudyDesk 重新打开。",
+    "offLimits": "无法在这里打开此页面",
+    "offLimitsHint": "通过手机或平板使用时，StudyDesk 浏览器只能打开你的学习平台及其登录页面。{{host}} 不在此范围内。",
+    "offLimitsMac": "你可以在运行 StudyDesk 的电脑上打开此页面。如果这是登录学校系统所需的步骤，请在那台电脑上前往“设置 → 你的平台”登录。",
+    "home": "前往我的平台",
+    "refused": "StudyDesk 未打开 {{host}}。从这里仅可打开你的学习平台及其登录页面。",
+    "refusedMac": "StudyDesk 未打开 {{host}}。上次操作浏览器时使用的是手机或平板，这些设备只能打开你的学习平台。点击页面即可在这里继续操作。"
+  }
+}

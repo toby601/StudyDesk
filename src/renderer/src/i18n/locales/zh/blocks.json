@@ -1,0 +1,137 @@
+{
+  "callout": {
+    "note": "说明",
+    "tip": "小提示",
+    "warning": "请注意",
+    "definition": "定义",
+    "theorem": "定理",
+    "remember": "要记住",
+    "example": "示例",
+    "examTip": "备考提示",
+    "mistake": "常见错误",
+    "question": "问问自己",
+    "source": "来自你的学习资料"
+  },
+  "source": {
+    "page": "第 {{page}} 页",
+    "pages": "第 {{from}} 至 {{to}} 页",
+    "yours": "来自你的学习资料",
+    "open": "打开这份资料",
+    "listen": "从 {{time}} 处收听"
+  },
+  "recap": {
+    "title": "要点"
+  },
+  "example": {
+    "eyebrow": "例题详解",
+    "progress": "第 {{shown}} 步，共 {{total}} 步",
+    "steps_one": "{{count}} 步",
+    "steps_other": "{{count}} 步",
+    "result": "结果",
+    "first": "查看第一步",
+    "next": "下一步",
+    "all": "查看完整解答",
+    "hide": "收起步骤"
+  },
+  "formulas": {
+    "copy": "复制 LaTeX",
+    "when": "适用情形："
+  },
+  "code": {
+    "copy": "复制代码",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "code": "代码",
+    "output": "输出",
+    "text": "文本",
+    "pseudocode": "伪代码"
+  },
+  "predict": {
+    "eyebrow": "先想一想，再往下看",
+    "hint": "先选一个答案，我再解释原因。",
+    "right": "推理得很好！",
+    "wrong": "差一点，正确答案是 {{letter}}。",
+    "wrongNoAnswer": "这个选项不对。"
+  },
+  "spot": {
+    "eyebrow": "找出错误",
+    "lines_one": "{{count}} 行",
+    "lines_other": "{{count}} 行",
+    "here": "错误在这里",
+    "hint": "点击有错的那一行。",
+    "right": "对，你找到错误了！",
+    "wrong": "这行没错，错误在第 {{line}} 行。",
+    "wrongNoLine": "这个选项不对。"
+  },
+  "common": {
+    "retry": "再试一次",
+    "close": "关闭"
+  },
+  "tryit": {
+    "title": "动手练习",
+    "count_one": "{{count}} 道练习题",
+    "count_other": "{{count}} 道练习题",
+    "inLesson": "在本课内作答",
+    "start": "开始"
+  },
+  "image": {
+    "image": "图片",
+    "zoom": "放大图片：{{alt}}",
+    "missing": "本课程中无法查看这张图片。",
+    "point": "点 {{n}}：{{label}}"
+  },
+  "numberline": {
+    "label": "数轴"
+  },
+  "plot": {
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "reset": "恢复初始视图",
+    "wheelHint": "按住 {{mod}} 并滚动可缩放，拖动可平移",
+    "summary": "图 {{title}}：{{curves}}。x 的范围为 {{x0}} 至 {{x1}}，y 的范围为 {{y0}} 至 {{y1}}。"
+  },
+  "explore": {
+    "eyebrow": "探索",
+    "reset": "重置",
+    "try": "试一试"
+  },
+  "chart": {
+    "empty": "此图表暂无数据。",
+    "other": "其他",
+    "total": "合计"
+  },
+  "timeline": {
+    "bc": "公元前 {{n}} 年",
+    "ma": "{{n}} Ma",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "asScale": "按时间比例显示",
+    "asList": "以列表显示",
+    "undated": "未列入时间轴（无日期）：{{list}}",
+    "hint": "点击事件可查看详情。"
+  },
+  "unknown": {
+    "title": "无法显示这部分内容",
+    "tooDeep": "内容嵌套层级过多。",
+    "damaged": "此内容块已损坏，无法读取。本课其余内容可正常查看。",
+    "newer": "当前版本的 StudyDesk 无法识别“{{type}}”类型的内容。本课其余内容可正常查看。",
+    "failed": "绘制时出错。本课其余内容可正常查看。"
+  },
+  "preview": {
+    "title": "课时内容块",
+    "subtitle": "这里展示了所有类型的内容块，示例来自示范课程和手工编写的样例。",
+    "mode": {
+      "lesson": "课时",
+      "chat": "对话",
+      "print": "打印"
+    },
+    "section": "章节",
+    "samples": "各类型示例",
+    "all": "全部",
+    "blocks_one": "{{count}} 个内容块",
+    "blocks_other": "{{count}} 个内容块",
+    "tryit_one": "将打开 {{count}} 道练习题",
+    "tryit_other": "将打开 {{count}} 道练习题",
+    "source": "将打开资料的第 {{page}} 页"
+  }
+}

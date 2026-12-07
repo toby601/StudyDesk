@@ -1,0 +1,158 @@
+{
+  "title": "统计",
+  "allCourses": "全部课程",
+  "pickCourse": "选择课程",
+  "loading": "正在加载学习统计",
+  "summary": {
+    "lead_one": "过去 12 周，你有 {{days}} 天在学习，累计学习 {{time}}。",
+    "lead_other": "过去 12 周，你有 {{days}} 天在学习，累计学习 {{time}}。",
+    "leadAccuracy_one": "过去 12 周，你有 {{days}} 天在学习，累计学习 {{time}}，答对了 {{percent}}。",
+    "leadAccuracy_other": "过去 12 周，你有 {{days}} 天在学习，累计学习 {{time}}，答对了 {{percent}}。",
+    "underMinute": "不到一分钟",
+    "streakBest": "你已连续学习 {{current}} 天，最长纪录是 {{best}} 天。",
+    "streakIsBest": "你已连续学习 {{current}} 天，这是你目前的最长纪录。",
+    "streakOne": "已学习 1 天，明天再来就能连续学习 2 天。",
+    "bestOnly": "你最长连续学习了 {{best}} 天。"
+  },
+  "heat": {
+    "title": "学习规律",
+    "detail": "每日学习时长（分钟）",
+    "less": "少",
+    "more": "更多",
+    "cell": "{{date}}：{{minutes}}",
+    "cellNone": "{{date}}：未学习",
+    "cellExercises_one": "{{date}}：{{minutes}}，{{count}} 道练习题",
+    "cellExercises_other": "{{date}}：{{minutes}}，{{count}} 道练习题",
+    "cellOnlyExercises_one": "{{date}}：{{count}} 道练习题",
+    "cellOnlyExercises_other": "{{date}}：{{count}} 道练习题"
+  },
+  "rhythm": {
+    "title": "你的学习节奏",
+    "avg": "学习日平均时长",
+    "bestDay": "一周中学习表现最好的一天",
+    "bestWeek": "学习时间最长的一周",
+    "weekOf": "{{minutes}} · {{date}} 所在周",
+    "empty": "开始学习后，这里会显示你的平均学习时长、学习时间最长的一天和一周。",
+    "byWeekday": "周一至周日的学习时长（分钟）"
+  },
+  "levels": {
+    "title": "每周掌握情况",
+    "detail": "每周各掌握程度的知识点数量",
+    "today": "今天",
+    "weekOf": "{{date}} 所在周",
+    "empty": "暂无掌握情况数据",
+    "emptyBody": "随着练习的积累，知识点会从“未接触”逐步变为“已掌握”。",
+    "names": {
+      "unseen": "未接触",
+      "learning": "学习中",
+      "practicing": "练习中",
+      "solid": "已巩固",
+      "mastered": "已掌握"
+    }
+  },
+  "topics": {
+    "title": "各知识点正确率",
+    "detail": "根据你近 12 周的练习统计",
+    "exercises_one": "{{count}} 道练习题",
+    "exercises_other": "{{count}} 道练习题",
+    "empty": "做题后，你就能看到哪些知识点的正确率最高、哪些最低。",
+    "showAll_one": "显示 {{count}} 个知识点",
+    "showAll_other": "显示全部 {{count}} 个知识点",
+    "showLess": "收起"
+  },
+  "score": {
+    "title": "预估成绩",
+    "detail": "显示最可能的成绩及预估范围的上下限",
+    "expected": "预估成绩",
+    "between": "{{low}} 至 {{high}}",
+    "covered": "已练习大纲内容的 {{percent}}",
+    "noEstimate": "暂无预估成绩。练习任一知识点后，这里就会显示预估成绩及其范围。",
+    "needTwoDays": "至少有两天的练习记录后，这里就会显示趋势。",
+    "pass": "及格",
+    "exam": "考试",
+    "footnote": "趋势根据已保存的练习记录还原，最后一个点代表你今天的水平（含闪卡练习）。",
+    "open": "打开“{{course}}”"
+  },
+  "empty": {
+    "noCourses": "暂无统计数据",
+    "noCoursesBody": "创建第一门课程后，你就能看到自己的学习是否规律、各知识点的正确率，以及预估成绩的提升情况。",
+    "create": "用 StudyDesk 创建课程",
+    "nothing": "你还没有开始学习",
+    "nothingBody": "完成今天的学习计划后，再来查看学习时长、连续学习天数和各知识点的学习进度。",
+    "goToday": "前往“今天”"
+  },
+  "error": "无法计算你的学习统计数据。",
+  "achievements": {
+    "title": "成就",
+    "count": "{{earned}} / {{total}}",
+    "done": "已获得",
+    "progress": "{{value}} / {{goal}}",
+    "unlocked": "解锁新成就！",
+    "items": {
+      "firstAnswer": {
+        "name": "首次答题",
+        "how": "完成第一道练习题。"
+      },
+      "creator": {
+        "name": "第一门课程",
+        "how": "用 StudyDesk 创建一门课程。"
+      },
+      "streak3": {
+        "name": "连续三天",
+        "how": "连续学习三天。"
+      },
+      "streak7": {
+        "name": "连续一周",
+        "how": "连续学习七天。"
+      },
+      "streak30": {
+        "name": "坚持一个月",
+        "how": "连续学习三十天。"
+      },
+      "hour1": {
+        "name": "第一个小时",
+        "how": "累计学习一小时。"
+      },
+      "hours10": {
+        "name": "学习十小时",
+        "how": "累计学习十小时。"
+      },
+      "correct100": {
+        "name": "答对百题",
+        "how": "累计答对一百道练习题。"
+      },
+      "correct1000": {
+        "name": "答对千题",
+        "how": "累计答对一千道练习题。"
+      },
+      "cards100": {
+        "name": "复习百张闪卡",
+        "how": "累计复习一百张闪卡。"
+      },
+      "cards1000": {
+        "name": "复习千张闪卡",
+        "how": "累计复习一千张闪卡。"
+      },
+      "firstMastered": {
+        "name": "掌握首个知识点",
+        "how": "完全掌握一个知识点。"
+      },
+      "mastered10": {
+        "name": "掌握十个知识点",
+        "how": "掌握十个知识点。"
+      },
+      "mistakes10": {
+        "name": "订正错题",
+        "how": "订正错题本中的十道题。"
+      },
+      "mockPassed": {
+        "name": "模拟考试及格",
+        "how": "通过一次模拟考试。"
+      },
+      "courseReady": {
+        "name": "备考就绪",
+        "how": "在一门课程中达到“已就绪”状态。"
+      }
+    }
+  }
+}

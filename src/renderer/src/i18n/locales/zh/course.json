@@ -1,0 +1,306 @@
+{
+  "tabs": {
+    "overview": "概览",
+    "learn": "学习",
+    "review": "复习",
+    "exam": "模拟考试",
+    "materials": "学习资料"
+  },
+  "studyNow": "立即学习",
+  "refineMenu": "告诉 StudyDesk 你想改什么…",
+  "examLine_one": "{{date}} 考试，还有 {{count}} 天",
+  "examLine_other": "{{date}} 考试，还有 {{count}} 天",
+  "examLineTomorrow": "明天 {{date}} 考试",
+  "examLineToday": "今天 {{time}} 考试",
+  "readiness": "预估成绩",
+  "now": "接下来学什么",
+  "nowDetail": "约 {{minutes}} 分钟，优先学习最能提分的内容",
+  "nowEmpty": "这门课程今天的任务已完成。你也可以从课程地图中选个主题复习。",
+  "examCard": "考试信息",
+  "date": "日期",
+  "duration": "时长",
+  "points": "分值",
+  "aids": "已允许",
+  "notes": "老师说过的话",
+  "map": "课程地图",
+  "masteryUnseen": "尚未学过",
+  "masteryOf": "掌握程度：{{pct}}",
+  "minutes_one": "{{count}} 分钟",
+  "minutes_other": "{{count}} 分钟",
+  "glossary": "术语表",
+  "formulas": "公式表",
+  "searchGlossary": "搜索术语表",
+  "noGlossary": "这门课程暂无术语表。",
+  "noFormulas": "这门课程暂无公式表。",
+  "notFound": "找不到课程",
+  "notFoundBody": "课程可能已被删除或移至其他位置。",
+  "noExam": "未设置考试日期",
+  "daysUntil_one": "天后考试",
+  "daysUntil_other": "天后考试",
+  "export": "导出课程",
+  "terms_one": "{{count}} 个术语",
+  "terms_other": "{{count}} 个术语",
+  "edit": {
+    "title": "编辑课程",
+    "name": "名称",
+    "subject": "学科",
+    "code": "代码",
+    "color": "颜色",
+    "icon": "图标",
+    "selfPaced": "按自己的节奏学习，无考试",
+    "selfPacedHint": "StudyDesk 会制定不设截止日期的学习计划。",
+    "examTitle": "考试",
+    "examDate": "考试日期",
+    "defaultExam": "考试",
+    "saved": "课程已更新",
+    "failed": "保存失败",
+    "categories": {
+      "general": "通用",
+      "math": "数学",
+      "science": "科学",
+      "health": "健康",
+      "humanities": "人文",
+      "languages": "语言",
+      "society": "社会",
+      "technology": "技术",
+      "arts": "艺术"
+    }
+  },
+  "transcripts": {
+    "search": "搜索对话",
+    "noMatches": "未找到匹配的对话。",
+    "title": "导师对话记录",
+    "empty": "这门课程暂无导师对话。",
+    "user": "你",
+    "assistant": "导师",
+    "followUp": "就此回答提问",
+    "excerpt": "随问题一起发送的摘录",
+    "question": "你想追问什么？",
+    "start": "开始新对话"
+  },
+  "versions": {
+    "title": "历史版本",
+    "empty": "替换这门课程后，旧版本会显示在这里。",
+    "open": "以副本形式打开"
+  },
+  "backup": {
+    "title": "备份课程和学习进度",
+    "body": "保存课程、学习资料、学习进度，以及可供阅读的导师对话记录和其中引用的来源。",
+    "action": "保存备份…",
+    "done": "课程和学习进度已备份"
+  },
+  "exportDialog": {
+    "title": "导出课程",
+    "body": "已保存为 .aulapack 文件，可在其他电脑上打开或与他人分享。",
+    "progress": "包含我的学习进度",
+    "progressHint": "包括你的成绩、闪卡、笔记和高亮标记。",
+    "action": "导出…",
+    "done": "课程已导出",
+    "failed": "导出失败"
+  },
+  "deleteDialog": {
+    "title": "删除“{{title}}”？",
+    "body": "这门课程、课程资料和你的学习进度都将被删除。此操作无法撤销。",
+    "done": "已删除“{{title}}”",
+    "failed": "删除失败"
+  },
+  "history": {
+    "title": "StudyDesk 的更改记录",
+    "body": "这里记录了 StudyDesk 在创建课程时、应你要求或在对话中对课程所做的更改。你可以撤销其中任意一项。",
+    "empty": "StudyDesk 尚未对这门课程做过更改。",
+    "undo": "撤销",
+    "undone": "已撤销更改",
+    "wasUndone": "已撤销",
+    "failed": "撤销失败",
+    "more_one": "另有 {{count}} 项更改",
+    "more_other": "另有 {{count}} 项更改",
+    "confirmTitle": "撤销这些更改？",
+    "alsoUndo_one": "StudyDesk 后来对这些文件所做的 {{count}} 项更改也将一并撤销。",
+    "alsoUndo_other": "StudyDesk 后来对这些文件所做的 {{count}} 项更改也将一并撤销。",
+    "conflicts_one": "你后来修改的 {{count}} 处内容将保留现状。",
+    "conflicts_other": "你后来修改的 {{count}} 处内容将保留现状。",
+    "kinds": {
+      "chat": "与 StudyDesk 对话",
+      "tutor": "导师",
+      "pipeline": "创建课程",
+      "automation": "自动化",
+      "memory": "记忆",
+      "undo": "撤销",
+      "other": "其他"
+    }
+  },
+  "changes": {
+    "title": "请 StudyDesk 修改课程",
+    "body": "告诉 StudyDesk 你想修改或添加什么。团队会在后台完成修改，并核验每道练习题。",
+    "undoHint": "你可以在“StudyDesk 的修改记录”中撤销修改。",
+    "send": "提交修改请求",
+    "where": "修改范围",
+    "wholeCourse": "整门课程",
+    "placeholder": "例如：添加一些二倍角公式练习题，比现有题目更难一些……",
+    "materials": "资料（选填）",
+    "materialsHint": "可供参考的笔记、课件或试卷。",
+    "addFiles": "添加文件",
+    "failed": "无法启动",
+    "filesFailed": "无法读取文件",
+    "chip": {
+      "harder": "难一点",
+      "simpler": "简单一点",
+      "example": "例题详解",
+      "cards": "增加闪卡",
+      "mistake": "纠正错误",
+      "lesson": "添加新课时"
+    },
+    "suggest": {
+      "harder": "添加一些更难的练习题，难度与考试相当。",
+      "simpler": "用更简单的话来讲，每一步都讲慢一点。",
+      "example": "添加一道例题，分步讲解解题过程。",
+      "cards": "多加一些涵盖核心知识点的闪卡。",
+      "mistake": "我发现了一个错误：",
+      "lesson": "请添加一节新课，主题是"
+    }
+  },
+  "freshReadiness": "练习第一个主题后，你就能看到预估成绩。每多做一道题，预估就会更准确。",
+  "selfPaced": "按自己的节奏学习：StudyDesk 会为你安排学习计划，无需设置截止日期。",
+  "addExamDate": "添加考试日期",
+  "failure": {
+    "status": {
+      "failed": "课程创建失败",
+      "stopped": "创建已停止，尚未生成任何主题",
+      "limit": "已达到用量上限，课程创建已停止",
+      "building": "StudyDesk 正在创建这门课程"
+    },
+    "title": {
+      "failed": "无法创建课程",
+      "stopped": "这门课程还没有主题",
+      "limit": "已达到用量上限，任务已停止",
+      "building": "暂无主题",
+      "quota": "AI 账户余额已用完"
+    },
+    "reason": {
+      "auth": "StudyDesk 使用的 AI 尚未登录，无法开始编写课程。请按“设置 → 你的 AI”中的说明登录，然后重试。",
+      "network": "StudyDesk 无法连接到 AI，可能是网络未连接或服务未响应。请检查网络连接后重试。",
+      "notInstalled": "这台电脑尚未安装 StudyDesk 使用的 AI 工具。请安装该工具，或在“设置 → 你的 AI”中选择其他工具。",
+      "timeout": "AI 响应超时，任务已停止。通常重试即可。",
+      "limit": "课程尚未完成，AI 用量已达上限。进度已保留，额度恢复后可重试。",
+      "noMaterial": "缺少生成课程内容所需的信息。请添加资料、填写主题或允许联网搜索。",
+      "other": "StudyDesk 准备课程时出错，尚未生成任何主题。你可以用原来的请求重试。",
+      "stopped": "你停止了创建或关闭了 StudyDesk，课程创建已暂停。进度已保留，StudyDesk 可以从暂停处继续。",
+      "quota": "尚未生成任何主题，AI 账户余额或可用额度就已用完。原有内容已保留，请充值或切换服务提供商后重试。"
+    },
+    "buildingBody": "每个主题写好后就会显示在这里。你可以在监视器中查看团队的工作进度。",
+    "building": {
+      "title": "StudyDesk 仍在创建这门课程",
+      "body": "你可以先学习已完成的主题。其余主题、术语表、公式表和模拟试卷会在准备好后自动显示。",
+      "progress": "已创建 {{pct}}"
+    },
+    "detail": "错误详情",
+    "retry": "再试一次",
+    "retryFailed": "无法重新启动",
+    "openLog": "打开创建日志",
+    "watch": "查看进度",
+    "delete": "删除课程",
+    "marker": {
+      "failed": "创建失败",
+      "stopped": "创建已停止",
+      "limit": "已达用量上限，创建已暂停",
+      "building": "正在创建……",
+      "buildingReady": "正在创建，可以开始学习",
+      "partial": "创建已暂停"
+    },
+    "request": {
+      "title": "重试时使用的内容",
+      "body": "沿用原请求，无需重新添加任何内容。",
+      "materials": "学习资料",
+      "noMaterials": "无资料：使用主题；如已允许，也会联网搜索",
+      "ai": "AI",
+      "stopped": "停止位置",
+      "stoppedAt": "{{stage}} · {{time}}"
+    },
+    "partial": {
+      "title": {
+        "paused": "创建已在 {{pct}} 暂停",
+        "failed": "创建在 {{pct}} 处出错并停止",
+        "limit": "已达到用量上限，创建已暂停（{{pct}}）",
+        "quota": "AI 账户余额已用完，创建已暂停（{{pct}}）"
+      },
+      "body": "这门课程尚未完成，可能缺少部分主题、术语表、公式表或模拟试卷。",
+      "resume": "继续",
+      "keep": "保留现有内容",
+      "kept": "已完成，课程将保持现状",
+      "quotaBody": "请充值或切换服务提供商，然后点击“继续创建”。在此期间，你可以先学习已完成的内容。"
+    },
+    "studyReady": "开始学习已完成的内容（{{n}}）",
+    "readyCount_one": "已完成 {{ready}} 个主题，共 {{count}} 个",
+    "readyCount_other": "已完成 {{ready}} 个主题，共 {{count}} 个",
+    "limit": {
+      "renewsAt": "额度预计在 {{time}} 左右恢复。",
+      "renewsOn": "额度预计在 {{day}} 的 {{time}} 左右恢复。",
+      "renewed": "额度现在应该已恢复，可以继续创建。",
+      "switchProvider": "切换服务提供商",
+      "aiSettings": "AI 设置"
+    }
+  },
+  "research": {
+    "title": "网络来源使用情况"
+  },
+  "examTodayAt": "于 {{time}}",
+  "examWasToday": "今天",
+  "examWasAgo_one": "{{count}} 天前",
+  "examWasAgo_other": "{{count}} 天前",
+  "examPastBody": "考得怎么样？隔段时间花几分钟复习，就能把学过的内容记得更牢。即使没有截止日期，StudyDesk 也会继续为你安排学习计划。",
+  "keepReviewing": "继续复习",
+  "addNextExam": "添加下一场考试",
+  "learn": {
+    "writing": "正在编写…",
+    "queued": "已加入队列",
+    "unwritten": "尚未编写",
+    "appendix": "公式表与术语表",
+    "continueHere": "从这里继续"
+  },
+  "overview": {
+    "gradeLine": "{{low}} 至 {{high}} · 已学过大纲中 {{seen}} 的内容",
+    "gradeLineAll": "{{low}} 至 {{high}} · 已学过大纲中的全部内容",
+    "rangeTip": "预计范围：{{low}} 至 {{high}}"
+  },
+  "review": {
+    "today": "今日安排：{{list}} · 约 {{minutes}} 分钟",
+    "cards_one": "{{count}} 张闪卡",
+    "cards_other": "{{count}} 张闪卡",
+    "mistakes_one": "{{count}} 道错题",
+    "mistakes_other": "{{count}} 道错题",
+    "cardsOf_one": "{{fit}} 张闪卡（共 {{count}} 张）",
+    "cardsOf_other": "{{fit}} 张闪卡（共 {{count}} 张）",
+    "mistakesOf_one": "{{fit}} 道错题（共 {{count}} 道）",
+    "mistakesOf_other": "{{fit}} 道错题（共 {{count}} 道）",
+    "practice_one": "{{count}} 道练习题",
+    "practice_other": "{{count}} 道练习题",
+    "start": "开始复习",
+    "nothing": "今天没有待复习的内容。",
+    "nothingNew_one": "今天没有待复习的内容。还有 {{count}} 张新闪卡，随时可以学。",
+    "nothingNew_other": "今天没有待复习的内容。还有 {{count}} 张新闪卡，随时可以学。",
+    "cardsTitle": "闪卡",
+    "mistakesTitle": "错题本",
+    "practiceTitle": "按主题练习",
+    "decksDetail": "进度条表示你对每组闪卡的掌握程度",
+    "reviewCards": "复习闪卡",
+    "mixed": "综合练习",
+    "right": "答对 {{n}} 题，共 {{m}} 题",
+    "showAll_one": "查看全部（{{count}}）",
+    "showAll_other": "查看全部（{{count}}）",
+    "showFewer": "收起"
+  },
+  "exam": {
+    "take": "开始模拟考试",
+    "continue": "继续模拟考试",
+    "line_one": "{{count}} 题 · {{minutes}} 分钟 · {{points}} 分",
+    "line_other": "{{count}} 题 · {{minutes}} 分钟 · {{points}} 分",
+    "lineReal_one": "{{count}} 题 · {{minutes}} 分钟 · {{points}} 分，按正式考试的结构分卷或分节",
+    "lineReal_other": "{{count}} 题 · {{minutes}} 分钟 · {{points}} 分，按正式考试的结构分卷或分节",
+    "past": "我的模拟考试",
+    "none": "你还没参加过模拟考试。"
+  },
+  "materials": {
+    "add": "添加资料",
+    "dropHere": "将文件拖到这里，即可添加到本课程"
+  }
+}

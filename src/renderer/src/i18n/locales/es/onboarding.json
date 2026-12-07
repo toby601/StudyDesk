@@ -1,0 +1,23 @@
+{
+  "hello": "Tus apuntes se convierten en un curso.",
+  "helloBody": "Soy StudyDesk. Dame tus apuntes, tus diapositivas o solo un tema, y preparo lecciones, ejercicios y tarjetas para tu examen. Después los estudiamos juntos.",
+  "name": "¿Cómo te llamas?",
+  "namePlaceholder": "Tu nombre (opcional)",
+  "start": "Empezar",
+  "aiTitle": "Elige tu IA",
+  "aiBody": "Conecta tu cuenta de IA, introduce la clave API de tu proveedor o elige un modelo local. Puedes cambiarlo después en Ajustes.",
+  "later": "Lo haré después",
+  "continue": "Continuar",
+  "platformTitle": "¿Usas una plataforma de estudio?",
+  "platformBody": "Canvas, Moodle, Classroom, Blackboard… Entra una vez y StudyDesk traerá tus fechas y materiales. Es opcional.",
+  "platformSkip": "No uso ninguna",
+  "doneTitle": "Todo listo",
+  "doneBody": "Empieza con un curso nuevo o mira el de ejemplo para ver cómo es.",
+  "create": "Crear mi primer curso",
+  "explore": "Ver el curso de ejemplo",
+  "step": "Paso {{n}} de {{total}}",
+  "trySample": "Probar un curso de ejemplo",
+  "selectedAI": "Selección de IA · {{provider}} · La primera respuesta confirma la conexión",
+  "offlineHint": "Los ejemplos no requieren IA. Conecta tu IA en Ajustes para crear cursos o hacer preguntas.",
+  "offlineTitle": "Explora un curso de ejemplo"
+}

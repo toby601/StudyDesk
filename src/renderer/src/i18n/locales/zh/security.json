@@ -1,0 +1,22 @@
+{
+  "keychain": {
+    "title": "StudyDesk 无法打开钥匙串",
+    "open": "查看详情",
+    "why": {
+      "decrypt": "系统未允许 StudyDesk 读取已保存的密钥和会话。你可能在钥匙串提示中点击了“拒绝”，也可能是钥匙串已锁定或尚未解锁。",
+      "corrupt": "StudyDesk 用于保存密钥和会话的文件可能已损坏，无法读取。",
+      "io": "StudyDesk 无法读取保存密钥和会话的文件。",
+      "unavailable": "系统暂时不允许 StudyDesk 使用钥匙串加密。加密功能恢复前，StudyDesk 会暂停保存密钥和会话。",
+      "platforms": "系统未允许 StudyDesk 打开用于平台会话的钥匙串。你可能在钥匙串提示中点击了“拒绝”。"
+    },
+    "safe": "数据均已保留。在此期间，StudyDesk 不会保存或移除密钥和会话，原文件也会保持原样。",
+    "platformsPaused": "为防止系统清除你的平台会话，StudyDesk 已暂停使用这些会话。重新打开 StudyDesk 后即可恢复。",
+    "howRetry": "点击“重试”。如果系统弹出提示，请允许 StudyDesk 使用钥匙串。",
+    "howRestart": "macOS 只会在 StudyDesk 启动时请求钥匙串访问权限。点击“重新打开 StudyDesk”。当系统提示为“StudyDesk Safe Storage”输入 Mac 密码时，输入密码并选择“始终允许”。",
+    "howReset": "选择“重新开始”会将原文件移到别处保存，不会删除。之后你可以重新粘贴密钥并登录各个平台。",
+    "retry": "再试一次",
+    "restart": "重新打开 StudyDesk",
+    "reset": "重新开始",
+    "stillLocked": "仍然无法打开钥匙串。请解锁系统钥匙串后重试。"
+  }
+}
