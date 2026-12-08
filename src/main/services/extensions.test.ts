@@ -2,7 +2,7 @@ import { it, expect } from 'vitest'
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { manageExtension, runExtension } from './extensions'
+import { extensionList, manageExtension, runExtension } from './extensions'
 
 it('isolates scripts, interrupts loops and persists only the enabled plugin state', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'sd-js-'))
@@ -53,5 +53,23 @@ it('limits fields, excludes navigation and clears cached notes on revocation', a
     manageExtension(root, 'revoke', 'scope', undefined, 'notes')
     expect(await run()).not.toContain('memo')
     expect(JSON.parse(await run('navigation'))[0]).toEqual([])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+it('rejects incompatible or duplicate packages and preserves legacy JSON installation', () => {
+  const root = mkdtempSync(join(tmpdir(), 'plugin-api-'))
+  try {
+    const file = join(root, 'demo.sdplugin')
+    const legacy = { id: 'demo', command: 'Demo', events: [], api: 1, script: 'return {text:"OK"}' }
+    for (const patch of [{}, { version: '01.1.0' }, { api: 2, version: '1.0.0' }]) {
+      writeFileSync(file, JSON.stringify({ ...legacy, ...patch }))
+      expect(() => manageExtension(root, 'install', '', file)).toThrow()
+    }
+    expect(extensionList(root)).toEqual([])
+    writeFileSync(file + '.json', JSON.stringify(legacy))
+    manageExtension(root, 'install', '', file + '.json')
+    manageExtension(root, 'catalog', 'page-visits')
+    expect(() => manageExtension(root, 'catalog', 'page-visits')).toThrow()
+    expect(extensionList(root)[1]).toMatchObject({ version: '1.0.0', enabled: false, grants: [] })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

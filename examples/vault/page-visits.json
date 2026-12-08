@@ -5,5 +5,7 @@
   "events": [
     "navigation"
   ],
-  "script": "const visits = sdk.state; if (sdk.event === 'navigation') visits[sdk.page] = (visits[sdk.page] || 0) + 1; return {state: visits, text: Object.entries(visits).map(([page,n]) => page + '  ·  ' + n).join('\\n') || '切换学习页面后，回到这里查看次数。'};"
+  "script": "const visits = sdk.state; if (sdk.event === 'navigation') visits[sdk.page] = (visits[sdk.page] || 0) + 1; return {state: visits, text: Object.entries(visits).map(([page,n]) => page + '  ·  ' + n).join('\\n') || '切换学习页面后，回到这里查看次数。'};",
+  "version": "1.0.0",
+  "description": "统计各页面的访问次数，只记录页面名称和次数。"
 }

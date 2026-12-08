@@ -1,3 +1,4 @@
+import { extensionCatalog } from '@shared/extensionCatalog'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@renderer/design'
@@ -14,9 +15,10 @@ export function ExtensionSettings() {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined)
   const [selected, setSelected] = useState('')
-  async function manage(action: 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
+  async function manage(action: 'catalog' | 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
     try {
       await api.invoke('extensions.manage', { action, id, permission, key })
+      if (action === 'catalog') setSelected(id)
       if (action === 'remove') setSelected('')
       await reload()
       window.dispatchEvent(new Event(refresh))
@@ -24,11 +26,28 @@ export function ExtensionSettings() {
   }
   return <div className="basis-full space-y-3 border-t border-line pt-4">
 
+    {!selected && <details className="rounded-xl bg-fill1 p-3">
+      <summary className="cursor-pointer font-medium">{t('plugins.catalog')}</summary>
+      {extensionCatalog.map(entry => {
+        const installed = data?.some(item => item.id === entry.id)
+        return <div key={entry.id} className="flex flex-wrap items-center gap-3 border-b border-line py-3">
+          <div className="min-w-40 flex-1">
+            <strong>{entry.command}</strong> · v{entry.version}
+            <p className="text-text2">{entry.description}</p>
+            <p className="t-footnote text-text3">{entry.events.length ? t('data.jsNavigation') : t('data.jsStorage')}
+              {entry.permissions.map(key => ' · ' + t(('data.field_' + key) as 'data.field_notes'))}</p>
+          </div>
+          <Button size="md" disabled={!data || installed} onClick={() => void manage('catalog', entry.id)}>
+            {installed ? t('plugins.installed') : t('plugins.install')}
+          </Button>
+        </div>
+      })}
+    </details>}
     {selected ? <Button size="md" onClick={() => setSelected('')}>{t('plugins.back')}</Button>
       : <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>}
     {data?.filter(item => !selected || selected === item.id).map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
       <div className="flex-1 min-w-40 break-all">
-        <div>{item.command} · {item.id}</div>
+        <div>{item.command} · {item.id}{item.version && ' · v' + item.version}</div>
         <div className="t-footnote text-text3">{item.events.length ? t('data.jsNavigation') : t('data.jsStorage')}</div>
       </div>
       {!selected && <Button size="md" onClick={() => setSelected(item.id)}>{t('plugins.details')}</Button>}

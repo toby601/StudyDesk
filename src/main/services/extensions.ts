@@ -1,3 +1,4 @@
+import { extensionCatalog } from '@shared/extensionCatalog'
 import { extensionCourses, fields, type Field } from './vault'
 import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
@@ -19,6 +20,7 @@ function validOptions(options: Option[]) {
   ) && new Set(options.map(option => option.key)).size === options.length
 }
 interface Extension {
+  version?: string
   description?: string
   options?: Option[]
   values?: Record<string, string>
@@ -47,26 +49,36 @@ function save(profile: string, items: Extension[]) {
   renameSync(temp, file)
 }
 export function extensionList(profile: string) {
-  return list(profile).map(({ id, command, events, enabled, theme = 'auto', compact = false,
+  return list(profile).map(({ id, command, events, enabled, version = '', theme = 'auto', compact = false,
     permissions = [], grants = [], description = '', options = [], values = {} }) =>
-    ({ id, command, events, enabled, theme, compact, permissions, grants, description, options, values }))
+    ({ id, command, events, enabled, version, theme, compact, permissions, grants, description, options, values }))
 }
+function readPackage(file: string) {
+  const stat = lstatSync(file)
+  if (!stat.isFile() || stat.size > 65536) throw Error('Plugin limit exceeded')
+  return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+}
+
 let revision = 0
 export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string, key?: string) {
   const items = list(profile)
   const index = items.findIndex(v => v.id === id)
-  if (action === 'install' && file) {
-    const stat = lstatSync(file)
-    if (!stat.isFile() || stat.size > 65536 || items.length >= 16) throw Error('Plugin limit exceeded')
-    const m = JSON.parse(readFileSync(file, 'utf8'))
-    if (m?.api !== 1 || typeof m.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(m.id) ||
+  if (action === 'catalog' || (action === 'install' && file)) {
+    if (items.length >= 16) throw Error('Plugin limit exceeded')
+    const source = action === 'catalog' ? extensionCatalog.find(entry => entry.id === id) : undefined
+    const m = source ?? (file && action === 'install' ? readPackage(file) : undefined)
+    if (m?.api !== 1) throw Error('插件接口版本不兼容 / Requires StudyDesk plugin API 1')
+    if ((m.version !== undefined || file?.toLowerCase().endsWith('.sdplugin')) &&
+        (typeof m.version !== 'string' || !/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(m.version)))
+      throw Error('Invalid plugin version')
+    if (typeof m.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(m.id) ||
         typeof m.command !== 'string' || !m.command.trim() || m.command.length > 80 ||
         typeof m.script !== 'string' || !Array.isArray(m.events) || m.events.some((e: unknown) => e !== 'navigation') ||
         (m.permissions !== undefined && (!Array.isArray(m.permissions) ||
           m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
         (m.description !== undefined && (typeof m.description !== 'string' || m.description.length > 500)) ||
         (m.options !== undefined && !validOptions(m.options)) ||
-        Object.keys(m).some(key => !['api','id','command','events','script','permissions','description','options'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
+        Object.keys(m).some(key => !['api','id','command','events','script','permissions','description','options','version'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
     const values = Object.fromEntries((m.options ?? []).map((option: Option) => [option.key, option.choices[0]]))
     items.push({ ...m, values, state: {}, enabled: false })
   } else if (index >= 0 && action === 'option') {

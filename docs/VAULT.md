@@ -21,6 +21,18 @@
 
 [练习和复习示例](../examples/vault/study-records.json) 请求 attempts 和 reviews。JSON 中 attempts 每项含 exerciseID、date、credit、hints，reviews 每项含 id 和 due，notes 是笔记键到正文的映射。标题始终包含在内。JSON 输出每门课一个对象，title 为字符串，topics 为含 title 和 summary 的对象数组，objectives 为字符串数组，glossary 为含 term 和 definition 的对象数组。未申请的字段不写入。文件编号只在本次导出内有效。清单最大 8192 字节，不接受额外字段。远程客户端不能调用此接口。
 
+## 插件目录与打包
+
+在「设置 → 插件中心 → 浏览内置插件」查看版本、功能和可申请的权限。点安装后，检查权限并启用。也可通过「安装 JavaScript 插件」打开本地 .sdplugin 或旧版 JSON 文件。目录随应用分发。安装记录只属于当前资料库。
+
+.sdplugin 是最长 64 KiB 的 UTF-8 JSON 单文件包。api 必须为 1，version 使用三段数字，例如 1.0.0。无版本号的旧版 JSON 仍可安装。重复 ID 会被拒绝。卸载会清除插件状态。
+
+安装项目依赖后，在仓库根目录运行以下命令。工具使用 QuickJS 检查语法，保留已有输出文件。也可把输入路径换成包含 manifest.json 和 main.js 的目录，脚本写成以 sdk 为参数的函数体。
+
+```sh
+node scripts/pack-extension.mjs examples/vault/study-dashboard-plus.json dashboard.sdplugin
+```
+
 ## JavaScript 插件预览
 
 在「设置 → 插件中心」选择「安装 JavaScript 插件」，打开[页面计数示例](../examples/vault/page-visits.json)，启用后切换页面。按 Ctrl+K 搜索「查看学习页面访问次数」，回车打开文字侧栏。

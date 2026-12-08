@@ -42,7 +42,7 @@ export function register(): void {
   handle('extensions.manage', async ({ action, id, permission, key }, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
     if (action === 'install') {
-      const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk JS', extensions: ['json'] }] })
+      const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk JS', extensions: ['sdplugin', 'json'] }] })
       if (pick.canceled || !pick.filePaths[0]) return
       manageExtension(profile, action, id, pick.filePaths[0])
     } else manageExtension(profile, action, id, undefined, permission, key)
