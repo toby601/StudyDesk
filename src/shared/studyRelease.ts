@@ -24,15 +24,25 @@ export async function manifest(raw: string) {
 
   return {version:m.version,sha256:m.sha256}
 }
-export function latestRelease(data: unknown): string {
+export function latestRelease(data: unknown, previews = true): string {
   if (!Array.isArray(data)) throw Error('response')
   let best=''
   for(const item of data) {
     if(item?.draft || typeof item?.tag_name!=='string') continue
     const v=item.tag_name.replace(/^v/,'')
+    if (!previews && (item.prerelease || v.includes('-'))) continue
     if(!item.assets?.some((a:{name?:string})=>a.name==='StudyDesk-Setup-x64-'+v+'.exe')) continue
     try { if(newer(v,best || '0.0.0-rc.0')) best=v } catch { continue }
   }
   if(!best) throw Error('no matching releases')
+  return best
+}
+
+export function atomVersion(xml: string): string {
+  let best = ''
+  for (const [, version] of xml.matchAll(/<id>tag:github\.com,2008:Repository\/\d+\/v([^<]+)<\/id>/g)) {
+    try { if (newer(version, best || '0.0.0')) best = version } catch { continue }
+  }
+  if (!best) throw Error('No supported releases')
   return best
 }

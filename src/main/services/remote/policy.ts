@@ -43,7 +43,7 @@ export type RemoteVerdict = 'allow' | 'noop' | 'deny'
  * página normal vuelve a una dirección del propio servidor que el dispositivo no ve.
  */
 const OWNER_DENIED: ReadonlySet<string> = new Set([
-  'app.studyRelease', 'app.showItemInFolder', 'app.openLicenses', 'app.openExternal', 'app.focus', 'app.command',
+  'app.studyUpdate', 'app.studyRelease', 'app.showItemInFolder', 'app.openLicenses', 'app.openExternal', 'app.focus', 'app.command',
   'calendar.exportICS', 'calendar.importICS',
   'courses.export', 'courses.import', 'courses.transcripts', 'courses.versions', 'courses.openVersion',
   'documents.pick', 'documents.reveal', 'documents.save', 'documents.revealSaved',

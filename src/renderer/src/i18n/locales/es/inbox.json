@@ -306,7 +306,7 @@
     "day": "el {{day}} a las {{time}}"
   },
   "settingsCard": {
-    "hint": "Enciéndela y StudyDesk sigue trabajando por ti aunque cierres la ventana. No hay nada más que configurar.",
+    "hint": "Las tareas siguen activas al cerrar la ventana.",
     "hint_device": "Enciéndela y StudyDesk sigue trabajando por ti aunque no la tengas abierta en tu ordenador. No hay nada más que configurar.",
     "style": "Estilo",
     "styles": {
@@ -330,11 +330,7 @@
     "followups": "Que StudyDesk se programe seguimientos",
     "followupsHint": "«Esta noche miro si el profesor subió las diapositivas y te aviso». Gastan del mismo presupuesto.",
     "manage": "Rutinas y automatizaciones",
-    "does": [
-      "Revisa tu plataforma y tu calendario, y te avisa de lo que viene.",
-      "Si hay una prueba o una entrega cerca, te deja hecho un repaso corto o una guía para organizarla.",
-      "Solo lee tu plataforma: nunca entrega, escribe ni cambia nada allí."
-    ],
+    "does": ["Recibe avisos y material de repaso programado.", "Las plataformas conectadas son de solo lectura."],
     "more": "Más opciones",
     "less": "Menos opciones"
   }

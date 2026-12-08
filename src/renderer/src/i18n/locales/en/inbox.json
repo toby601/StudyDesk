@@ -306,7 +306,7 @@
     "day": "{{day}} at {{time}}"
   },
   "settingsCard": {
-    "hint": "Turn it on and StudyDesk keeps working for you even with the window closed. There is nothing else to set up.",
+    "hint": "Scheduled tasks keep running when you close the window.",
     "hint_device": "Turn it on and StudyDesk keeps working for you even when it isn’t open on your computer. There is nothing else to set up.",
     "style": "Style",
     "styles": {
@@ -330,11 +330,7 @@
     "followups": "Let StudyDesk schedule follow-ups",
     "followupsHint": "“Tonight I’ll check whether the teacher posted the slides and tell you.” They use the same budget.",
     "manage": "Routines and automations",
-    "does": [
-      "It checks your platform and your calendar and tells you what is coming.",
-      "If a quiz or a deadline is near, it leaves you a short review or a guide to plan it.",
-      "It only reads your platform: it never submits, writes or changes anything there."
-    ],
+    "does": ["Get deadline reminders and scheduled review materials.", "Connected learning platforms are read-only."],
     "more": "More options",
     "less": "Fewer options"
   }

@@ -1,0 +1,55 @@
+name: StudyDesk Mac preview
+on:
+  push:
+    branches: [preview/macos]
+permissions:
+  contents: read
+concurrency:
+  group: studydesk-mac-preview
+  cancel-in-progress: true
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check Mac window and settings
+        run: node scripts/build/mac-ui.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: UI-${{ matrix.arch }}
+          path: mac-ui/*.png
+          retention-days: 7
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: native/tsnet/go.mod
+          cache-dependency-path: native/tsnet/go.sum
+      - name: Build private network helper
+        working-directory: native/tsnet
+        run: CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w -buildid=" -o bin/aula-tsnet .
+      - name: Package and launch
+        run: bash scripts/build/mac-preview.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyDesk-mac-${{ matrix.arch }}
+          path: |
+            release/*.dmg
+            release/*.sha256
+          if-no-files-found: error
+          retention-days: 14

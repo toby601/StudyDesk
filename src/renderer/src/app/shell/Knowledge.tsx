@@ -36,12 +36,28 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
   const p = Math.min(page, Math.max(0, Math.ceil(neighbors.length / 6) - 1))
   const group = neighbors.slice(p * 6, p * 6 + 6)
   const places = group.map((index, i) => {
-    const angle = 2 * Math.PI * i / group.length
-    return { index, x: 50 + Math.cos(angle) * 34, y: 50 + Math.sin(angle) * 37 }
+    const angle = 2 * Math.PI * i / group.length - Math.PI / 2
+    return { index, x: 50 + Math.cos(angle) * 33, y: 50 + Math.sin(angle) * 34 }
   })
   const select = (n: NoteRef) => { choose(key(n)); go(0) }
   const hits = data?.hits ?? []
   const words = search.trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
+  const [active, highlightNode] = useState<number | null>(null)
+  const related = new Set<number>()
+  const courses = new Map<string, number>()
+  const positions = nodes.map((n, i) => {
+    if (!courses.has(n.id)) courses.set(n.id, courses.size)
+    const row = Math.floor(i / 3)
+    const count = Math.min(3, nodes.length - row * 3)
+    const col = row % 2 ? count - 1 - i % 3 : i % 3
+    return { x: (col + .5) * 100 / count, y: 64 + row * 126 + (col % 2 ? 22 : 0) }
+  })
+  const height = Math.ceil(nodes.length / 3) * 126 + 48
+  if (active !== null) for (const [a, b] of edges) {
+    if (a === active) related.add(b)
+    if (b === active) related.add(a)
+  }
+  const color = (id: string) => ['var(--accent)', 'light-dark(#23776e,#62caba)', 'light-dark(#6953af,#b5a4ff)', 'light-dark(#34679a,#80b7ec)'][(courses.get(id) ?? 0) % 4]
   async function suggest() {
     if (api.remote) return
     try {
@@ -83,17 +99,25 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
         <label><input type="checkbox" checked={includeText} onChange={e => setIncludeText(e.target.checked)}/> {t('plugins.kbExcerpt')}</label>
         <button className="rounded-full bg-fill2 px-3 py-2" onClick={() => void suggest()}>{t('plugins.kbAI')}</button>
       </div>
-      <div className="overflow-auto" style={{ maxHeight: '52vh' }}>
-        <div style={{ position: 'relative', zoom, minWidth: 580, height: Math.max(320, nodes.length * 46) }}>
-          <svg viewBox={`0 0 100 ${Math.max(320, nodes.length * 46)}`} preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" style={{ position: 'absolute' }}>
-            {edges.map(([a,b]) => <polyline key={a + '-' + b} fill="none"
-              points={[(a % 2 ? 61 : 39) + ',' + (a * 46 + 23), (44 + (a + b) % 13) + ',' + ((a+b)*23+23), (b % 2 ? 61 : 39) + ',' + (b*46+23)].join(' ')}
-              stroke={nodes[a].id === nodes[b].id ? 'var(--text3)' : 'var(--accent)'} vectorEffect="non-scaling-stroke" strokeWidth="2"/>)}
+      <div className="kb-canvas overflow-auto" style={{ maxHeight: '52vh' }}>
+        <div className="kb-network" style={{ zoom, minWidth: 490, height }}>
+          <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
+            {edges.map(([a, b]) => {
+              const start = positions[a], end = positions[b]
+              const lit = active === a || active === b
+              const bend = start.x === end.x ? 16 : 0
+              const lift = Math.abs(start.x - end.x) > 45 ? 95 : 26
+              return <path key={a + '-' + b} data-lit={lit} opacity={active === null || lit ? 1 : .16}
+                d={`M${start.x} ${start.y} Q${(start.x + end.x) / 2 + bend} ${(start.y + end.y) / 2 - lift} ${end.x} ${end.y}`}/>
+            })}
           </svg>
-          {nodes.map((n,i) => <button key={key(n)} className="absolute truncate rounded-xl border border-line bg-raised px-3 py-2 text-left t-footnote hover:underline"
-            style={{ width: '39%', left: i % 2 ? '60%' : '1%', top: i * 46 + 4 }}
-            title={n.title + ' · ' + n.course} onClick={() => { select(n); setMode('graph') }}>
-            <strong>{n.title}</strong> · {n.course}
+          {nodes.map((n, i) => <button type="button" key={key(n)} disabled={disabled}
+            style={{ left: positions[i].x + '%', top: positions[i].y, color: color(n.id) }}
+            data-muted={active !== null && active !== i && !related.has(i)}
+            onMouseEnter={() => highlightNode(i)} onMouseLeave={() => highlightNode(null)}
+            onFocus={() => highlightNode(i)} onBlur={() => highlightNode(null)}
+            title={n.title + ' · ' + n.course} onClick={() => { highlightNode(null); select(n); setMode('graph') }}>
+            <strong>{n.title}</strong><small>{n.course}</small>
           </button>)}
         </div>
       </div>
@@ -124,7 +148,7 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
         value={key(nodes[center])} onChange={e => { choose(e.target.value); go(0) }}>
         {nodes.map(n => <option key={key(n)} value={key(n)}>{n.title} · {n.course} ({n.id})</option>)}
       </select>
-      <div className="kb-map">
+      <div className="kb-map kb-network kb-canvas">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><marker id={arrow} markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto-start-reverse">
             <path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs>
@@ -136,7 +160,7 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
         </svg>
         {[{ index: center, x: 50, y: 50 }, ...places].map(({ index, x, y }) => {
           const n = nodes[index]
-          return <button type="button" key={key(n)} style={{ left: x + '%', top: y + '%' }}
+          return <button type="button" key={key(n)} style={{ left: x + '%', top: y + '%', color: color(n.id) }}
             data-center={center === index} data-other={nodes[center].id !== n.id} disabled={disabled}
             title={n.title + ' · ' + n.course + ' (' + n.id + ')'} onClick={() => center === index ? visit(n) : select(n)}>
             <strong>{n.title}</strong><small>{n.course}</small>

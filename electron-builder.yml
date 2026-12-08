@@ -65,20 +65,7 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 mac:
   category: public.app-category.education
-  # icono: lo genera `npx electron scripts/dev/icon/build-icons.mjs` (icns con dibujo propio a 16/32 px, .ico y build/icons)
-  icon: build/icon.icns
-  # macOS 26+: el icono con sus aspectos claro, oscuro y tintado (build/icon.icon, compilado en build/Assets.car por el
-  # mismo guion). El sistema lo busca por CFBundleIconName; los macOS anteriores siguen usando icon.icns. No se pone
-  # `icon: build/icon.icon` porque electron-builder rehace entonces el .icns a partir de él y se pierde el dibujo propio
-  # de los tamaños pequeños.
-  extendInfo:
-    CFBundleIconName: Icon
-  # Developer ID. Sin `identity`: scripts/release-local.sh pasa -c.mac.identity=<SHA-1> de la única «Developer ID
-  # Application: … (87BM9KFJZW)» válida (un nombre podría acabar en «Apple Distribution» del mismo equipo). Nunca
-  # `identity: "-"`, null ni un `sign` propio: las copias 0.2.5 solo aceptan ese equipo (updates/mac-trust.ts).
-  # forceCodeSigning solo en mac (Windows sigue sin firmar): sin identidad falla en vez de salir sin firma. Sin
-  # `timestamp` = sello seguro de Apple. Notariza con APPLE_KEYCHAIN_PROFILE (el guion lo exporta y lo prueba antes).
-  # allow-jit en la app y en los helpers (Electron y el WASM del OCR lo necesitan con hardened runtime).
+  icon: build/StudyDesk.icns
   hardenedRuntime: true
   forceCodeSigning: true
   gatekeeperAssess: false
@@ -88,9 +75,11 @@ mac:
   # Se firma con el resto de la app. Si no se compiló, el paquete sale sin él y Ajustes lo dice («no trae la red privada»).
   extraResources:
     - { from: native/tsnet/bin, to: bin, filter: ["aula-tsnet"] }
-    - { from: build, to: ".", filter: ["Assets.car"] }
+    - { from: docs/MAC.txt, to: StudyDesk-Guide.txt }
+    - { from: StudyDesk-source.zip, to: StudyDesk-source.zip }
+    - { from: native/tsnet/THIRD_PARTY_GO.txt, to: THIRD_PARTY_GO.txt }
   # el .zip (lo que descargan las actualizaciones) se llama como el .dmg: Aula-<v>-mac.zip
-  artifactName: Aula-${version}-mac.${ext}
+  artifactName: StudyDesk-${version}-mac-${arch}.${ext}
   target:
     - target: dmg
       arch: [universal]
@@ -100,7 +89,7 @@ dmg:
   # sin firmar aquí: electron-builder lo firmaría sin notarizar. Lo firma, lo notariza y le grapa el ticket
   # scripts/release-mac-dmg.mjs (release-local.sh), que también rehace su .blockmap y su entrada de latest-mac.yml
   sign: false
-  artifactName: Aula-${version}-mac.${ext}
+  artifactName: StudyDesk-${version}-mac-${arch}.${ext}
   contents:
     - { x: 150, y: 190 }
     - { x: 390, y: 190, type: link, path: /Applications }

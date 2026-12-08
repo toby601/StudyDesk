@@ -70,6 +70,14 @@ static class Remove {
             key=Payload.Key;
         }
         try {
+            using(var record=Registry.CurrentUser.OpenSubKey(key)){
+                var registered=record==null?null:record.GetValue("InstallLocation") as string;
+                if(String.IsNullOrEmpty(registered) || !Path.IsPathRooted(registered) || Path.GetFileName(registered)!=Payload.Version)
+                    throw new IOException("找不到有效的安装记录。");
+                root=Path.GetFullPath(registered);
+                if(test && !root.StartsWith(testDir+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))return 3;
+                for(var d=new DirectoryInfo(root);d!=null;d=d.Parent)Guard(d.FullName);
+            }
             if(Same(Application.ExecutablePath,Self)){
                 var temp=Path.Combine(test?testDir:Path.GetTempPath(),"StudyDesk-remove-"+Guid.NewGuid().ToString("N")+".exe");
                 File.Copy(Self,temp,false);

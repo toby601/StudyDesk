@@ -3,72 +3,70 @@ import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { navigate } from '@renderer/app/router'
-import { validRepo, newer, manifest } from '@shared/studyRelease'
+import { validRepo, manifest } from '@shared/studyRelease'
 
-const key='studydesk.release.repo'
-const check=(repo:string)=>api.invoke('app.studyRelease',{repo})
-const page=(repo:string)=>'https://github.com/'+repo+'/releases'
-let checkedRepo=''
-let pendingVersion=''
+import { repo, modes, changeMode, run, useUpdate } from './studyUpdates'
+const page=(name:string)=>'https://github.com/'+name+'/releases'
 export function ReleaseReminder(){
   const {t}=useTranslation('settings')
-  const [version,setVersion]=useState('')
-  useEffect(()=>{
-    const repo=localStorage.getItem(key)
-    if(api.remote || !validRepo(repo) || checkedRepo===repo) return
-    let alive=true
-    const timer=setTimeout(()=>{checkedRepo=repo;void Promise.all([check(repo),api.invoke('app.info')]).then(([v,info])=>{
-      if(alive && localStorage.getItem(key)===repo && newer(v,info.version)) { pendingVersion=v;setVersion(v) }
-    }).catch(()=>undefined)},2000)
-    return ()=>{alive=false;clearTimeout(timer)}
-  },[])
-  if(!version)return null
+  const { mode, phase, version } = useUpdate()
+  const [dismissed, dismiss] = useState('')
+  useEffect(() => {
+    if (api.remote || api.platform !== 'win32' || mode !== 'automatic') return
+    const first = setTimeout(() => void run('auto'), 5000)
+    const repeat = setInterval(() => void run('auto'), 6 * 3600 * 1000)
+    return () => { clearTimeout(first); clearInterval(repeat) }
+  }, [mode])
+  if (phase !== 'ready' || !version || dismissed === version) return null
   return <div className="flex items-center justify-between gap-2 px-5 py-2 bg-fill2 t-footnote">
-    <button className="underline" onClick={()=>{setVersion('');navigate({name:'settings',section:'about'})}}>{t('release.available',{version})} · {t('release.details')}</button>
-    <button onClick={()=>setVersion('')}>{t('release.later')}</button>
+    <button className="underline" onClick={() => navigate({ name: 'settings', section: 'about' })}>{t('release.ready', { version })} · {t('release.details')}</button>
+    <button onClick={() => dismiss(version)}>{t('release.later')}</button>
   </div>
 }
 export function ReleasePanel({current}:{current:string}){
   const {t}=useTranslation('settings')
-  const [repo,setRepo]=useState('toby601/StudyDesk')
-  const [saved,save]=useState(()=>validRepo(localStorage.getItem(key))?repo:'')
-  const [busy,setBusy]=useState(false)
-  const [result,setResult]=useState<{version:string;sha256?:string;repo?:string} | undefined>(()=>pendingVersion && repo===checkedRepo ? {version:pendingVersion,repo} : undefined)
-  const [error,setError]=useState('')
+  const { mode, phase, version } = useUpdate()
+  const busy = phase === 'busy' || phase === 'downloading'
+  const [local, setLocal] = useState('')
   const [text,setText]=useState('')
   const [show,setShow]=useState(false)
   const file=useRef<HTMLInputElement>(null)
-  const run=async(f:()=>Promise<NonNullable<typeof result>>,message:string)=>{
-    setError('');setResult(undefined);setBusy(true)
-    try {const r=await f();newer(r.version,current);setResult(r)} catch {setError(message)} finally {setBusy(false)}
-  }
-  const report='StudyDesk '+current+' · Windows x64\n'+t('release.template')+'\n'+text.trim()
+  const windows = api.platform === 'win32'
+  const report='StudyDesk '+current+' · '+(windows ? 'Windows x64' : api.platform === 'darwin' ? 'macOS' : api.platform)+'\n'+t('release.template')+'\n'+text.trim()
   if (api.remote) return null
   return <div className="mt-4 flex flex-col gap-3" data-release-panel>
-    <p className="t-footnote text-text2">{t('release.hint')}</p>
-    <div className="flex flex-wrap items-center gap-2">
-      <input className="rounded-lg bg-fill2 px-3 py-2 min-w-0 flex-1" aria-label={t('release.repo')} placeholder={t('release.repo')} value={repo} readOnly
-        onChange={e=>{setRepo(e.target.value.trim());setResult(undefined);setError('')}}/>
-      <Button variant="secondary" disabled={busy||!current||!validRepo(repo)} onClick={()=>void run(async()=>({version:await check(repo),repo}),t('release.failed'))}>{busy?t('release.busy'):t('release.check')}</Button>
-      <Button variant="secondary" disabled={busy||!current} onClick={()=>file.current?.click()}>{t('release.local')}</Button>
-      <input type="file" hidden ref={file} accept=".json" onChange={e=>{
-        const f=e.target.files?.[0];e.target.value=''
-        if(f)void run(async()=>{if(f.size>8192)throw Error();return manifest(await f.text())},t('release.invalid'))
-      }}/>
-    </div>
-    {repo&&!validRepo(repo)&&<p className="t-footnote">{t('release.format')}</p>}
-    <label className="t-footnote flex gap-2 items-center">
-      <input type="checkbox" checked={!!saved} disabled={!saved&&!validRepo(repo)} onChange={e=>{
-        if(e.target.checked){localStorage.setItem(key,repo);save(repo)}else{localStorage.removeItem(key);save('')}
-      }}/>{t('release.auto')} {saved}
-    </label>
-    {error&&<p role="alert">{error}</p>}
-    {result&&current&&<div role="status" className="rounded-lg bg-fill2 p-3 t-footnote break-words">
-      <b>{t(newer(result.version,current)?'release.available':'release.current',{version:result.version})}</b>
-      {result.sha256&&<p className="break-all">SHA-256 · {result.sha256}</p>}
-      {newer(result.version,current)&&<p>{t('release.backup')}</p>}
-      {result.repo&&<button className="underline" onClick={()=>void api.invoke('app.openExternal',{url:page(result.repo!)})}>{t('release.open')} · {result.repo}</button>}
-    </div>}
+    {windows && <fieldset className="rounded-xl border border-line p-3">
+      <legend className="px-1 font-semibold">{t('release.mode')}</legend>
+      {modes.map(value => <label key={value} className={'flex cursor-pointer items-start gap-3 rounded-lg p-3 ' + (mode === value ? 'bg-fill2' : '')}>
+        <input type="radio" className="mt-1 accent-[var(--accent)]" name="study-update-mode" value={value}
+          checked={mode === value} onChange={() => {setLocal(''); changeMode(value)}}/>
+        <span><strong>{t('release.' + value)}</strong>
+          <span className="block t-footnote text-text2">{t('release.' + value + 'Help')}</span></span>
+      </label>)}
+    </fieldset>}
+    {windows && mode !== 'off' && <>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="secondary" disabled={busy || !current} onClick={() => {setLocal('');void run('check')}}>{t('release.check')}</Button>
+        <Button variant="secondary" disabled={busy || !current} onClick={() => file.current?.click()}>{t('release.local')}</Button>
+        <input type="file" hidden ref={file} accept=".json" onChange={async e => {
+          const f=e.target.files?.[0];e.target.value=''
+          if (!f) return
+          try {
+            if(f.size > 8192) throw Error()
+            const info=await manifest(await f.text())
+            setLocal(info.version+' · SHA-256 '+info.sha256)
+          } catch { setLocal(t('release.invalid')) }
+        }}/>
+        <button className="underline t-footnote" onClick={() => void api.invoke('app.openExternal',{url:page(repo)})}>{t('release.open')}</button>
+      </div>
+      {local && <p className="break-all t-footnote">{local}</p>}
+      {phase !== 'idle' && <div role="status" className="rounded-lg bg-fill2 p-3 t-footnote break-words">
+        <b>{t('release.' + phase, { version })}</b>
+        {phase === 'available' && <Button variant="secondary" onClick={() => void run('download')}>{t('release.download')}</Button>}
+        {phase === 'ready' && <><p className="my-2">{t('release.backup')}</p>
+          <Button variant="secondary" onClick={() => void run('install')}>{t('release.install')}</Button></>}
+      </div>}
+    </>}
     <div className="flex gap-3 flex-wrap">
       <Button variant="secondary" onClick={()=>void api.invoke('app.openLicenses',{which:'guide'}).catch(()=>toast.error('resources/StudyDesk-Guide.txt'))}>{t('release.guide')}</Button>
       <Button variant="secondary" onClick={()=>setShow(!show)}>{t('release.feedback')}</Button>

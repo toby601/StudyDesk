@@ -123,7 +123,7 @@ export function Sidebar({ todayCount = 0 }: { todayCount?: number }) {
     <nav
       className={cx('relative z-20 flex h-full shrink-0 flex-col overflow-hidden', !reducedMotion && 'transition-[width] duration-[320ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]')}
       style={{ width: sidebarWidth(collapsed, isMac) }}
-      aria-label="Aula"
+      aria-label="StudyDesk"
     >
       <div className={cx('drag flex h-[52px] shrink-0 items-center px-3', isMac ? 'justify-end' : 'justify-between pl-4')}>
         {!isMac && !collapsed && <span className="t-headline font-serif text-[17px] font-medium tracking-[-0.2px]">StudyDesk</span>}
@@ -167,6 +167,7 @@ export function SidebarToggle({ className }: { className?: string }) {
     <button
       className={cx('no-drag grid place-items-center w-7 h-7 rounded-[8px] text-text2 hover:text-text hover:bg-fill1', className)}
       onClick={toggle}
+      aria-expanded={!collapsed}
       aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
       title={collapsed ? t('nav.expand') : t('nav.collapse')}
     >
@@ -189,7 +190,7 @@ function NavRow({ item, active, collapsed, muted }: { item: NavItem; active: boo
       aria-label={collapsed ? (item.count ? `${item.label} (${item.count})` : item.label) : undefined}
       className={cx('no-drag relative flex w-full items-center gap-2.5 h-8 rounded-[10px] px-2.5 t-ui transition-colors', active ? 'text-text font-medium' : cx('hover:bg-fill1', muted ? 'text-text2 hover:text-text' : 'text-text'), collapsed && 'justify-center px-0')}
     >
-      {active && <motion.span layoutId="sidebar-selection" transition={spring.snappy} className="absolute inset-0"><SelectionPaint seed="barra" /></motion.span>}
+      {active && api.platform !== 'darwin' && <motion.span layoutId="sidebar-selection" transition={spring.snappy} className="absolute inset-0"><SelectionPaint seed="barra" /></motion.span>}
       <span className={cx('relative grid w-[18px] place-items-center', active ? 'text-text' : 'text-text2')}>{item.icon}</span>
       {!collapsed && <span className="relative flex-1 truncate text-left">{item.label}</span>}
       {!collapsed && item.count ? <span className="relative t-caption tabular">{item.count}</span> : null}

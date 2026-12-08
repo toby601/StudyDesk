@@ -16,23 +16,34 @@ using System.Linq;
 [assembly: AssemblyInformationalVersion(Payload.Version)]
 class Setup : Form {
     static string label = "StudyDesk " + Payload.Version;
-    static string root, menu, desktop;
+    static string root, menu, desktop, testBase;
     static bool testing;
-    readonly ProgressBar progress = new ProgressBar { Left=26, Top=201, Width=418, Height=10 };
-    readonly CheckBox shortcut = new CheckBox { Left=26, Top=157, Width=410, Text="在桌面创建此版本的快捷方式", Checked=true };
-    readonly Button install = new Button { Left=303, Top=232, Width=140, Height=38, Text="安装" };
-    readonly Label status = new Label { Left=26, Top=232, Width=265, Height=46, Text="仅当前用户 · 无需管理员权限" };
+    readonly TextBox location = new TextBox { Left=28, Top=117, Width=382, AccessibleName="安装文件夹",TabIndex=0 };
+    readonly Button browse = new Button { Left=420, Top=113, Width=92, Height=36, Text="浏览…",TabIndex=1 };
+    readonly ProgressBar progress = new ProgressBar { Left=28, Top=230, Width=484, Height=6 };
+    readonly CheckBox shortcut = new CheckBox { Left=28, Top=174, Width=430, Height=36, Text="创建桌面快捷方式", Checked=true,TabIndex=2 };
+    readonly Button install = new Button { Left=366, Top=256, Width=146, Height=42, Text="安装",TabIndex=3,FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(157,65,36),ForeColor=Color.White };
+    readonly Label status = new Label { Left=28, Top=258, Width=330, Height=52, Text="仅为当前用户安装",ForeColor=Color.FromArgb(82,77,71) };
     bool busy, done;
     static string Target { get { return Path.Combine(root,Payload.Version); } }
     static string Exe { get { return Path.Combine(Target,"StudyDesk.exe"); } }
     Setup() {
         Text="StudyDesk 安装"; Font=new Font("Microsoft YaHei UI",10);
         StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedDialog;
-        MaximizeBox=false; ClientSize=new Size(470,290); BackColor=Color.White;
+        MaximizeBox=false; AutoScaleMode=AutoScaleMode.Dpi; AutoScaleDimensions=new SizeF(96,96); ClientSize=new Size(540,320); BackColor=Color.White;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Controls.Add(new Label { Left=24, Top=20, Width=425, Height=38, Text=label, Font=new Font(Font.FontFamily,16,FontStyle.Bold) });
-        Controls.Add(new Label { Left=26, Top=69, Width=418, Height=84, Text="安装前请退出旧版并备份资料库。安装程序会保留旧版和学习数据。\n"+Target });
-        Controls.AddRange(new Control[]{progress,shortcut,install,status});
+        Controls.Add(new Label { Left=25, Top=19, Width=490, Height=44, Text="安装 StudyDesk", Font=new Font(Font.FontFamily,17,FontStyle.Bold) });
+        Controls.Add(new Label { Left=28, Top=79, Width=490, Height=32, Text="安装文件夹    /    "+Payload.Version });
+        Controls.AddRange(new Control[]{location,browse,progress,shortcut,install,status});
+        location.Text=root;
+        install.FlatAppearance.BorderSize=0;
+        AcceptButton=install;
+        browse.Click+=(s,e)=>{
+            using(var picker=new FolderBrowserDialog { Description="选择安装文件夹",SelectedPath=location.Text }) {
+                if(picker.ShowDialog(this)==DialogResult.OK)location.Text=picker.SelectedPath;
+            }
+        };
+        location.TextChanged+=(s,e)=>{ status.Text="程序将安装在版本子文件夹中"; status.ForeColor=Color.DimGray; };
         FormClosing+=(s,e)=>{ if(busy)e.Cancel=true; };
         install.Click+=async (s,e)=>{
             if(done) {
@@ -40,17 +51,36 @@ class Setup : Form {
                 catch(Exception x){MessageBox.Show(x.Message);}
                 return;
             }
-            busy=true; install.Enabled=shortcut.Enabled=false;
+            try { root=ValidateRoot(location.Text); }
+            catch(Exception x){ status.Text=x.Message; status.ForeColor=Color.Maroon; location.Focus(); return; }
+            busy=true; install.Enabled=shortcut.Enabled=location.Enabled=browse.Enabled=false;
             try {
-                status.Text="正在校验并安装…";
+                status.ForeColor=Color.DimGray; status.Text="正在校验并安装…";
                 await Task.Run(()=>Extract(n=>BeginInvoke(new Action(()=>progress.Value=n))));
                 Links(shortcut.Checked);
                 done=true; install.Text="打开 StudyDesk"; status.Text="安装完成，可从开始菜单打开。";
             } catch(Exception x) {
-                status.Text="安装未完成，请检查后重试。"; shortcut.Enabled=true;
-                MessageBox.Show(x is PathTooLongException ? "路径过长。请将免安装 ZIP 解压到较短的本地路径。" : x.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                status.Text="安装未完成，请检查后重试。"; shortcut.Enabled=location.Enabled=browse.Enabled=true;
+                MessageBox.Show(x is PathTooLongException ? "请选择更短的安装路径。" : x.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
             } finally {busy=false;install.Enabled=true;}
         };
+    }
+    static string ValidateRoot(string input) {
+        var path=input.Trim();
+        if(path.Length<3 || !Char.IsLetter(path[0]) || path[1]!=':' || path[2]!='\\' || path.Substring(2).Contains(":"))
+            throw new IOException("请选择本机磁盘上的完整路径。");
+        path=Path.GetFullPath(path);
+        if(path.Length<=3 || File.Exists(path) || new DriveInfo(path.Substring(0,3)).DriveType!=DriveType.Fixed)
+            throw new IOException("请选择本机硬盘上的文件夹。");
+        for(var d=new DirectoryInfo(path);d!=null;d=d.Parent)
+            if(d.Exists && (d.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("请选择未重定向的文件夹。");
+        var previous=Registry.CurrentUser.OpenSubKey(testing?Payload.TestKey:Payload.Key);
+        if(previous!=null)using(previous){
+            string old=previous.GetValue("InstallLocation") as string;
+            if(!String.IsNullOrEmpty(old) && Directory.Exists(old) && !String.Equals(old,Path.Combine(path,Payload.Version),StringComparison.OrdinalIgnoreCase))
+                throw new IOException("此版本已安装在其他位置，请先卸载。");
+        }
+        return path;
     }
     static string Hash(Stream input) {
         using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(input)).Replace("-","").ToLowerInvariant();
@@ -113,7 +143,7 @@ class Setup : Form {
             k.SetValue("Publisher","StudyDesk contributors");
             k.SetValue("InstallLocation",Target);
             k.SetValue("DisplayIcon",Exe);
-            k.SetValue("UninstallString","\""+uninstall+"\""+(testing?" --test-root \""+Directory.GetParent(root).Parent.FullName+"\"":""));
+            k.SetValue("UninstallString","\""+uninstall+"\""+(testing?" --test-root \""+Path.GetFullPath(testBase)+"\"":""));
             k.SetValue("NoModify",1,RegistryValueKind.DWord);
             k.SetValue("NoRepair",1,RegistryValueKind.DWord);
         }
@@ -128,12 +158,12 @@ class Setup : Form {
         }
     }
     [STAThread] static int Main(string[] args) {
-        testing=args.Length==2 && args[0]=="--test-root";
+        testing=(args.Length==2 || (args.Length==3 && args[2]=="--custom-no-desktop")) && args[0]=="--test-root";
         if(testing) {
-            string test=Path.GetFullPath(args[1]);
+            string test=testBase=Path.GetFullPath(args[1]);
             if(!File.Exists(Path.Combine(test,".studydesk-test")))return 3;
             root=Path.Combine(test,"Programs","StudyDesk");menu=Path.Combine(test,"Menu");desktop=Path.Combine(test,"Desktop");
-            try { Extract(n=>{}); Links(true);return 0; }
+            try { root=ValidateRoot(args.Length==3?Path.Combine(test,"自选目录 Test","StudyDesk"):root); Extract(n=>{}); Links(args.Length==2);return 0; }
             catch(Exception e){File.WriteAllText(Path.Combine(test,"failure.txt"),e.Message);return 1;}
         }
         if(args.Length!=0)return 2;

@@ -6,6 +6,7 @@ import type { LegalDoc } from '../legal'
 
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 export interface RpcMethods {
+  'app.studyUpdate': { args: { action: 'download' | 'install' | 'cancel'; version: string }; result: boolean }
   'app.studyRelease': { args: { repo: string }; result: string }
   'app.info': { args: void; result: AppInfo }
   'app.openExternal': { args: { url: string }; result: void }

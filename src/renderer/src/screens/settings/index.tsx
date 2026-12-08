@@ -541,7 +541,7 @@ function AboutSection() {
     <div className="flex items-center gap-3"><AulaMark size={28} state="idle" />StudyDesk {info?.version}</div>
     {!api.remote && <ReleasePanel current={info?.version ?? ''} />}
     <div className="mt-4 t-footnote text-text2" data-testid="about-legal">
-      {i18n.language.startsWith('zh') ? '独立修改版 · 手动更新 · 不提供担保' : i18n.language.startsWith('es') ? 'Versión independiente · Actualización manual · Sin garantía' : 'Independent fork · Manual updates · No warranty'}
+      {i18n.language.startsWith('zh') ? '独立修改版' : i18n.language.startsWith('es') ? 'Versión independiente' : 'Independent fork'}
       <p>Aula © 2026 Luum Labs · GNU AGPL v3</p>
       <div className="mt-3 flex flex-wrap gap-3">
         {!api.remote && link('aula', t('about.licenseText'))}

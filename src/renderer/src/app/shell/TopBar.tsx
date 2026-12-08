@@ -49,7 +49,7 @@ export function TopBar({ title, right, compact, sidebarOpen }: { title?: ReactNo
   if (!sidebarOpen) {
     const showBarTitle = !compactOnly && !COMPACT_ROOTS.has(route.name) && route.name !== 'study'
     return (
-      <header className={cx('aula-topbar drag relative z-10 grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3', isMac ? 'pl-[86px]' : !api.remote && 'pr-[150px]')}>
+      <header className={cx('aula-topbar drag relative z-10 grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3', isMac ? 'pl-[96px]' : !api.remote && 'pr-[150px]')}>
         <div className="flex min-w-0 items-center gap-0.5">
           <div className="no-drag flex shrink-0 items-center">
             <IconButton label={t('nav.back')} size="sm" disabled={!canBack} onClick={back}>

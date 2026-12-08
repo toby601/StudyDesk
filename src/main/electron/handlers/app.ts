@@ -1,5 +1,6 @@
 // Métodos generales de la app.
-import { validRepo, latestRelease } from '@shared/studyRelease'
+import { studyUpdate } from '../../services/studyUpdate'
+import { validRepo, latestRelease, atomVersion, manifest } from '@shared/studyRelease'
 import { app, nativeTheme, Notification, shell } from 'electron'
 import { handle } from '../rpc'
 import { existsSync } from 'node:fs'
@@ -17,13 +18,29 @@ import { noticeNeeded } from '@shared/ipc/power'
 import { isServerMode } from '@main/services/remote/server-mode'
 
 export function register(): void {
+  handle('app.studyUpdate', args => studyUpdate(args, app.getVersion()))
   handle('app.studyRelease', async ({ repo }) => {
-    if (!validRepo(repo)) throw invalidArgs('Invalid StudyDesk repository')
+    if (process.platform !== 'win32' || !validRepo(repo)) throw invalidArgs('Invalid StudyDesk repository')
     const res = await fetch('https://api.github.com/repos/' + repo + '/releases?per_page=20', {
       redirect: 'error', signal: AbortSignal.timeout(10000), headers: { Accept: 'application/vnd.github+json' }
     })
+    if (res.status === 403 || res.status === 429) {
+      const root = 'https://github.com/toby601/StudyDesk/releases'
+      let tag = ''
+      if (app.getVersion().includes('-rc.')) {
+        const feed = await fetch(root + '.atom', { signal: AbortSignal.timeout(12000), redirect: 'error' })
+        if (!feed.ok) throw Error('Cannot check release feed')
+        tag = atomVersion(await feed.text())
+      }
+      const url = root + (tag ? '/download/v' + tag : '/latest/download') + '/StudyDesk-release.json'
+      const signed = await fetch(url, { signal: AbortSignal.timeout(15000) })
+      if (!signed.ok) throw Error('Missing release signature')
+      const { version } = await manifest(await signed.text())
+      if (tag ? version !== tag : version.includes('-')) throw Error('Unexpected release channel')
+      return version
+    }
     if (!res.ok) throw Error('Cannot check releases')
-    return latestRelease(await res.json())
+    return latestRelease(await res.json(), app.getVersion().includes('-rc.'))
   })
   handle('app.info', () => ({
     name: app.getName(),

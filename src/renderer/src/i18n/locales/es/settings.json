@@ -263,8 +263,8 @@
     "cursorHint": "El sol deja una estela corta al moverse y una onda al pulsar (sin ellas con animaciones reducidas). «Del sistema» vuelve a la flecha de siempre."
   },
   "devices": {
-    "title": "StudyDesk en tus dispositivos",
-    "hint": "Usa StudyDesk desde tu Android, tu iPhone o tu iPad. Tus cursos, tu IA y tus datos se quedan en este Mac: los dispositivos llegan a él por tu red privada de Tailscale, cifrada de extremo a extremo.",
+    "title": "Acceso remoto",
+    "hint": "Mantén StudyDesk abierto en el PC. Vincula el móvil o la tableta en la misma red Tailscale y usa el navegador.",
     "off": "Apagado",
     "ready": "Listo: tus dispositivos pueden entrar",
     "connected_one": "{{count}} dispositivo conectado ahora",
@@ -311,7 +311,7 @@
     "manageAIBadge": "Admin IA",
     "manageAIHint": "Puede configurar proveedores de IA, puertos de LM Studio y descargar modelos locales en este equipo",
     "win": {
-      "hint": "Usa StudyDesk desde tu Android, tu iPhone o tu iPad. Tus cursos, tu IA y tus datos se quedan en este PC con Windows: los dispositivos llegan a él por tu red privada de Tailscale, cifrada de extremo a extremo.",
+      "hint": "Mantén StudyDesk abierto en el PC. Vincula el móvil o la tableta en la misma red Tailscale y usa el navegador.",
       "netNeedsApproval": "Esperando a que tu red apruebe este PC",
       "netAs": "{{user}} · este PC se llama «{{name}}»",
       "netLoginHint": "Una sola vez. Usa la misma cuenta que en tu móvil o tableta: solo tus dispositivos podrán llegar a este PC.",
@@ -322,7 +322,7 @@
       "step2": "Si te pregunta qué StudyDesk abrir, elige «{{name}}» (o, en un navegador con Tailscale conectado, {{address}})."
     },
     "linux": {
-      "hint": "Usa StudyDesk desde tu Android, tu iPhone o tu iPad. Tus cursos, tu IA y tus datos se quedan en este equipo Linux: los dispositivos llegan a él por tu red privada de Tailscale, cifrada de extremo a extremo.",
+      "hint": "Mantén StudyDesk abierto en el PC. Vincula el móvil o la tableta en la misma red Tailscale y usa el navegador.",
       "netNeedsApproval": "Esperando a que tu red apruebe este equipo",
       "netAs": "{{user}} · este equipo se llama «{{name}}»",
       "netLoginHint": "Una sola vez. Usa la misma cuenta que en tu móvil o tableta: solo tus dispositivos podrán llegar a este equipo.",
@@ -422,8 +422,8 @@
     "supportFree": "También puedes ayudar sin gastar nada: <star>dale una estrella en GitHub</star> o recomiéndasela a tus compañeros."
   },
   "memory": {
-    "title": "Lo que StudyDesk recuerda",
-    "body": "Tus preferencias, exámenes y lo que te cuesta, para ayudarte mejor. Solo en este ordenador.",
+    "title": "Memoria de estudio",
+    "body": "Preferencias, fechas de examen y temas para repasar se guardan en este equipo.",
     "bodyRemote": "Tus preferencias, exámenes y lo que te cuesta, para ayudarte mejor. Se guarda solo en tu Mac.",
     "bodyRemoteWin": "Tus preferencias, exámenes y lo que te cuesta, para ayudarte mejor. Se guarda solo en tu PC con Windows.",
     "bodyRemoteLinux": "Tus preferencias, exámenes y lo que te cuesta, para ayudarte mejor. Se guarda solo en tu equipo Linux.",
@@ -444,7 +444,7 @@
     "cleared": "Memoria eliminada",
     "search": "Buscar en lo que recuerda",
     "noMatch": "Nada coincide.",
-    "empty": "Aún no recuerda nada. Aprenderá de tus conversaciones y de cómo estudias.",
+    "empty": "Sin recuerdos.",
     "save": "Guardar",
     "edit": "Corregir",
     "forget": "Olvidar",
@@ -475,15 +475,15 @@
     "hint": "Elige un manifiesto firmado desde RC8. La consulta en línea solo lee versiones de toby601/StudyDesk, sin verificar el instalador.",
     "repo": "toby601/StudyDesk",
     "busy": "Comprobando…",
-    "check": "Comprobar en línea",
-    "local": "Archivo local",
+    "check": "Buscar actualizaciones",
+    "local": "Verificar manifiesto",
     "format": "Solo se admite toby601/StudyDesk.",
     "auto": "Comprobar al iniciar",
-    "failed": "Revisa la conexión, el repositorio y los instaladores publicados.",
+    "failed": "Error de consulta o verificación. Comprueba la conexión y los archivos firmados.",
     "invalid": "Selecciona un archivo de versión válido de StudyDesk Windows x64.",
-    "current": "No hace falta actualizar a {{version}}",
-    "backup": "Haz una copia y sal antes de instalar. Verifica la suma con una fuente fiable.",
-    "open": "Ver versiones",
+    "current": "Al día",
+    "backup": "Haz una copia antes. El instalador sin firma instala otra copia.",
+    "open": "Versiones",
     "guide": "Guía de uso",
     "feedback": "Informar de un problema",
     "template": "Describe los pasos, el resultado esperado y el real.",
@@ -491,6 +491,18 @@
     "copy": "Copiar informe",
     "copied": "Informe copiado",
     "copyFailed": "Selecciona y copia la vista previa",
-    "issue": "Abrir incidencias"
+    "issue": "Abrir incidencias",
+    "mode": "Actualizaciones",
+    "automatic": "Automáticas",
+    "automaticHelp": "Descarga y verifica automáticamente. Pide permiso para instalar.",
+    "manual": "Manuales",
+    "manualHelp": "Comprueba solo cuando lo pidas.",
+    "off": "Desactivadas",
+    "offHelp": "Sin comprobaciones ni avisos.",
+    "downloading": "Descargando y verificando…",
+    "ready": "{{version}} verificada y lista",
+    "download": "Descargar y verificar",
+    "install": "Abrir instalador",
+    "opened": "Instalador abierto. Ejecuta la nueva versión desde Inicio."
   }
 }

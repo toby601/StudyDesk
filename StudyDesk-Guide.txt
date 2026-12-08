@@ -23,7 +23,7 @@ AI 需要你自行连接账户或服务，免费软件不含模型额度。ChatG
 
 版本检查与更新
 打开设置 → 关于 → 检查本地清单，选择 StudyDesk-release.json。程序会先验证签名，再显示版本和安装包 SHA-256。旧版无签名清单会被拒绝。请用 PowerShell 的 Get-FileHash 检查下载文件，哈希不一致请勿安装。
-在线检查固定查询 toby601/StudyDesk 最近 20 条发行记录，不自动安装。启动检查默认关闭，可随时取消。发布页 https://github.com/toby601/StudyDesk/releases
+设置 → 关于 → 软件更新。默认手动检查。自动模式在启动后和每 6 小时检查 GitHub，下载并验证签名清单及安装包，确认后打开安装程序。选择“不更新”可停止检查、下载和提醒。正式版只接收正式版，测试版也接收 RC。安装新版后从开始菜单启动，免安装目录不会被覆盖。发布页 https://github.com/toby601/StudyDesk/releases
 
 反馈与排查
 设置 → 关于 → 问题反馈。填写操作、预期与实际表现，检查预览，删去敏感信息后复制给分发者。可打开问题页，自行粘贴和提交。网络失败先确认仓库名称和网络环境，无法登录可先打开示例课。不要公开个人资料库、密钥、日志原件或安全漏洞细节。
@@ -31,7 +31,7 @@ AI 需要你自行连接账户或服务，免费软件不含模型额度。ChatG
 卸载
 先完全退出所有版本。安装版请在 Windows 设置 → 应用 → 已安装的应用中搜索 StudyDesk，核对版本并卸载，或运行该版本目录中的 Uninstall.exe。其他版本、学习资料和修改过的文件保留。免安装版和 RC5 没有注册卸载项，退出后手动移除对应版本程序目录和快捷方式。不要删除用户资料目录。若同版本重装提示文件不完整，请将残留的版本子目录改名保管后重试。路径过长时请将免安装 ZIP 解压到较短的本地路径。
 
-Independent fork of Aula, without warranty. Run the per-user installer or extract the ZIP fully and run StudyDesk.exe. Each installed version has its own Start menu entry. To uninstall, close the app, choose the matching version in Windows Settings > Apps > Installed apps. For a portable copy remove only its program folder. Check versions in Settings > About with a signed local manifest or the fixed toby601/StudyDesk GitHub feed. Startup checks are optional. Preview and copy feedback before sharing. Unsigned preview. Use your own AI account. Providers may receive study content and charge fees. Keep backups private, restore only trusted archives and review paused jobs. Before manual upgrades, close the app and copy both data folders listed above. Retain the previous executable and restore matching data before rollback. Source, notices and license are bundled in resources. Contact the distributor for support.
+Independent fork of Aula, without warranty. Run the per-user installer or extract the ZIP fully and run StudyDesk.exe. Each installed version has its own Start menu entry. To uninstall, close the app, choose the matching version in Windows Settings > Apps > Installed apps. For a portable copy remove only its program folder. Check versions in Settings > About with a signed local manifest or the fixed toby601/StudyDesk GitHub feed. Manual by default. Automatic mode checks at startup and every six hours, then downloads and verifies the installer. Confirm to open it. Off stops checks and downloads. Preview and copy feedback before sharing. Unsigned preview. Use your own AI account. Providers may receive study content and charge fees. Keep backups private, restore only trusted archives and review paused jobs. Before manual upgrades, close the app and copy both data folders listed above. Retain the previous executable and restore matching data before rollback. Source, notices and license are bundled in resources. Contact the distributor for support.
 
 RC9 仅接受本项目签名的本地清单。在线版本提醒只查询 toby601/StudyDesk。请比对清单中的 SHA-256 与安装器实际哈希。清单签名不等同于 Windows 发布者签名。
 

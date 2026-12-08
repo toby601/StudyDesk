@@ -263,8 +263,8 @@
     "cursorHint": "太阳指针移动时会留下短暂的拖尾，点击时会泛起涟漪。选择“减少动画”会关闭这两种效果，选择“系统”可恢复默认箭头。"
   },
   "devices": {
-    "title": "在其他设备上使用 StudyDesk",
-    "hint": "你可以在安卓手机、iPhone 或 iPad 上使用 StudyDesk。课程、AI 和数据都保留在这台 Mac 上，其他设备通过你的 Tailscale 专用网络访问，全程端到端加密。",
+    "title": "跨设备访问",
+    "hint": "电脑保持开机并运行 StudyDesk。在同一 Tailscale 网络中配对后，用手机或平板浏览器访问。",
     "off": "已关闭",
     "ready": "已就绪，你的设备可以连接了",
     "connected_one": "当前已连接 {{count}} 台设备",
@@ -311,7 +311,7 @@
     "manageAIBadge": "AI 管理员",
     "manageAIHint": "可配置 AI 服务提供商和 LM Studio 端口，并将本地模型下载到这台电脑",
     "win": {
-      "hint": "你可以在安卓手机、iPhone 或 iPad 上使用 StudyDesk。课程、AI 和数据都保留在这台 Windows 电脑上，其他设备通过你的 Tailscale 专用网络访问，全程端到端加密。",
+      "hint": "电脑保持开机并运行 StudyDesk。在同一 Tailscale 网络中配对后，用手机或平板浏览器访问。",
       "netNeedsApproval": "正在等待网络管理员批准这台电脑接入",
       "netAs": "{{user}} · 这台电脑的名称为“{{name}}”",
       "netLoginHint": "使用与手机或平板相同的账号，只需登录一次。只有你的设备能访问这台电脑。",
@@ -322,7 +322,7 @@
       "step2": "如果系统提示选择要打开的 StudyDesk，请选择“{{name}}”。也可以在连接 Tailscale 后，用浏览器访问 {{address}}。"
     },
     "linux": {
-      "hint": "你可以在安卓手机、iPhone 或 iPad 上使用 StudyDesk。课程、AI 和数据都保留在这台 Linux 电脑上，其他设备通过你的 Tailscale 专用网络访问，全程端到端加密。",
+      "hint": "电脑保持开机并运行 StudyDesk。在同一 Tailscale 网络中配对后，用手机或平板浏览器访问。",
       "netNeedsApproval": "正在等待网络管理员批准这台电脑接入",
       "netAs": "{{user}} · 这台电脑的名称为“{{name}}”",
       "netLoginHint": "使用与手机或平板相同的账号，只需登录一次。只有你的设备能访问这台电脑。",
@@ -422,8 +422,8 @@
     "supportFree": "你也可以免费支持我们：<star>在 GitHub 上给项目点个星</star>，或把它推荐给同学。"
   },
   "memory": {
-    "title": "StudyDesk 记住的内容",
-    "body": "记住你的偏好、考试安排和学习难点，让学习指导更适合你。这些信息仅保存在这台电脑上。",
+    "title": "学习记忆",
+    "body": "偏好、考试安排和学习难点保存在本机。",
     "bodyRemote": "记住你的偏好、考试安排和学习难点，让学习指导更适合你。这些信息仅保存在你的 Mac 上。",
     "bodyRemoteWin": "记住你的偏好、考试安排和学习难点，让学习指导更适合你。这些信息仅保存在你的 Windows 电脑上。",
     "bodyRemoteLinux": "记住你的偏好、考试安排和学习难点，让学习指导更适合你。这些信息仅保存在你的 Linux 电脑上。",
@@ -444,7 +444,7 @@
     "cleared": "记忆已清除",
     "search": "搜索已记住的内容",
     "noMatch": "没有匹配的结果。",
-    "empty": "StudyDesk 还没有记住任何内容。它会在你对话和学习时逐渐了解你。",
+    "empty": "暂无记忆。",
     "save": "保存",
     "edit": "编辑",
     "forget": "忘记",
@@ -475,15 +475,15 @@
     "hint": "请选择带签名的 RC8 或新版清单。在线检查仅查询 toby601/StudyDesk 的版本信息，不验证安装包。",
     "repo": "toby601/StudyDesk",
     "busy": "检查中…",
-    "check": "在线检查",
-    "local": "检查本地清单",
+    "check": "检查更新",
+    "local": "验证清单",
     "format": "仅支持 toby601/StudyDesk",
     "auto": "启动时检查此仓库并提示更新",
-    "failed": "检查失败，请检查网络、仓库地址和 Windows 安装包是否已发布。",
+    "failed": "检查或验证失败。请检查网络，或前往发布页核对安装包和签名清单。",
     "invalid": "清单无效，请选择 StudyDesk Windows x64 版本清单。",
-    "current": "清单版本 {{version}}，无需升级",
-    "backup": "先备份并退出，再运行新版安装包。请从可信渠道核对校验值。",
-    "open": "打开发行页",
+    "current": "已是最新版本",
+    "backup": "先备份资料库。新版将单独安装，尚无 Windows 发布者签名。",
+    "open": "发布页",
     "guide": "使用说明",
     "feedback": "问题反馈",
     "template": "请描述操作步骤、预期结果和实际情况。",
@@ -491,6 +491,18 @@
     "copy": "复制反馈",
     "copied": "反馈已复制",
     "copyFailed": "请手动选择并复制预览文字",
-    "issue": "打开问题页"
+    "issue": "打开问题页",
+    "mode": "软件更新",
+    "automatic": "自动更新",
+    "automaticHelp": "自动下载并校验，安装前询问。",
+    "manual": "手动更新",
+    "manualHelp": "点击检查时才联网。",
+    "off": "不更新",
+    "offHelp": "关闭检查和提醒。",
+    "downloading": "正在下载并校验安装包…",
+    "ready": "{{version}} 已验证，可以安装",
+    "download": "下载并校验",
+    "install": "打开安装程序",
+    "opened": "安装程序已打开。安装完成后请从开始菜单启动新版本。"
   }
 }

@@ -263,8 +263,8 @@
     "cursorHint": "The sun leaves a short trail as it moves and a ripple when you click (neither with reduced animations). “System” brings back the usual arrow."
   },
   "devices": {
-    "title": "StudyDesk on your devices",
-    "hint": "Use StudyDesk from your Android phone, iPhone or iPad. Your courses, your AI and your data stay on this Mac: devices reach it over your private Tailscale network, encrypted end to end.",
+    "title": "Device access",
+    "hint": "Keep this PC running StudyDesk. Pair a phone or tablet on the same Tailscale network and open it in a browser.",
     "off": "Off",
     "ready": "Ready: your devices can come in",
     "connected_one": "{{count}} device connected now",
@@ -311,7 +311,7 @@
     "manageAIBadge": "AI admin",
     "manageAIHint": "Can configure AI providers, LM Studio ports and download local models on this computer",
     "win": {
-      "hint": "Use StudyDesk from your Android phone, iPhone or iPad. Your courses, your AI and your data stay on this Windows PC: devices reach it over your private Tailscale network, encrypted end to end.",
+      "hint": "Keep this PC running StudyDesk. Pair a phone or tablet on the same Tailscale network and open it in a browser.",
       "netNeedsApproval": "Waiting for your network to approve this PC",
       "netAs": "{{user}} · this PC is called “{{name}}”",
       "netLoginHint": "Just once. Use the same account as on your phone or tablet: only your devices will be able to reach this PC.",
@@ -322,7 +322,7 @@
       "step2": "If it asks which StudyDesk to open, choose “{{name}}” (or, in a browser with Tailscale connected, {{address}})."
     },
     "linux": {
-      "hint": "Use StudyDesk from your Android phone, iPhone or iPad. Your courses, your AI and your data stay on this Linux computer: devices reach it over your private Tailscale network, encrypted end to end.",
+      "hint": "Keep this PC running StudyDesk. Pair a phone or tablet on the same Tailscale network and open it in a browser.",
       "netNeedsApproval": "Waiting for your network to approve this computer",
       "netAs": "{{user}} · this computer is called “{{name}}”",
       "netLoginHint": "Just once. Use the same account as on your phone or tablet: only your devices will be able to reach this computer.",
@@ -422,8 +422,8 @@
     "supportFree": "You can also help without spending anything: <star>star it on GitHub</star> or recommend it to your classmates."
   },
   "memory": {
-    "title": "What StudyDesk remembers",
-    "body": "Your preferences, exams and what you find hard, to help you better. Only on this computer.",
+    "title": "Study memory",
+    "body": "Preferences, exam dates and topics to review are saved on this computer.",
     "bodyRemote": "Your preferences, exams and what you find hard, to help you better. Stored only on your Mac.",
     "bodyRemoteWin": "Your preferences, exams and what you find hard, to help you better. Stored only on your Windows PC.",
     "bodyRemoteLinux": "Your preferences, exams and what you find hard, to help you better. Stored only on your Linux computer.",
@@ -444,7 +444,7 @@
     "cleared": "Memory erased",
     "search": "Search what it remembers",
     "noMatch": "Nothing matches.",
-    "empty": "It doesn’t remember anything yet. It’ll learn from your conversations and how you study.",
+    "empty": "No memories yet.",
     "save": "Save",
     "edit": "Edit",
     "forget": "Forget",
@@ -475,15 +475,15 @@
     "hint": "Choose a signed RC8 or later manifest. Online checks only read version metadata from toby601/StudyDesk and do not verify installers.",
     "repo": "toby601/StudyDesk",
     "busy": "Checking…",
-    "check": "Check online",
-    "local": "Check local file",
+    "check": "Check for updates",
+    "local": "Verify manifest",
     "format": "Only toby601/StudyDesk is supported.",
     "auto": "Check this repository on startup",
-    "failed": "Check your connection, repository and published Windows installers.",
+    "failed": "Check or verification failed. Check your connection and the signed release assets.",
     "invalid": "Choose a valid StudyDesk Windows x64 release file.",
-    "current": "No upgrade needed for {{version}}",
-    "backup": "Back up and quit before installing. Verify the checksum from a trusted source.",
-    "open": "View releases",
+    "current": "Up to date",
+    "backup": "Back up first. The unsigned installer installs a separate copy.",
+    "open": "Releases",
     "guide": "User guide",
     "feedback": "Report a problem",
     "template": "Describe the steps, expected result and actual result.",
@@ -491,6 +491,18 @@
     "copy": "Copy report",
     "copied": "Report copied",
     "copyFailed": "Select and copy the preview manually",
-    "issue": "Open issues"
+    "issue": "Open issues",
+    "mode": "Software updates",
+    "automatic": "Automatic updates",
+    "automaticHelp": "Download and verify automatically. Ask before installing.",
+    "manual": "Manual updates",
+    "manualHelp": "Check only on request.",
+    "off": "Off",
+    "offHelp": "No checks or reminders.",
+    "downloading": "Downloading and verifying…",
+    "ready": "{{version}} verified and ready",
+    "download": "Download and verify",
+    "install": "Open installer",
+    "opened": "Installer opened. Launch the new version from Start after installation."
   }
 }
