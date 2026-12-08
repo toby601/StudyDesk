@@ -1,3 +1,4 @@
+import { knowledge } from '@shared/knowledge'
 import { writeFileAtomic } from '@main/services/fs'
 import { createHash } from 'node:crypto'
 import { readFileSync, mkdirSync } from 'node:fs'
@@ -247,6 +248,15 @@ export function register(): void {
     const { store } = desktopNote(args, ctx)
     mirrorFor(store).resolve(store, notes, args.title, args.expected, args.disk, args.text)
     return syncFolder(store)
+  })
+  handle('notes.knowledge', (args, ctx) => {
+    if (ctx.remote || typeof args?.query !== 'string' || args.query.length > 160) throw invalidArgs('Invalid search')
+    const skipped: string[] = []
+    const rows = getLibrary().listPacks().flatMap(course => {
+      try { return notes.entries(requireStore(course.id), course.title) }
+      catch { skipped.push(course.title); return [] }
+    })
+    return knowledge(rows, args.query, skipped)
   })
   handle('notes.view', (args, ctx) => notes.workspace(desktopNote(args, ctx).store, args.title))
   handle('notes.file', async (args, ctx) => {

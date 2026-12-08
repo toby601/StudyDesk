@@ -71,7 +71,7 @@ it('discloses only the current text on an explicit invocation and discards plugi
 })
 
 it('denies note management to remote clients including owners', () => {
-  for (const name of ['notes.snapshot', 'notes.versions', 'notes.merge', 'notes.folder', 'notes.view', 'notes.file', 'notes.change', 'notes.suggest']) {
+  for (const name of ['notes.knowledge', 'notes.snapshot', 'notes.versions', 'notes.merge', 'notes.folder', 'notes.view', 'notes.file', 'notes.change', 'notes.suggest']) {
     expect(ownerVerdict(name)).toBe('deny')
     expect(remoteVerdict(name)).toBe('deny')
   }

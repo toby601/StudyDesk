@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { noteLink, type Knowledge, type NoteRef } from '@shared/knowledge'
+import { KnowledgePanel } from './Knowledge'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FolderSync, RefreshCw, NotebookPen, ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
 import { Button, Dialog, toast } from '@renderer/design'
@@ -29,7 +31,11 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
   const [title, setTitle] = useState('Home')
   const [query, setQuery] = useState('')
   const [titles, setTitles] = useState<string[]>([])
-  const [backlinks, setBacklinks] = useState<string[]>([])
+  const [mode, setMode] = useState<'edit' | 'search' | 'graph'>('edit')
+  const [search, setSearch] = useState('')
+  const [index, setIndex] = useState<Knowledge>()
+  const [pending, setPending] = useState(false)
+  const editor = useRef<HTMLTextAreaElement>(null)
   const [folder, setFolder] = useState<{ path: string; conflicts: string[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -62,7 +68,6 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
         const view = await api.invoke('notes.view', { id, title })
         if (cancelled) return
         setTitles(view.titles)
-        setBacklinks(view.backlinks)
         reset(view)
         timer = setTimeout(poll, 2500)
       } catch (e) {
@@ -79,7 +84,38 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
       setFailed(false)
     })
   }
-  const links = [...new Set(Array.from(draft.matchAll(/\[\[([^\[\]\n\r]{1,80})\]\]/g), m => m[1]).filter(s => s === s.trim() && s !== title))]
+  const queryText = mode === 'search' ? search : ''
+  useEffect(() => {
+    let stale = false
+    let timer: ReturnType<typeof setTimeout>
+    let revision = 0
+    function refresh() {
+      const job = ++revision
+      clearTimeout(timer)
+      setPending(true)
+      timer = setTimeout(() => {
+        void api.invoke('notes.knowledge', { query: queryText }).then(value => {
+          if (!stale && job === revision) setIndex(value)
+        }).catch(e => {
+          if (!stale && job === revision) { setIndex(undefined); toast.error(e.message) }
+        }).finally(() => { if (!stale && job === revision) setPending(false) })
+      }, queryText ? 160 : 30)
+    }
+    refresh()
+    const off = api.on('progress.changed', refresh)
+    const courses = api.on('courses.changed', refresh)
+    return () => { stale = true; clearTimeout(timer); off(); courses() }
+  }, [queryText, saved?.text, id, title])
+  const current = index?.nodes.findIndex(n => n.id === id && n.title === title) ?? -1
+  const visit = (note: NoteRef) => open(note.id, note.title)
+  function insert(note: NoteRef) {
+    const box = editor.current
+    if (!box) return
+    const start = box.selectionStart
+    const link = noteLink(id, note)
+    setDraft(draft.slice(0, start) + link + draft.slice(box.selectionEnd))
+    requestAnimationFrame(() => { box.focus(); box.setSelectionRange(start + link.length, start + link.length) })
+  }
   const active = plugins.find(p => p.id === plugin)
   const select = 'w-full min-w-0 rounded-lg border border-line bg-field p-2'
   async function perform(fn: () => Promise<void>) {
@@ -98,8 +134,8 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
     void perform(async () => {
       const view = await api.invoke('notes.view', { id: course, title: name })
       setTitles(view.titles)
-      setBacklinks(view.backlinks)
       setVersions(undefined)
+      setMode('edit')
       setTitle(name)
       setQuery('')
       if (course !== id) { setFolder(null); setFailed(false) }
@@ -129,11 +165,13 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
       reset(await api.invoke('notes.change', undo ? { title, id, expected, action: 'undo' } : { title, id, expected, action: 'apply', text: draft }))
       const view = await api.invoke('notes.view', { id, title })
       setTitles(view.titles)
-      setBacklinks(view.backlinks)
       toast.success(t(undo ? 'plugins.undone' : 'plugins.savedNote'))
     })
   }
   return <div className="space-y-3">
+    <KnowledgePanel mode={mode} setMode={setMode} data={index} current={current} disabled={busy || dirty}
+      pending={pending} search={search} setSearch={setSearch} visit={visit}/>
+    {mode === 'edit' && <>
     <p className="text-text2 t-footnote">{t('plugins.noteHint')}</p>
     <select className={select} aria-label={t('plugins.chooseCourse')} value={id} disabled={busy || dirty}
       onChange={event => open(event.target.value)}>
@@ -164,14 +202,25 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
         </div>
         <h4>{t('plugins.mergeResult')}</h4>
       </section>}
-      {!compare && <textarea className={select + ' min-h-40 resize-y leading-relaxed'} disabled={busy}
+      {!compare && index && <select className={select + ' t-footnote'} value="" aria-label={t('plugins.kbInsert')} disabled={busy}
+        onChange={e => insert(index.nodes[Number(e.target.value)])}>
+        <option disabled value="">{t('plugins.kbInsert')}</option>
+        {index.nodes.map((n, i) => i !== current && <option key={i} value={i}>{n.title} · {n.course} ({n.id})</option>)}
+      </select>}
+      {!compare && <textarea ref={editor} className={select + ' min-h-40 resize-y leading-relaxed'} disabled={busy}
         aria-label={t('plugins.noteBody')} placeholder={t('plugins.noteBody')} value={draft}
         onChange={e => setDraft(e.target.value)} />}
-      {!dirty && [links, backlinks].map((names, i) => names.length > 0 && <div key={i} className="flex flex-wrap gap-2 items-center t-footnote">
-        <span className="text-text2">{t(i ? 'plugins.backlinks' : 'plugins.outlinks')}</span>
-        {names.map(name => <button type="button" key={name} disabled={busy} className="underline break-all"
-          onClick={() => open(id, name)}>{titles.includes(name) ? name : '+ ' + name}</button>)}
-      </div>)}
+      {!dirty && index && [0, 1].map(i => {
+        const refs = index.edges.filter(e => e[i] === current).map(e => index.nodes[e[1 - i]])
+        const missing = i ? [] : index.missing.filter(m => m.from === current)
+        return !!(refs.length || missing.length) && <div key={i} className="flex flex-wrap gap-2 items-center t-footnote">
+          <span className="text-text2">{t(i ? 'plugins.backlinks' : 'plugins.outlinks')}</span>
+          {refs.map(n => <button type="button" key={JSON.stringify([n.id, n.title])} disabled={busy} className="underline break-all"
+            onClick={() => visit(n)}>{n.title}{n.id !== id && ' · ' + n.course + ' (' + n.id + ')'}</button>)}
+          {missing.map(m => <button type="button" key={m.label} disabled={busy || !m.local} className="break-all"
+            onClick={() => open(id, m.label)}>{m.local ? '+ ' : '⚠ '}{m.label}</button>)}
+        </div>
+      })}
       {compare && <section className="space-y-2">
         <strong>{source}</strong>
         <div className="note-compare">
@@ -236,6 +285,7 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
           preview(await api.invoke('notes.suggest', { title, id, plugin: active.id, expected: saved.text }), active.command)
         })}>{t('plugins.allowOnce')}</Button>
       </div>}
+    </>}
     </>}
   </div>
 }

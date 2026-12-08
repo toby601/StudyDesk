@@ -39,3 +39,23 @@
 .note-sync > div { flex:1 1 280px; overflow-wrap:anywhere; }
 .note-sync p { margin-top:4px; line-height:1.6; }
 .note-sync [role=alert] { color:var(--accent-text); }
+
+.kb { display:grid; gap:12px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.kb-tabs { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--fill1); flex-wrap:wrap; }
+.kb-tabs button { display:flex; flex:auto; gap:6px; align-items:center; justify-content:center; padding:8px 5px; font-size:13px; border-radius:10px; color:var(--text2); }
+.kb-tabs button[aria-pressed=true] { background:var(--raised); color:var(--text); box-shadow:0 1px 4px #0001; font-weight:600; }
+.kb-results { max-height:48vh; overflow:auto; }
+.kb-results button { padding:12px 8px; width:100%; text-align:left; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.kb-results small, .kb-map small { color:var(--text2); }
+.kb-results span { display:block; margin-top:5px; font-size:14px; line-height:1.55; }
+.kb-results mark { color:inherit; background:#e6ac4555; border-radius:3px; }
+.kb-map { position:relative; height:clamp(320px,49vh,460px); background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px; border-radius:14px; border:1px solid var(--line); }
+.kb-map svg { position:absolute; inset:0; width:100%; height:100%; color:var(--text2); }
+.kb-map line { stroke:currentColor; stroke-width:.38; }
+.kb-map button { position:absolute; transform:translate(-50%,-50%); width:min(27%,175px); padding:9px 5px; border-radius:12px; border:1px solid var(--line); background:var(--raised); box-shadow:0 2px 8px #0001; }
+.kb-map button[data-other=true] { border-color:#51988b; border-style:dashed; }
+.kb-map button[data-center=true] { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-wash); }
+.kb-map strong, .kb-map small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.kb-map strong { font-size:14px; }
+.kb-map small { font-size:12px; margin-top:3px; }
+.kb-map button:hover, .kb-results button:hover { background:var(--accent-wash); }

@@ -79,6 +79,7 @@ declare module './contract' {
     'notes.snapshot': { args: { id: string; title: string; version?: string }; result: string }
     'notes.merge': { args: { id: string; title: string; expected: string; disk: string; text: string }; result: { path: string; conflicts: string[]; changed: boolean } }
     'notes.folder': { args: { id: string; action: 'connect' | 'sync' | 'disconnect' | 'editing' }; result: { path: string; conflicts: string[]; changed: boolean } | null }
+    'notes.knowledge': { args: { query: string }; result: import('../knowledge').Knowledge }
     'notes.view': { args: { title?: string; id: string }; result: { titles: string[]; backlinks: string[]; text: string; undo: boolean } }
     'notes.file': { args: { title?: string; id: string; action: 'export' | 'import'; expected: string }; result: { text: string; tracked: boolean } | null }
     'notes.suggest': { args: { title?: string; id: string; plugin: string; expected: string }; result: string }

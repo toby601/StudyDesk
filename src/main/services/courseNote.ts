@@ -60,6 +60,11 @@ export function readNote(file: string, id: string, current: string, backup = fal
 
 export class CourseNotes {
   private readonly last = new Map<string, { before: string; after: string }>()
+  entries(store: PackStore, course: string) {
+    const progress = store.loadProgress()
+    return ['Home', ...Object.keys(progress.notes).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length))]
+      .map(title => ({ id: store.id, course, title, text: noteText(progress, title) }))
+  }
   workspace(store: PackStore, title = 'Home') {
     const progress = store.loadProgress()
     const titles = ['Home', ...Object.keys(progress.notes).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length)).sort()]
