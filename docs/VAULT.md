@@ -33,6 +33,12 @@
 node scripts/pack-extension.mjs examples/vault/study-dashboard-plus.json dashboard.sdplugin
 ```
 
+## 更新与回退
+
+在插件的「详情与配置」中选择「从文件更新」。更新包应使用相同 ID 和更高的三段版本号。确认前可查看新增权限。更新保留兼容的选项、配色和布局。只保留上一个版本，回退一次后该入口消失。更新与回退都会停用插件并清除授权和运行状态，取消时保留当前版本。
+
+「从 GitHub 安装或更新」接受固定提交的原始文件链接，例如 `https://raw.githubusercontent.com/owner/repo/<40位提交哈希>/dist/demo.sdplugin`。填写发布者提供的 SHA-256，点击下载并校验。程序拒绝跳转、超出 64 KiB 的响应和摘要不符的文件。摘要用于核对文件内容，发布者身份需自行确认。
+
 ## JavaScript 插件预览
 
 在「设置 → 插件中心」选择「安装 JavaScript 插件」，打开[页面计数示例](../examples/vault/page-visits.json)，启用后切换页面。按 Ctrl+K 搜索「查看学习页面访问次数」，回车打开文字侧栏。

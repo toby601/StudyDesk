@@ -15,7 +15,10 @@ export function ExtensionSettings() {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined)
   const [selected, setSelected] = useState('')
-  async function manage(action: 'catalog' | 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
+  const [url, setUrl] = useState('')
+  const [digest, setDigest] = useState('')
+  const [fetching, setFetching] = useState(false)
+  async function manage(action: 'update' | 'rollback' | 'github' | 'catalog' | 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
     try {
       await api.invoke('extensions.manage', { action, id, permission, key })
       if (action === 'catalog') setSelected(id)
@@ -43,6 +46,26 @@ export function ExtensionSettings() {
         </div>
       })}
     </details>}
+    {!selected && <details className="rounded-xl bg-fill1 p-3">
+      <summary className="cursor-pointer font-medium">{t('plugins.github')}</summary>
+      <form className="space-y-2 pt-3" onSubmit={async e => {
+        e.preventDefault()
+        setFetching(true)
+        try { await manage('github', '', url.trim(), digest.trim()) }
+        finally { setFetching(false) }
+      }}>
+        <label className="block">{t('plugins.url')}
+          <input className="block w-full rounded-lg bg-fill2 p-2" required value={url}
+            placeholder="https://raw.githubusercontent.com/owner/repo/commit/plugin.sdplugin"
+            onChange={e => setUrl(e.target.value)} />
+        </label>
+        <label className="block">SHA-256
+          <input className="block w-full rounded-lg bg-fill2 p-2" required pattern="[0-9a-fA-F]{64}"
+            value={digest} onChange={e => setDigest(e.target.value)} />
+        </label>
+        <button className="rounded-lg bg-fill2 px-3 py-2" disabled={fetching}>{t('plugins.verify')}</button>
+      </form>
+    </details>}
     {selected ? <Button size="md" onClick={() => setSelected('')}>{t('plugins.back')}</Button>
       : <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>}
     {data?.filter(item => !selected || selected === item.id).map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
@@ -53,6 +76,12 @@ export function ExtensionSettings() {
       {!selected && <Button size="md" onClick={() => setSelected(item.id)}>{t('plugins.details')}</Button>}
       {selected && <div className="basis-full rounded-xl bg-fill1 p-3">
         {item.description && <p className="mb-3 break-words">{item.description}</p>}
+        <div className="mb-3 flex flex-wrap gap-2">
+          <Button size="md" onClick={() => void manage('update', item.id)}>{t('plugins.update')}</Button>
+          {item.rollback && <Button size="md" onClick={() => void manage('rollback', item.id)}>
+            {t('plugins.rollback')} · {item.rollback}
+          </Button>}
+        </div>
         <strong>{t('plugins.configure')}</strong>
         {item.options.map(option => <label key={option.key} className="flex items-center justify-between gap-3 py-2">
           {option.label}

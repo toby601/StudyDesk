@@ -20,6 +20,7 @@ function validOptions(options: Option[]) {
   ) && new Set(options.map(option => option.key)).size === options.length
 }
 interface Extension {
+  previous?: Extension
   version?: string
   description?: string
   options?: Option[]
@@ -49,9 +50,9 @@ function save(profile: string, items: Extension[]) {
   renameSync(temp, file)
 }
 export function extensionList(profile: string) {
-  return list(profile).map(({ id, command, events, enabled, version = '', theme = 'auto', compact = false,
+  return list(profile).map(({ previous, id, command, events, enabled, version = '', theme = 'auto', compact = false,
     permissions = [], grants = [], description = '', options = [], values = {} }) =>
-    ({ id, command, events, enabled, version, theme, compact, permissions, grants, description, options, values }))
+    ({ rollback: previous ? previous.version || "legacy" : "", id, command, events, enabled, version, theme, compact, permissions, grants, description, options, values }))
 }
 function readPackage(file: string) {
   const stat = lstatSync(file)
@@ -59,16 +60,26 @@ function readPackage(file: string) {
   return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
 }
 
+type ConfirmChange = (before: Extension | undefined, after: Extension) => boolean
+function newer(version: string, installed: string) {
+  const old = installed.split('.').map(Number)
+  const parts = version.split('.').map(Number)
+  const first = parts.findIndex((value, i) => value !== old[i])
+  return first >= 0 && parts[first] > old[first]
+}
 let revision = 0
-export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string, key?: string) {
+export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string, key?: string, confirm?: ConfirmChange, downloaded?: string) {
   const items = list(profile)
   const index = items.findIndex(v => v.id === id)
-  if (action === 'catalog' || (action === 'install' && file)) {
-    if (items.length >= 16) throw Error('Plugin limit exceeded')
+  if (action === 'rollback' && items[index]?.previous) {
+    const restored = items[index].previous!
+    if (!confirm?.(items[index], restored)) return
+    items[index] = { ...restored, state: {}, grants: [], enabled: false }
+  } else if (action === 'catalog' || action === 'github' || (file && ['install', 'update'].includes(action))) {
     const source = action === 'catalog' ? extensionCatalog.find(entry => entry.id === id) : undefined
-    const m = source ?? (file && action === 'install' ? readPackage(file) : undefined)
+    const m = source ?? (downloaded ? JSON.parse(downloaded) : file ? readPackage(file) : undefined)
     if (m?.api !== 1) throw Error('插件接口版本不兼容 / Requires StudyDesk plugin API 1')
-    if ((m.version !== undefined || file?.toLowerCase().endsWith('.sdplugin')) &&
+    if ((action === 'github' || action === 'update' || m.version !== undefined || file?.toLowerCase().endsWith('.sdplugin')) &&
         (typeof m.version !== 'string' || !/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(m.version)))
       throw Error('Invalid plugin version')
     if (typeof m.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(m.id) ||
@@ -78,9 +89,29 @@ export function manageExtension(profile: string, action: string, id: string, fil
           m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
         (m.description !== undefined && (typeof m.description !== 'string' || m.description.length > 500)) ||
         (m.options !== undefined && !validOptions(m.options)) ||
-        Object.keys(m).some(key => !['api','id','command','events','script','permissions','description','options','version'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
+        Object.keys(m).some(key => !['api','id','command','events','script','permissions','description','options','version'].includes(key))) throw Error('Invalid extension')
     const values = Object.fromEntries((m.options ?? []).map((option: Option) => [option.key, option.choices[0]]))
-    items.push({ ...m, values, state: {}, enabled: false })
+    const target = items.findIndex(item => item.id === m.id)
+    const before = items[target]
+    if (action === 'update' && (!before || id !== m.id)) throw Error('Plugin ID mismatch')
+    const next: Extension = { ...m, values, state: {}, enabled: false, grants: [] }
+    if (before) {
+      if (!['update', 'github'].includes(action) || (before.version && !newer(m.version, before.version)))
+        throw Error('Duplicate plugin or version is not newer')
+      for (const option of next.options ?? []) {
+        const value = before.values?.[option.key]
+        if (value && option.choices.includes(value)) values[option.key] = value
+      }
+      if (!confirm?.(before, next)) return
+      next.previous = { ...before, previous: undefined, state: {}, enabled: false, grants: [] }
+      next.theme = before.theme
+      next.compact = before.compact
+      items[target] = next
+    } else {
+      if (items.length >= 16) throw Error('Plugin limit exceeded')
+      if (action === 'github' && !confirm?.(undefined, next)) return
+      items.push(next)
+    }
   } else if (index >= 0 && action === 'option') {
     const option = items[index].options?.find(entry => entry.key === key)
     if (!option || !permission || !option.choices.includes(permission)) throw Error('Invalid plugin option')

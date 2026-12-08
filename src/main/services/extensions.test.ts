@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { downloadPackage } from './pluginDownload'
 import { it, expect } from 'vitest'
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -72,4 +74,36 @@ it('rejects incompatible or duplicate packages and preserves legacy JSON install
     expect(() => manageExtension(root, 'catalog', 'page-visits')).toThrow()
     expect(extensionList(root)[1]).toMatchObject({ version: '1.0.0', enabled: false, grants: [] })
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+it('guards upgrade, cancellation, rollback, configuration and permissions', () => {
+  const root = mkdtempSync(join(tmpdir(), 'upgrade-'))
+  try {
+    const id = 'study-dashboard-plus'
+    manageExtension(root, 'catalog', id)
+    manageExtension(root, 'grant', id, undefined, 'notes')
+    manageExtension(root, 'enable', id)
+    manageExtension(root, 'theme', id, undefined, 'pine')
+    const file = join(root, 'next.sdplugin')
+    writeFileSync(file, JSON.stringify({ id, version: '1.10.0', api: 1, permissions: ['notes', 'topics'],
+      command: 'Next', events: [], script: 'return {text:"OK"}' }))
+    const current = () => extensionList(root)[0]
+    manageExtension(root, 'update', id, file, undefined, undefined, () => false)
+    expect(current()).toMatchObject({ version: '1.0.0', grants: ['notes'], enabled: true })
+    manageExtension(root, 'update', id, file, undefined, undefined, () => true)
+    expect(current()).toMatchObject({ version: '1.10.0', grants: [], enabled: false, theme: 'pine' })
+    expect(() => manageExtension(root, 'update', id, file)).toThrow()
+    manageExtension(root, 'rollback', id, undefined, undefined, undefined, () => true)
+    expect(current()).toMatchObject({ version: '1.0.0', rollback: '', grants: [], enabled: false })
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+it('requires pinned GitHub content with a matching digest and bounded size', async () => {
+  const url = 'https://raw.githubusercontent.com/owner/repo/' + 'a'.repeat(40) + '/demo.sdplugin'
+  const sha = createHash('sha256').update('demo').digest('hex')
+  const request = async () => new Response('demo')
+  await expect(downloadPackage(url, sha, request)).resolves.toBe('demo')
+  await expect(downloadPackage(url, '0'.repeat(64), request)).rejects.toThrow('mismatch')
+  await expect(downloadPackage(url.replace('githubusercontent.com', 'example.com'), sha, request)).rejects.toThrow()
+  await expect(downloadPackage(url, sha, async () => new Response('x'.repeat(65537)))).rejects.toThrow('limit')
 })

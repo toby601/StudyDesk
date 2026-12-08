@@ -1,3 +1,4 @@
+import { downloadPackage } from '@main/services/pluginDownload'
 import { extensionList, manageExtension, runExtension } from '@main/services/extensions'
 import { plugins, updatePlugins, exportVault, recipe, standard } from '@main/services/vault'
 import { app, BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
@@ -41,10 +42,30 @@ export function register(): void {
   })
   handle('extensions.manage', async ({ action, id, permission, key }, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
-    if (action === 'install') {
+    const confirm: NonNullable<Parameters<typeof manageExtension>[6]> = (before, after) => {
+      const access = (item: typeof after) => [...(item.permissions ?? []), ...item.events]
+      const old = before ? access(before) : []
+      const added = access(after).filter(name => !old.includes(name))
+      return dialog.showMessageBoxSync({
+        type: 'question', buttons: ['取消 / Cancel', '确认 / Confirm'], defaultId: 0, cancelId: 0,
+        message: [after.id, before?.version, '→', after.version || 'legacy'].join(' '),
+        detail: [
+          action === 'github' ? permission : '',
+          '新增权限 / Added access · ' + (added.join(', ') || '—'),
+          '全部权限 / All access · ' + (access(after).join(', ') || '—'),
+          '安装后默认停用。切换版本将清空插件状态和授权。Disabled after install. Version changes reset state and grants.'
+        ].filter(Boolean).join('\n')
+      }) === 1
+    }
+    if (action === 'github') {
+      const data = await downloadPackage(permission ?? '', key ?? '')
+      manageExtension(profile, action, id, undefined, undefined, undefined, confirm, data)
+    } else if (action === 'rollback') {
+      manageExtension(profile, action, id, undefined, undefined, undefined, confirm)
+    } else if (action === 'install' || action === 'update') {
       const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk JS', extensions: ['sdplugin', 'json'] }] })
       if (pick.canceled || !pick.filePaths[0]) return
-      manageExtension(profile, action, id, pick.filePaths[0])
+      manageExtension(profile, action, id, pick.filePaths[0], undefined, undefined, confirm)
     } else manageExtension(profile, action, id, undefined, permission, key)
   })
   handle('extensions.run', ({ id, event, page }, ctx) => {
