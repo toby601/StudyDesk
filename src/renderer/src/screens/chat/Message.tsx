@@ -15,6 +15,7 @@ import { openCourseSource } from '@renderer/screens/documents/lib'
 import { fmtTime } from '@renderer/lib/format'
 import { navigate } from '@renderer/app/router'
 import { splitSegments } from './data'
+import { SuggestedLinks } from './SuggestedLinks'
 import { MessageCards } from './Cards'
 import { MentionChip, refKey } from './Mentions'
 import { ActivityBlock, ThinkingLine } from './Activity'
@@ -136,6 +137,7 @@ function AssistantReply({ m, threadId, streaming, label, language, onRetry }: Om
           <StreamText text={text} live={streaming && !waiting} packId={m.context?.courseID ?? null} language={language} />
         )}
         {m.citations && m.citations.length > 0 && <Citations citations={m.citations} />}
+        {!api.remote && !streaming && !m.failed && !m.interrupted && m.text.includes('::') && <SuggestedLinks text={m.text} />}
         {m.cards.length > 0 && <MessageCards cards={m.cards} threadId={threadId} messageId={m.id} packId={m.context?.courseID ?? null} />}
         {m.notices.map((n, i) => (
           <motion.div key={i} className="mt-2 flex items-start gap-1.5 t-ui text-text3" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

@@ -57,7 +57,7 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
         <span>{nodes.length} {t('plugins.kbedit')} · {edges.length} {t('plugins.outlinks')}</span>
         <button className="rounded-full bg-fill2 px-3 py-2" onClick={() => {
           const catalog = nodes.slice(0, 100).map(n => [n.course, noteLink('', n)])
-          const prompt = t('plugins.kbPrompt') + '\n' + JSON.stringify(catalog)
+          const prompt = t('plugins.kbPrompt') + '\nFor each suggestion copy two exact links on one line: [[id::title]] → [[id::title]]. Use different courses. Explain below in the requested language.\n' + JSON.stringify(catalog)
           close?.()
           navigate({ name: 'chat', prompt })
         }}>{t('plugins.kbAI')}</button>
