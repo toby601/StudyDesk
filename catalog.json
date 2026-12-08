@@ -1,0 +1,30 @@
+[
+  {
+    "id": "page-visits",
+    "version": "1.0.0",
+    "command": "查看学习页面访问次数",
+    "description": "统计各页面的访问次数，只记录页面名称和次数。",
+    "permissions": [],
+    "events": [
+      "navigation"
+    ],
+    "url": "https://raw.githubusercontent.com/toby601/StudyDesk/2d641d9b20e471b795dbbf51148f54b0dd2d065d/packages/page-visits.sdplugin",
+    "sha256": "ce04e999031e3d396f33a08b13337f54c3e3ae7922f2b7072053118af2e4a501"
+  },
+  {
+    "id": "study-dashboard-plus",
+    "version": "1.1.0",
+    "command": "课程学习统计 Plus",
+    "description": "按课程统计作答次数和平均得分率。可选择只显示有作答记录的课程，并调整得分率的呈现方式。",
+    "permissions": [
+      "topics",
+      "notes",
+      "attempts",
+      "reviews",
+      "objectives"
+    ],
+    "events": [],
+    "url": "https://raw.githubusercontent.com/toby601/StudyDesk/2d641d9b20e471b795dbbf51148f54b0dd2d065d/packages/study-dashboard-plus.sdplugin",
+    "sha256": "c1413e847ffe849d3a59b4c6558e1a01975ca13778ec3ccb02a612ae76d32073"
+  }
+]
