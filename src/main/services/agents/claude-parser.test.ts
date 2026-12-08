@@ -58,7 +58,7 @@ describe('ClaudeStreamParser · capturas reales', () => {
     const tools = o.events.flatMap((e) =>
       e.type === 'toolStarted' ? [`start ${e.id} ${e.name} ${e.summary}`] : e.type === 'toolFinished' ? [`end ${e.id} ${e.name} ${e.ok} ${e.summary}`] : []
     )
-    expect(tools).toEqual(['start call_e32d40a832e9473fb79d7eea suma {"a":2,"b":3}', 'end call_e32d40a832e9473fb79d7eea suma true 5 [sello:KX-4417]'])
+    expect(tools).toEqual(['start call_e32d40a832e9473fb79d7eea external:suma {"a":2,"b":3}', 'end call_e32d40a832e9473fb79d7eea external:suma true 5 [sello:KX-4417]'])
     const r = finished(o.conclusion)
     expect(r.stopReason).toBe('max_steps')
     expect(r.steps).toBe(2)

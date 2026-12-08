@@ -135,7 +135,8 @@ export class OpenCodeEventParser implements CLIEventParser {
     const rawName = str(part.tool)
     if (!rawName) return
     const id = str(part.callID) ?? str(part.id) ?? randomUUID()
-    const name = stripServerPrefix(rawName, this.serverNames)
+    const short = stripServerPrefix(rawName, this.serverNames)
+    const name = short !== rawName && rawName !== 'aula_' + short ? 'external:' + short : short
     const state = isObject(part.state) ? part.state : {}
     const status = str(state.status) ?? 'completed'
     const input = state.input ?? {}

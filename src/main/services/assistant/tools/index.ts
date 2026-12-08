@@ -82,13 +82,20 @@ export function guarded(env: ToolEnv, tools: AgentTool[]): AgentTool[] {
     if (t.name === 'fetch_url') {
       return { ...t, run: async (args, ctx) => {
         trust.noteTool(t.name)
-        const raw = typeof (args as Record<string, unknown>).url === 'string' ? ((args as Record<string, unknown>).url as string).trim() : ''
-        let host = ''
-        try { host = new URL(raw).hostname } catch { host = '' }
-        if (host && !trust.isTrusted(raw)) {
+        const input = args.url
+        const invalid = () => outJSON({ ok: false, approved: false, note: 'Invalid or unsupported web address. Use a complete HTTP(S) address without credentials.' })
+        if (typeof input !== 'string' || input.length > 8192 || !/^https?:\/\//i.test(input.trim())) return invalid()
+        let url: URL
+        try { url = new URL(input.trim()) } catch { return invalid() }
+        if (!url.hostname || url.username || url.password) return invalid()
+        url.hash = ''
+        const address = url.href
+        if (address.length > 8192) return invalid()
+        const request = { ...args, url: address }
+        if (!trust.isTrusted(address)) {
           const card = newCard('approval', tr('Abrir una página web', 'Open a web page'), {
             detail: tr('Aula quiere leer una dirección que no escribiste tú ni salió de una búsqueda. Mírala antes: si lleva datos tuyos, irían a ese sitio.', 'Aula wants to read an address you did not write and that did not come from a search. Check it first: if it carries your data, it would go to that site.'),
-            facts: [fact(tr('Sitio', 'Site'), host), fact(tr('Dirección', 'Address'), raw.slice(0, 300))], actionLabel: tr('Abrir', 'Open'), icon: 'globe'
+            facts: [fact(tr('Sitio', 'Site'), url.host), fact(tr('Dirección', 'Address'), address)], actionLabel: tr('Abrir', 'Open'), icon: 'globe'
           })
           const ans = await env.io.ask(card)
           if (!isApproval(ans)) {
@@ -96,7 +103,8 @@ export function guarded(env: ToolEnv, tools: AgentTool[]): AgentTool[] {
             return outJSON({ ok: false, approved: false, note: 'Not opened: only pages the student gave or that came from web_search in this turn open without asking, and the student did not allow this one. Use web_search and open one of its results, or continue without it.' })
           }
         }
-        return t.run(args, ctx)
+        if (ctx.signal.aborted) return outJSON({ ok: false, approved: false, note: 'Request cancelled.' })
+        return t.run(request, ctx)
       } }
     }
     return { ...t, run: (args, ctx) => { trust.noteTool(t.name); return t.run(args, ctx) } }

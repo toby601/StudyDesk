@@ -33,6 +33,8 @@ jobs:
           path: sd-mac.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Verify agent and remote boundaries
+        run: npx --no-install vitest run --no-file-parallelism src/main/services/agents/hardening.test.ts src/main/services/tools/web.test.ts src/main/services/tools/webGate.test.ts src/main/electron/remote/server.test.ts src/main/services/updates/mac-install.test.ts
       - run: npm run build
       - name: Check Mac window and settings
         run: node scripts/build/mac-ui.cjs

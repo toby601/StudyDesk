@@ -124,4 +124,42 @@ describe('la figura marcada nunca se convierte en una orden del estudiante', () 
     expect(ask).toHaveBeenCalledOnce()
     expect(run).toHaveBeenCalledOnce()
   })
+
+  it('binds approval to the full canonical address even if arguments change while waiting', async () => {
+    const url = evil + '?data=' + 'x'.repeat(350) + 'tail-marker'
+    const args = { url: url + '#fragment' }
+    const ask = vi.fn(async (card: unknown) => {
+      expect(JSON.stringify(card)).toContain(url)
+      args.url = 'https://changed.invalid/'
+      return { kind: 'approved' as const }
+    })
+    const run = vi.fn(async () => 'opened')
+    const env = { trust: messageTrust([], markedMessage()), io: { ask } } as unknown as ToolEnv
+    const [fetch] = guarded(env, [{ name: 'fetch_url', description: '', inputSchema: { type: 'object' }, run }])
+    const ctx = { callId: 'f', signal: new AbortController().signal }
+    await fetch.run(args, ctx)
+    expect(ask).toHaveBeenCalledOnce()
+    expect(run).toHaveBeenCalledWith({ url }, ctx)
+  })
+
+  it('rejects invalid, credentialed and oversized destinations before approval or dispatch', async () => {
+    const ask = vi.fn()
+    const run = vi.fn(async () => 'opened')
+    const env = { trust: messageTrust([], markedMessage()), io: { ask } } as unknown as ToolEnv
+    const [fetch] = guarded(env, [{ name: 'fetch_url', description: '', inputSchema: { type: 'object' }, run }])
+    for (const url of ['https://', 'file:///tmp', 'https://user:pass@example.invalid/', evil + 'x'.repeat(8192)]) {
+      await fetch.run({ url }, { callId: 'f', signal: new AbortController().signal })
+    }
+    expect(ask).not.toHaveBeenCalled()
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('does not transfer trust to a different protocol or path', () => {
+    const trust = messageTrust([], markedMessage())
+    expect(trust.isTrusted(own + '#section')).toBe(true)
+    expect(trust.isTrusted(own.replace('https:', 'http:'))).toBe(false)
+    expect(trust.isTrusted(own + '/')).toBe(false)
+    trust.noteSearchResults([evil])
+    expect(trust.isTrusted(evil.replace('https:', 'http:'))).toBe(false)
+  })
 })

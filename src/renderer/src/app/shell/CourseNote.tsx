@@ -2,8 +2,10 @@ import { noteLink, type Knowledge, type NoteRef } from '@shared/knowledge'
 import { KnowledgePanel } from './Knowledge'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FolderSync, RefreshCw, NotebookPen, ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
-import { Button, Dialog, toast } from '@renderer/design'
+import { FileText, ChevronRight, FolderSync, RefreshCw, NotebookPen, ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
+import { navigate, useNav } from '../router'
+import { sampleLabel } from '@renderer/lib/sample'
+import { Button, Dialog, toast, CourseIcon } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { useRpc } from '@renderer/lib/useRpc'
 
@@ -169,31 +171,51 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
       toast.success(t(undo ? 'plugins.undone' : 'plugins.savedNote'))
     })
   }
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current || !close || !data?.length || busy || id || mode !== 'edit' || api.remote) return
+    started.current = true
+    const route = useNav.getState().route
+    if ((route.name === 'course' || route.name === 'study') && data.some(c => c.id === route.id)) open(route.id)
+  }, [data, close, busy, id, mode])
   if (api.remote) return null
-  return <div className="space-y-3">
+  return <div className="note-workspace space-y-4">
     <KnowledgePanel close={close} mode={mode} setMode={setMode} data={index} current={current} disabled={busy || dirty}
       pending={pending} search={search} setSearch={setSearch} visit={visit}/>
     {mode === 'edit' && <>
-    <p className="text-text2 t-footnote">{t('plugins.noteHint')}</p>
+    {!saved && <section className="note-picker">
+      <h3 className="t-headline">{t('plugins.chooseCourse')}</h3>
+      <div className="note-courses">
+        {data?.map(c => <button key={c.id} type="button" disabled={busy} onClick={() => open(c.id)}>
+          <CourseIcon icon={c.icon} hue={c.hue} size={36} title={c.title} radius={10} />
+          <span className="min-w-0 flex-1 truncate">{sampleLabel(c.id, c.title)}</span><ChevronRight size={16}/>
+        </button>)}
+      </div>
+      {data?.length === 0 && <Button onClick={() => { close?.(); navigate({ name: 'create' }) }}>{t('common:nav.newCourse')}</Button>}
+    </section>}
+    {saved && <div className="note-layout">
+    <aside className="note-index">
     <select className={select} aria-label={t('plugins.chooseCourse')} value={id} disabled={busy || dirty}
       onChange={event => open(event.target.value)}>
       <option disabled value="">{t('plugins.chooseCourse')}</option>
-      {data?.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
+      {data?.map(course => <option key={course.id} value={course.id}>{sampleLabel(course.id, course.title)}</option>)}
     </select>
-    {saved && <>
       <div className="flex gap-2 items-center">
         <input className={select} value={query} maxLength={80} disabled={dirty || busy}
           aria-label={t('plugins.findNote')} placeholder={t('plugins.findNote')} onChange={e => setQuery(e.target.value)}/>
         <Button size="md" disabled={busy || dirty || !query.trim() || titles.includes(query.trim())}
           onClick={() => open(id, query.trim())}>{t('plugins.newNote')}</Button>
       </div>
-      <div className="flex flex-wrap gap-1 max-h-28 overflow-y-auto">
+      <div className="note-list">
         {titles.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())).map(name =>
           <button key={name} type="button" disabled={busy || dirty} aria-pressed={name === title}
-            className="rounded-lg px-3 py-1 break-all bg-fill1 aria-pressed:font-bold aria-pressed:underline hover:underline"
-            onClick={() => open(id, name)}>{name}</button>)}
+            className="note-entry"
+            onClick={() => open(id, name)}><FileText size={15}/><span>{name}</span></button>)}
       </div>
-      <h3 className="font-semibold break-all">{title} {!titles.includes(title) && <small>{t('plugins.pendingNote')}</small>}</h3>
+      <p className="t-footnote text-text2">{t('plugins.noteHint')}</p>
+    </aside>
+    <section className="note-paper space-y-3">
+      <h3 className="t-title2 break-words">{title} {!titles.includes(title) && <small>{t('plugins.pendingNote')}</small>}</h3>
       {disk !== undefined && <section className="space-y-2">
         <div className="note-compare">
           {[saved.text, disk].map((text, i) => <div key={i}>
@@ -209,7 +231,7 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
         <option disabled value="">{t('plugins.kbInsert')}</option>
         {index.nodes.map((n, i) => i !== current && <option key={i} value={i}>{n.title} · {n.course} ({n.id})</option>)}
       </select>}
-      {!compare && <textarea ref={editor} className={select + ' min-h-40 resize-y leading-relaxed'} disabled={busy}
+      {!compare && <textarea ref={editor} className={select + ' note-text resize-y'} disabled={busy}
         aria-label={t('plugins.noteBody')} placeholder={t('plugins.noteBody')} value={draft}
         onChange={e => setDraft(e.target.value)} />}
       {!dirty && index && [0, 1].map(i => {
@@ -239,7 +261,7 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
             setFolder(await api.invoke('notes.merge', { id, title, expected: saved.text, disk, text: draft }))
             reset(await api.invoke('notes.view', { id, title }))
             setVersions(undefined)
-          })}>{t('plugins.applyMerge')}</Button> : <Button size="md" disabled={busy} onClick={() => compare ? change(false) : preview(draft, t('plugins.noteBody'))}>
+          })}>{t('plugins.applyMerge')}</Button> : <Button variant="primary" size="md" disabled={busy} onClick={() => compare ? change(false) : preview(draft, t('plugins.noteBody'))}>
             {t(compare ? 'plugins.applyNote' : 'plugins.previewNote')}</Button>}
           {compare && <Button size="md" disabled={busy} onClick={() => setCompare(false)}>{t('plugins.editNote')}</Button>}
           <Button size="md" variant="ghost" disabled={busy} onClick={() => reset(saved)}>{t('plugins.cancelNote')}</Button>
@@ -287,7 +309,8 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
           preview(await api.invoke('notes.suggest', { title, id, plugin: active.id, expected: saved.text }), active.command)
         })}>{t('plugins.allowOnce')}</Button>
       </div>}
-    </>}
+    </section>
+    </div>}
     </>}
   </div>
 }

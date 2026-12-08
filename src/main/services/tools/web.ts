@@ -28,6 +28,7 @@ export interface LiveWebOptions {
   fetch?: FetchFn
   /** Valida cada dirección (por defecto, la del lector de materiales: solo públicas). */
   validate?: (url: string) => Promise<URL>
+  sameOriginRedirects?: boolean
   acceptLanguage?: string
 }
 
@@ -104,7 +105,11 @@ export async function getPublic(start: string, maxBytes: number, opts: LiveWebOp
         void res.body?.cancel().catch(() => undefined)
         const loc = res.headers.get('location')
         if (!loc) throw new AIError('http', 'Redirección sin destino.', { status: res.status })
-        url = await validate(new URL(loc, url).toString())
+        const next = new URL(loc, url)
+        if (opts.sameOriginRedirects && next.origin !== url.origin) {
+          throw new AIError('unsupported', 'Cross-origin redirect blocked. Open the destination separately for approval.')
+        }
+        url = await validate(next.toString())
         continue
       }
       const declared = Number(res.headers.get('content-length') ?? '0')
@@ -184,7 +189,7 @@ export class LiveWebAccess implements WebAccess {
   }
 
   async fetch(url: string, maxChars: number, signal?: AbortSignal): Promise<string> {
-    const r = await getPublic(url, 6_000_000, this.opts, signal)
+    const r = await getPublic(url, 6_000_000, { ...this.opts, sameOriginRedirects: true }, signal)
     if (r.status < 200 || r.status >= 300) throw new AIError('http', `La página respondió ${r.status}.`, { status: r.status })
     let text: string
     if (TEXT_TYPES(r.mime)) text = new TextDecoder().decode(r.data)

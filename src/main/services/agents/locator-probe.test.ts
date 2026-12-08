@@ -88,13 +88,15 @@ describe('Entorno de los procesos hijo', () => {
       ANTHROPIC_API_KEY: 'sk-ant-x', ANTHROPIC_BASE_URL: 'https://gw.example', OPENAI_API_KEY: 'sk-x', CLAUDE_CODE_OAUTH_TOKEN: 'tok',
       CLAUDE_CONFIG_DIR: '/Users/x/.claude-work', CLAUDE_CODE_USE_BEDROCK: '1', HTTPS_PROXY: 'http://p:3128'
     }
-    const env = buildChildEnvironment(base, null, {})
+    const env = buildChildEnvironment(base, null, {}, 'claude')
+    expect(env.OPENAI_API_KEY).toBeUndefined()
+    expect(buildChildEnvironment(base, null, {}, 'codex').ANTHROPIC_API_KEY).toBeUndefined()
     for (const name of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SSE_PORT', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_HOST_SESSION_ID', 'CLAUDE_CODE_MESSAGING_SOCKET',
       'CLAUDE_CODE_MESSAGING_TOKEN', 'CLAUDE_PID', 'CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH', 'CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL', 'AI_AGENT',
       'BAGGAGE', 'USE_STAGING_OAUTH', 'CODEX_SANDBOX', 'OPENCODE', 'OLDPWD', 'ELECTRON_RUN_AS_NODE']) {
       expect(env[name], name).toBeUndefined()
     }
-    for (const name of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'OPENAI_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_USE_BEDROCK', 'HTTPS_PROXY', 'LANG', 'HOME']) {
+    for (const name of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_USE_BEDROCK', 'HTTPS_PROXY', 'LANG', 'HOME']) {
       expect(env[name], name).toBeDefined()
     }
     expect(env.NO_COLOR).toBe('1')

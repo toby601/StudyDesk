@@ -130,7 +130,7 @@ describe('configuración de empaquetado', () => {
   it('macOS: zip universal (lo que descargan las actualizaciones) y dmg', () => {
     const t = cfg.mac.target!.map((x) => `${x.target}:${x.arch.join(',')}`)
     expect(t).toEqual(expect.arrayContaining(['zip:universal', 'dmg:universal']))
-    expect(cfg.mac.artifactName).toBe('Aula-${version}-mac.${ext}')
+    expect(cfg.mac.artifactName).toBe('StudyDesk-${version}-mac-${arch}.${ext}')
   })
   it('Windows: NSIS por usuario (actualiza sin pedir permisos de administrador)', () => {
     expect(cfg.win.target!.map((x) => x.target)).toContain('nsis')

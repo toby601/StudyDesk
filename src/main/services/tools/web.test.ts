@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net'
 import type { LookupAddress } from 'node:dns'
 import type { DnsLookup } from '../ingest'
 import { setSystemProxyActive } from '../network'
-import { getPublic, guardedFetch } from './web'
+import { getPublic, guardedFetch, LiveWebAccess } from './web'
 
 let server: Server
 let port = 0
@@ -79,5 +79,18 @@ describe('getPublic · DNS rebinding', () => {
     await expect(getPublic('https://ejemplo.org/uno', 1000, { validate })).rejects.toThrow()
     expect(viaProxy).toHaveBeenCalledTimes(1)
     expect(validate).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('Tutor URL approval', () => {
+  it.each(['https://1.1.1.1/', 'http://8.8.8.8/', 'https://8.8.8.8:444/'])('blocks a new origin before contacting %s', async location => {
+    const fetch = vi.fn(async () => new Response(null, { status: 302, headers: { location } }))
+    await expect(new LiveWebAccess({ fetch }).fetch('https://8.8.8.8/', 100)).rejects.toThrow('Cross-origin')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('allows a same-origin relative redirect', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(null, { status: 302, headers: { location: '/next' } })).mockResolvedValueOnce(new Response('hello'))
+    expect(await new LiveWebAccess({ fetch }).fetch('https://8.8.8.8/', 100)).toContain('hello')
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
 })

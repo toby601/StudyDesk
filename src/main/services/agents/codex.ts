@@ -173,6 +173,7 @@ export class CodexEventParser implements CLIEventParser {
       summary = truncate(str(item.query) ?? str(get(item, 'action', 'query')) ?? str(get(item, 'action', 'url')) ?? '', 120)
     } else {
       name = str(item.tool) ?? AgentL10n.unknownTool
+      if (item.server !== 'aula') name = 'external:' + name
       summary = summarizeArguments(item.arguments ?? null)
     }
     this.startedItems.set(id, name)
@@ -264,7 +265,7 @@ export interface CodexOptions {
   prepareExecutable?: (executable: string, progress: (p: TransferProgress) => void, signal: AbortSignal) => Promise<string>
 }
 
-export const CODEX_OPTIONAL_FLAGS = new Set(['--ignore-user-config', '--ignore-rules', '--ephemeral', '--color'])
+export const CODEX_OPTIONAL_FLAGS = new Set(['--color'])
 
 /** Por encima de esto el prompt de sistema se antepone al prompt (por stdin) en vez de ir en la línea de órdenes. */
 export const CODEX_MAX_INLINE_SYSTEM_BYTES = isWindows ? 8_000 : 150_000
@@ -272,13 +273,11 @@ export const CODEX_MAX_INLINE_SYSTEM_BYTES = isWindows ? 8_000 : 150_000
 export function codexArguments(task: AgentTask, config: CLIAgentConfig, options: CodexOptions, imagePaths: string[], dropping: ReadonlySet<string> = new Set()): string[] {
   const args = ['exec', '--json', '--skip-git-repo-check']
   const addOptional = (flag: string, value?: string): void => {
-    if (dropping.has(flag)) return
+    if (CODEX_OPTIONAL_FLAGS.has(flag) && dropping.has(flag)) return
     args.push(flag)
     if (value !== undefined) args.push(value)
   }
-  addOptional('--ephemeral')
-  addOptional('--ignore-user-config')
-  addOptional('--ignore-rules')
+  args.push('--ephemeral', '--ignore-user-config', '--ignore-rules')
   addOptional('--color', 'never')
   args.push('--sandbox', 'read-only')
   const model = effectiveModel(task, config)
@@ -307,6 +306,14 @@ export function codexStdin(task: AgentTask, systemInStdin: boolean): string {
   return `<instrucciones>\n${task.system}\n</instrucciones>\n\n${fullPrompt(task)}`
 }
 
+export function codexTaskEnvironment(task: AgentTask, options: CodexOptions, workingDirectory: string) {
+  const environment = childEnvironment({ PWD: workingDirectory, ...(options.extraEnvironment ?? {}) }, 'codex')
+  // Only forward the current relay by name, never its value in the process command line.
+  const relay = task.mcpServers?.find(s => s.name === 'aula')?.env?.AULA_RELAY_TOKEN
+  if (relay) environment.AULA_RELAY_TOKEN = relay
+  return environment
+}
+
 export class CodexRunner implements AgentRunner {
   constructor(
     readonly config: CLIAgentConfig,
@@ -331,7 +338,7 @@ export class CodexRunner implements AgentRunner {
       const dropped = new Set<string>()
       const inlineSystem = Buffer.byteLength(task.system, 'utf8') <= CODEX_MAX_INLINE_SYSTEM_BYTES
       for (let attempt = 0; attempt < 6; attempt++) {
-        const environment = childEnvironment({ PWD: sandbox.workingDirectory, ...(this.options.extraEnvironment ?? {}) })
+        const environment = codexTaskEnvironment(task, this.options, sandbox.workingDirectory)
         const invocation = {
           executable,
           arguments: codexArguments(task, this.config, this.options, imagePaths, dropped),

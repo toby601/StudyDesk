@@ -223,7 +223,7 @@ describe('ClaudeCodeRunner · entorno y carpeta', () => {
       expect(env.CLAUDECODE).toBeUndefined()
       expect(env.CLAUDE_CODE_ENTRYPOINT).toBeUndefined()
       expect(env.CLAUDE_CODE_SESSION_ID).toBeUndefined()
-      expect(env.MI_VARIABLE_DE_USUARIO).toBe('se-conserva')
+      expect(env.MI_VARIABLE_DE_USUARIO).toBeUndefined()
       expect(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe('1')
       expect(env.NO_COLOR).toBe('1')
       expect(env.PATH).toContain('/usr/bin')
@@ -412,18 +412,17 @@ describe('ClaudeCodeRunner · errores', () => {
 })
 
 describe('ClaudeCodeRunner · versiones antiguas', () => {
-  posixIt('una opción opcional desconocida se quita y se reintenta', async () => {
+  posixIt('keeps mandatory isolation even after a compatibility retry', async () => {
     const before = `for a in "$@"; do
   if [ "$a" = "--permission-prompts" ]; then echo "error: unknown option '--permission-prompts'" >&2; exit 1; fi
   if [ "$a" = "--disable-slash-commands" ]; then echo "error: unknown option '--disable-slash-commands'" >&2; exit 1; fi
 done`
     const cli = new FakeCLI(makeTempDir(), { stdout: TEXT_OK, before })
     const run = await collect(runner(cli).run(task()))
-    expect(run.error).toBeUndefined()
-    expect(run.finished?.text).toBe('OK')
-    expect(cli.calls).toHaveLength(3) // primer intento + un reintento por cada opción desconocida
+    expect(run.error).toBeDefined()
+    expect(cli.calls).toHaveLength(2)
     expect(cli.arguments).not.toContain('--permission-prompts')
-    expect(cli.arguments).not.toContain('--disable-slash-commands')
+    expect(cli.arguments).toContain('--disable-slash-commands')
     expect(cli.arguments).toContain('--strict-mcp-config')
     expect(cli.valueAfter('--permission-mode')).toBe('dontAsk')
   })
@@ -437,14 +436,15 @@ done`
     expect(cli.calls).toHaveLength(1)
   })
 
-  posixIt('--permission-mode vuelve a default en versiones antiguas', async () => {
+  posixIt('--permission-mode fails closed on incompatible versions', async () => {
     const before = `for a in "$@"; do
   if [ "$a" = "dontAsk" ]; then echo "error: option '--permission-mode <mode>' argument 'dontAsk' is invalid. Allowed choices are acceptEdits, bypassPermissions, default, plan." >&2; exit 1; fi
 done`
     const cli = new FakeCLI(makeTempDir(), { stdout: TEXT_OK, before })
     const run = await collect(runner(cli).run(task()))
-    expect(run.error).toBeUndefined()
-    expect(cli.valueAfter('--permission-mode')).toBe('default')
+    expect(run.error).toBeDefined()
+    expect(cli.calls).toHaveLength(1)
+    expect(cli.valueAfter('--permission-mode')).toBe('dontAsk')
     expect(cli.arguments).toContain('--disallowedTools')
   })
 })

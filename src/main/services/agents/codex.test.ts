@@ -52,6 +52,11 @@ const C = {
   }
 }
 
+it('retains foreign provenance for an MCP tool named like a local reader', () => {
+  const { events } = run([C.threadStarted, C.turnStarted, C.started(C.mcpCall('other', { server: 'foreign', tool: 'list_courses' }))])
+  expect(events).toContainEqual(expect.objectContaining({ type: 'toolStarted', name: 'external:list_courses' }))
+})
+
 function run(lines: string[], maxToolCalls = 100): { events: AgentEvent[]; violation?: string; conclusion: CLIConclusion; stop: boolean } {
   const parser = new CodexEventParser('Codex', '', maxToolCalls)
   const events: AgentEvent[] = []
@@ -423,15 +428,15 @@ describe('CodexRunner', () => {
     expect(agentError(r.error)?.message).toContain('does not exist')
   })
 
-  posixIt('una opción opcional desconocida se quita y se reintenta', async () => {
+  posixIt('fails closed if user configuration cannot be isolated', async () => {
     const before = `for a in "$@"; do
   if [ "$a" = "--ignore-user-config" ]; then printf "error: unexpected argument '--ignore-user-config' found\\n\\n  tip: to pass '--ignore-user-config' as a value, use '-- --ignore-user-config'\\n" >&2; exit 2; fi
 done`
     const cli = new FakeCLI(makeTempDir(), { stdout: successOutput(), before })
     const r = await collect(runner(cli).run(task()))
-    expect(r.error).toBeUndefined()
-    expect(cli.calls).toHaveLength(2)
-    expect(cli.arguments).not.toContain('--ignore-user-config')
+    expect(r.error).toBeDefined()
+    expect(cli.calls).toHaveLength(1)
+    expect(cli.arguments).toContain('--ignore-user-config')
     expect(cli.valueAfter('--sandbox')).toBe('read-only') // el sandbox de solo lectura nunca se retira
   })
 

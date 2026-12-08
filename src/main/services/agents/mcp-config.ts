@@ -33,7 +33,13 @@ export function codexMCPOverrides(servers: MCPServerSpec[], startupTimeout = 60,
     }
     add('command', toml(server.command))
     add('args', '[' + (server.args ?? []).map(toml).join(', ') + ']')
-    const env = Object.entries(server.env ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    const values = { ...server.env }
+    if ('AULA_RELAY_TOKEN' in values) {
+      if (server.name !== 'aula' || name !== 'aula' || !values.AULA_RELAY_TOKEN) throw Error('Invalid relay binding')
+      add('env_vars', '["AULA_RELAY_TOKEN"]')
+      delete values.AULA_RELAY_TOKEN
+    }
+    const env = Object.entries(values).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     if (env.length > 0) add('env', '{ ' + env.map(([k, v]) => `${tomlKey(k)} = ${toml(v)}`).join(', ') + ' }')
     add('default_tools_approval_mode', toml('approve'))
     add('startup_timeout_sec', String(startupTimeout))

@@ -38,7 +38,7 @@ export function codexStoreArguments(home: string | undefined): string[] {
 }
 
 export function codexEnvironment(home: string | undefined): Record<string, string> {
-  return childEnvironment({ NO_COLOR: '1', ...(home ? { CODEX_HOME: home } : {}) })
+  return childEnvironment({ NO_COLOR: '1', ...(home ? { CODEX_HOME: home } : {}) }, 'codex')
 }
 
 function capture(executable: string, args: string[], home: string | undefined, timeoutMs: number): Promise<CaptureOutput | null> {

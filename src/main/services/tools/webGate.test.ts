@@ -91,7 +91,9 @@ describe('A2-P1-1 · puerta de la web del equipo', () => {
       mode: { kind: 'create' }
     }))
     const gate = ctx.webGate!
-    expect(gate.check('https://aws.amazon.com/certification').ok).toBe(true)
+    expect(gate.check('https://aws.amazon.com/certification/').ok).toBe(true)
+    expect(gate.check('https://aws.amazon.com/certification').ok).toBe(false)
+    expect(gate.check('http://aws.amazon.com/certification/').ok).toBe(false)
     expect(gate.check('https://x.example/a?b=1').ok).toBe(false)
     // un material con un enlace en su texto (y otro guardado desde la web, con su dirección de origen)
     saveIngestedSource(store.directory, ingestText('Programa del curso: https://uni.example.edu/syllabus.pdf (versión 2026).', 'Notas'), { register: true, store })

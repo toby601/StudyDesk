@@ -48,7 +48,7 @@ export async function probeCLI(kind: CLIAgentKind, options: ProbeOptions = {}): 
   const spec = cliSpec(kind)
   const path = findExecutable(spec.executable, options.explicitPath)
   if (!path) return { kind, installed: false, loggedIn: null, detail: tr(`${spec.name} no está instalado. ${spec.classifier.installInstruction}`, uiTemplate`${spec.name} isn’t installed. ${spec.classifier.installInstruction}`) }
-  const env = childEnvironment(options.extraEnvironment ?? {})
+  const env = childEnvironment(options.extraEnvironment ?? {}, kind)
   const run = (args: string[]): Promise<CaptureOutput | null> =>
     captureCommand(path, args, { env, cwd: homedir(), timeoutMs: probeSettings.commandTimeoutMs })
 

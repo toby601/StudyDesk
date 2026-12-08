@@ -378,7 +378,8 @@ export class ClaudeStreamParser implements CLIEventParser {
 
   private startTool(id: string, rawName: string, input: unknown, s: CLIParseStep): void {
     if (this.startedTools.has(id)) return
-    const name = stripMCPPrefix(rawName, this.serverNames)
+    const short = stripMCPPrefix(rawName, this.serverNames)
+    const name = rawName.startsWith('mcp__') && rawName !== 'mcp__aula__' + short ? 'external:' + short : short
     this.startedTools.set(id, name)
     if (CLAUDE_DANGEROUS_BUILTINS.has(rawName) || !claudeToolAllowed(rawName, this.serverNames, this.allowWeb)) this.suspectToolIDs.add(id)
     let summary: string
@@ -512,7 +513,7 @@ export interface ClaudeCodeOptions {
 }
 
 /** Opciones que pueden retirarse si una versión antigua de la CLI no las conoce. */
-export const CLAUDE_OPTIONAL_FLAGS = new Set(['--permission-prompts', '--setting-sources', '--disable-slash-commands', '--no-session-persistence', '--include-partial-messages', '--effort', '--tools'])
+export const CLAUDE_OPTIONAL_FLAGS = new Set(['--permission-prompts', '--include-partial-messages', '--effort'])
 
 /** Por encima de esto el prompt de sistema va en un archivo (en Windows la línea de órdenes admite ~32 000 caracteres). */
 export const CLAUDE_MAX_INLINE_SYSTEM_BYTES = isWindows ? 8_000 : 100_000
@@ -542,7 +543,7 @@ export function claudeArguments(
 ): string[] {
   const args = ['-p', '--output-format', 'stream-json', '--verbose']
   const addOptional = (flag: string, value?: string): void => {
-    if (dropping.has(flag)) return
+    if (CLAUDE_OPTIONAL_FLAGS.has(flag) && dropping.has(flag)) return
     args.push(flag)
     if (value !== undefined) args.push(value)
   }
@@ -560,17 +561,17 @@ export function claudeArguments(
   const servers = Array.from(new Set((task.mcpServers ?? []).map((s) => sanitizeName(s.name)))).sort()
   const allowed = servers.map((s) => `mcp__${s}__*`)
   if (task.allowWeb) allowed.push(...CLAUDE_WEB_TOOLS)
-  addOptional('--tools', task.allowWeb ? CLAUDE_WEB_TOOLS.join(',') : '')
+  args.push('--tools', task.allowWeb ? CLAUDE_WEB_TOOLS.join(',') : '')
   if (allowed.length > 0) args.push('--allowedTools', allowed.join(','))
   const denied = [...CLAUDE_DENIED_TOOLS, ...(task.allowWeb ? [] : CLAUDE_WEB_TOOLS)]
   args.push('--disallowedTools', denied.join(','))
 
   args.push('--strict-mcp-config')
   if (mcpConfigPath) args.push('--mcp-config', mcpConfigPath)
-  addOptional('--setting-sources', 'user')
-  addOptional('--disable-slash-commands')
+  args.push('--setting-sources', 'user')
+  args.push('--disable-slash-commands')
   if (options.resumeSessionID) args.push('--resume', options.resumeSessionID)
-  else if (!options.persistSession) addOptional('--no-session-persistence')
+  else if (!options.persistSession) args.push('--no-session-persistence')
   const effort = options.effort ?? savedEffort(config, model)
   if (effort) addOptional('--effort', effort)
   args.push(...(options.extraArguments ?? []))
@@ -638,7 +639,7 @@ export class ClaudeCodeRunner implements AgentRunner {
     const sandbox = new AgentSandbox(task.workingDirectory)
     try {
       const dropped = new Set<string>()
-      let permissionMode = 'dontAsk'
+      const permissionMode = 'dontAsk'
       const model = effectiveModel(task, this.config)
       for (let attempt = 0; attempt < 5; attempt++) {
         const invocation = this.makeInvocation(task, executable, sandbox, dropped, permissionMode)
@@ -648,7 +649,7 @@ export class ClaudeCodeRunner implements AgentRunner {
           return
         } catch (err) {
           if (!(err instanceof AgentError)) throw err
-          // una versión antigua puede no conocer opciones de refuerzo: se reintenta sin ellas (falla al instante, sin salida)
+          // Never drop the tool allowlist, settings isolation or dontAsk mode.
           const flag = droppableFlag(err, CLAUDE_OPTIONAL_FLAGS, dropped)
           if (flag) {
             if (flag === '--effort' && (this.options.effort || savedEffort(this.config, model))) {
@@ -661,10 +662,6 @@ export class ClaudeCodeRunner implements AgentRunner {
               )
             }
             dropped.add(flag)
-            continue
-          }
-          if (permissionMode === 'dontAsk' && err.message.includes('dontAsk') && err.message.toLowerCase().includes('invalid')) {
-            permissionMode = 'default'
             continue
           }
           throw err
@@ -681,7 +678,7 @@ export class ClaudeCodeRunner implements AgentRunner {
     const system = claudeSystemPrompt(task)
     const systemPromptPath = Buffer.byteLength(system, 'utf8') > CLAUDE_MAX_INLINE_SYSTEM_BYTES ? sandbox.write(system, 'system.md') : undefined
     const args = claudeArguments(task, this.config, this.options, mcpConfigPath, systemPromptPath, dropped, permissionMode)
-    const environment = childEnvironment(claudeEnvironment(task, this.options, sandbox.workingDirectory))
+    const environment = childEnvironment(claudeEnvironment(task, this.options, sandbox.workingDirectory), 'claude')
     environment.PWD = sandbox.workingDirectory
     return { executable, arguments: args, environment, workingDirectory: sandbox.workingDirectory, stdin: claudeStdin(task) }
   }

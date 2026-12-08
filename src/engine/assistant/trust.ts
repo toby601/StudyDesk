@@ -40,15 +40,12 @@ export const OWN_DATA_TOOLS: ReadonlySet<string> = new Set([
   'annotate_document', 'goal_set', 'goal_status', 'goal_complete', 'complete_task'
 ])
 
-/** Clave para comparar direcciones: esquema y servidor en minúsculas, sin fragmento ni barra final, http = https. */
+/** Only fragments are omitted from the HTTP request. Preserve scheme, path and query. */
 export function urlKey(raw: string): string {
   try {
     const u = new URL(raw)
     u.hash = ''
-    let s = u.toString()
-    if (s.startsWith('http://')) s = 'https://' + s.slice(7)
-    if (s.endsWith('/') && u.search === '') s = s.slice(0, -1)
-    return s
+    return u.href
   } catch {
     return raw
   }
@@ -99,7 +96,9 @@ export class AssistantTurnTrust {
 
   /** Una herramienta va a ejecutarse: si no es de las que solo leen datos propios de Aula, el turno ya tiene texto ajeno. */
   noteTool(name: string): void {
-    if (OWN_DATA_TOOLS.has(toolBaseName(name))) return
+    // Only the exact local namespace may use the trusted short names.
+    const local = name.replace(/^(?:mcp__aula__|aula\.)/, '')
+    if (OWN_DATA_TOOLS.has(local)) return
     this.noteExternalContent()
   }
 

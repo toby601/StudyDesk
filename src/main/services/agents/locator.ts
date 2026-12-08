@@ -188,36 +188,6 @@ export function appBundleDirectories(home = homedir()): string[] {
 
 // MARK: Entorno de los procesos hijo
 
-/** Variables que describen a una sesión de agente en curso (la que lanzó nuestra app, si la hubo). */
-export const STRIPPED_VARIABLES = new Set([
-  // Claude Code (sesión padre y anfitrión)
-  'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SSE_PORT', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_PID',
-  'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_TERMINAL_MCP_TOOLS', 'CLAUDE_CODE_ACCOUNT_UUID', 'CLAUDE_CODE_ORGANIZATION_UUID',
-  'CLAUDE_CODE_USER_EMAIL', 'CLAUDE_CODE_OAUTH_SCOPES', 'CLAUDE_CODE_REPORT_FINDINGS', 'CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES',
-  'CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL', 'CLAUDE_CODE_DISABLE_CRON', 'CLAUDE_CODE_DISABLE_TERMINAL_TITLE',
-  'CLAUDE_CODE_EAGER_FLUSH', 'CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING', 'CLAUDE_CODE_DESKTOP_APP_VERSION',
-  'CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH', 'CLAUDE_EFFORT', 'CLAUDE_PREVIEW_CLASSIFIER_FLOOR', 'CLAUDE_AGENT_SDK_VERSION',
-  // convenciones generales de agentes y trazado distribuido
-  'AI_AGENT', 'BAGGAGE', 'TRACEPARENT', 'TRACESTATE',
-  // banderas internas de OAuth
-  'USE_LOCAL_OAUTH', 'USE_STAGING_OAUTH',
-  // Codex
-  'CODEX_SANDBOX', 'CODEX_SANDBOX_NETWORK_DISABLED', 'CODEX_THREAD_ID', 'CODEX_SESSION_ID',
-  // OpenCode
-  'OPENCODE', 'OPENCODE_PID', 'OPENCODE_RUN_ID', 'OPENCODE_SESSION_ID',
-  // directorios del padre
-  'OLDPWD',
-  // Electron: un hijo que también sea Electron no debe arrancar como Node por herencia
-  'ELECTRON_RUN_AS_NODE'
-])
-
-export const STRIPPED_PREFIXES = ['CLAUDE_CODE_SESSION', 'CLAUDE_CODE_HOST', 'CLAUDE_CODE_MESSAGING', 'CLAUDE_CODE_REMOTE', 'CLAUDE_CODE_IDE', 'CLAUDE_CODE_SDK']
-
-export function isStrippedVariable(name: string): boolean {
-  const upper = isWindows ? name.toUpperCase() : name
-  return STRIPPED_VARIABLES.has(upper) || STRIPPED_PREFIXES.some((p) => upper.startsWith(p))
-}
-
 /** PATH final: shell de login primero, luego el del proceso y las carpetas habituales; las del sistema al final. */
 export function mergedPATH(loginPATH: string | null | undefined, currentPATH: string | null | undefined, home: string): string {
   const seen = new Set<string>()
@@ -238,16 +208,26 @@ export function mergedPATH(loginPATH: string | null | undefined, currentPATH: st
 /**
  * Entorno con el que lanzar una CLI o un servidor MCP: PATH completo, sin las variables de la sesión padre (que hacen que
  * una `claude` anidada se comporte como «invitada» y no use la sesión del usuario), sin colores ni terminal, más `extra`.
- * Las credenciales que el usuario puso a propósito (`ANTHROPIC_API_KEY`…) se respetan.
+ * Only the selected provider receives its own credentials.
  */
-export function childEnvironment(extra: Record<string, string> = {}): Record<string, string> {
-  return buildChildEnvironment(process.env as Record<string, string>, loginShellPATHCached(), extra)
+type Provider = 'codex' | 'claude' | 'opencode'
+const runtimeKeys = new Set('PATH HOME USERPROFILE HOMEDRIVE HOMEPATH USER USERNAME LOGNAME TEMP TMP TMPDIR SYSTEMROOT WINDIR COMSPEC PATHEXT APPDATA LOCALAPPDATA PROGRAMDATA PROGRAMFILES PROGRAMFILES(X86) PROGRAMW6432 SYSTEMDRIVE SHELL LANG LANGUAGE LC_ALL LC_CTYPE LC_MESSAGES TZ XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_RUNTIME_DIR HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY SSL_CERT_FILE SSL_CERT_DIR NODE_EXTRA_CA_CERTS'.split(' '))
+const providerKeys = {
+  codex: new Set(['CODEX_HOME', 'OPENAI_API_KEY', 'CODEX_API_KEY']),
+  claude: new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX']),
+  opencode: new Set<string>()
+}
+export function childEnvironment(extra: Record<string, string> = {}, provider?: Provider): Record<string, string> {
+  return buildChildEnvironment(process.env as Record<string, string>, loginShellPATHCached(), extra, provider)
 }
 
 /** Variante testeable (no consulta el shell ni el entorno real). */
-export function buildChildEnvironment(base: Record<string, string | undefined>, loginPATH: string | null | undefined, extra: Record<string, string>): Record<string, string> {
+export function buildChildEnvironment(base: Record<string, string | undefined>, loginPATH: string | null | undefined, extra: Record<string, string>, provider?: Provider): Record<string, string> {
   const env: Record<string, string> = {}
-  for (const [k, v] of Object.entries(base)) if (v !== undefined && !isStrippedVariable(k)) env[k] = v
+  for (const [k, v] of Object.entries(base)) {
+    const key = k.toUpperCase()
+    if (v !== undefined && (runtimeKeys.has(key) || (provider && providerKeys[provider].has(key)))) env[k] = v
+  }
   const home = env.HOME || env.USERPROFILE || homedir()
   if (!isWindows) env.HOME = home
   const key = pathKey(env)
@@ -301,8 +281,7 @@ export function resetLocatorCache(): void {
 }
 
 export async function queryLoginShellPATH(timeoutMs: number): Promise<string | null> {
-  const env: Record<string, string> = {}
-  for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !isStrippedVariable(k)) env[k] = v
+  const env = buildChildEnvironment(process.env, null, {})
   let shell = env.SHELL || '/bin/zsh'
   if (!isExecutableFile(shell)) shell = existsSync('/bin/zsh') ? '/bin/zsh' : '/bin/bash'
   if (!isExecutableFile(shell)) return null
