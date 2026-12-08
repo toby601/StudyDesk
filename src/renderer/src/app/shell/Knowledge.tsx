@@ -57,7 +57,7 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
     if (a === active) related.add(b)
     if (b === active) related.add(a)
   }
-  const color = (id: string) => ['var(--accent)', 'light-dark(#23776e,#62caba)', 'light-dark(#6953af,#b5a4ff)', 'light-dark(#34679a,#80b7ec)'][(courses.get(id) ?? 0) % 4]
+  const color = (id: string) => ['var(--accent)', 'light-dark(#23776e,#62caba)', 'light-dark(#99601e,#efb974)', 'light-dark(#34679a,#80b7ec)'][(courses.get(id) ?? 0) % 4]
   async function suggest() {
     if (api.remote) return
     try {

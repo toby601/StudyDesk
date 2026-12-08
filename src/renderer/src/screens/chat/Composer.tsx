@@ -17,6 +17,7 @@ import type { ReactNode } from 'react'
 import './chat.css'
 
 export interface ComposerHandle {
+  draftId?: string
   /** Devuelve a la caja lo que se quitó de la cola o no se pudo enviar (solo si está vacía: nunca pisa lo que se está escribiendo). */
   restore: (text: string, mentions: AssistantRef[], files?: string[]) => void
   quote: (selection: string) => void
@@ -89,6 +90,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   }
 
   useImperativeHandle(ref, () => ({
+    draftId,
     quote: (selection) => {
       const next = (text ? text + '\n\n' : '') + selection.replace(/^/gm, '> ') + '\n\n'
       setValue(next, next.length)

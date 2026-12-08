@@ -10,13 +10,13 @@
 
 StudyDesk 是一款免费开源的 Windows 学习软件。跟课时，把老师这周的课件变成短课和练习。自学时，给自己定个截止日期，每天打开就知道接着学哪一节、哪些错题该重做了。
 
-## [下载 StudyDesk RC9](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9) · Windows 11 x64 公开测试版
+## [下载 StudyDesk RC10](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.10) · Windows 11 x64 公开测试版
 
-| [**下载安装版 EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe) | [**下载免安装版 ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip) |
+| [**下载安装版 EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Setup-x64-0.3.0-rc.10.exe) | [**下载免安装版 ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Windows-x64-0.3.0-rc.10.zip) |
 | --- | --- |
 | 推荐日常使用。下载后运行安装程序。 | 想先试试？完整解压，打开 `StudyDesk/StudyDesk.exe`。 |
 
-Windows 程序尚未签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
+Windows 程序尚未签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
 
 **第一次用？** 打开示例课程就能试，不用填密钥。用自己的教材生成课程时，可以接入 ChatGPT、Claude、DeepSeek、Gemini 或本地模型。
 
@@ -55,7 +55,6 @@ Windows 程序尚未签名。[校验下载文件](https://github.com/toby601/Stu
 
 把这页笔记链接到力学课的「功」，以后从力学那边也能沿反向链接找回来。局部图谱只看这篇笔记的邻居，全局图谱能看到哪些课讲到了同一个概念。
 
-*下图为新版图谱预览，RC9 下载版仍使用原布局。*
 
 ![第 8 讲和第 22 讲的笔记如何通过「功」连起来](docs/readme/knowledge-graph.png)
 
@@ -93,7 +92,7 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 **想自己写插件？** [开发工具包](docs/PLUGIN-SDK.md)可以创建示例项目、检查权限、模拟运行并打包成 `.sdplugin`。用示例数据就能试做一个统计侧栏，无需接入 AI。StudyDesk 使用自己的插件格式，不能直接安装 Obsidian 插件。
 
-[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [RC9 更新说明](docs/release-notes/0.3.0-rc.9.md)
+[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [RC10 更新说明](docs/release-notes/0.3.0-rc.10.md)
 
 ## 换电脑时，把学过的内容一起带走
 

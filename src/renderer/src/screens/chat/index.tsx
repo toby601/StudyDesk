@@ -68,7 +68,8 @@ export default function ChatScreen() {
     const source = composer.current
     let target = draftId
     const restore = () => {
-      if (source && composer.current === source) source.restore(studentTextOf(draft), draft.mentions, draft.files)
+      const current = composer.current
+      if (current && (current === source || (target && current.draftId === target))) current.restore(studentTextOf(draft), draft.mentions, draft.files)
       else if (target && !drafts.has(target)) drafts.set(target, draft)
     }
     try {

@@ -15,6 +15,7 @@ export function useUpdate() { return useSyncExternalStore(subscribe, () => state
 function publish(next: State) { state = next; listeners.forEach(fn => fn()) }
 let generation = 0
 export function changeMode(mode: Mode) {
+  if (api.remote) return
   generation++
   localStorage.setItem(key, mode)
   localStorage.removeItem('studydesk.release.repo')
@@ -22,6 +23,7 @@ export function changeMode(mode: Mode) {
   publish({ mode, phase: 'idle' })
 }
 export async function run(action: 'check' | 'download' | 'install' | 'auto') {
+  if (api.remote) return
   const { mode, phase, version: previous } = state
   if (mode === 'off' || phase === 'busy' || phase === 'downloading') return
   if (action === 'auto' && (mode !== 'automatic' || phase === 'ready' || phase === 'opened')) return

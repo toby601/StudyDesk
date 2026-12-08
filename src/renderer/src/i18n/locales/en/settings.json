@@ -263,7 +263,7 @@
     "cursorHint": "The sun leaves a short trail as it moves and a ripple when you click (neither with reduced animations). “System” brings back the usual arrow."
   },
   "devices": {
-    "title": "Device access",
+    "title": "StudyDesk on your devices",
     "hint": "Keep this PC running StudyDesk. Pair a phone or tablet on the same Tailscale network and open it in a browser.",
     "off": "Off",
     "ready": "Ready: your devices can come in",
@@ -422,7 +422,7 @@
     "supportFree": "You can also help without spending anything: <star>star it on GitHub</star> or recommend it to your classmates."
   },
   "memory": {
-    "title": "Study memory",
+    "title": "What StudyDesk remembers",
     "body": "Preferences, exam dates and topics to review are saved on this computer.",
     "bodyRemote": "Your preferences, exams and what you find hard, to help you better. Stored only on your Mac.",
     "bodyRemoteWin": "Your preferences, exams and what you find hard, to help you better. Stored only on your Windows PC.",

@@ -4,12 +4,12 @@
 
 ## 先确认版本
 
-在发布页展开对应版本的 Assets。以下文件名以 RC9 为例。GitHub 自动生成的 Source code 压缩包不能直接启动。
+在发布页展开对应版本的 Assets。以下文件名以 RC10 为例。GitHub 自动生成的 Source code 压缩包不能直接启动。
 
 | 你想做什么 | 选择哪个文件 |
 |---|---|
-| 通过开始菜单启动，日后从系统卸载 | `StudyDesk-Setup-x64-0.3.0-rc.9.exe` |
-| 解压到自己选的文件夹 | `StudyDesk-Windows-x64-0.3.0-rc.9.zip` |
+| 通过开始菜单启动，日后从系统卸载 | `StudyDesk-Setup-x64-0.3.0-rc.10.exe` |
+| 解压到自己选的文件夹 | `StudyDesk-Windows-x64-0.3.0-rc.10.zip` |
 | 核对文件完整性 | 同一版本的 `SHA256SUMS.txt` |
 | 查阅对应源码 | `StudyDesk-source.zip` |
 
@@ -20,7 +20,7 @@
 把安装包和校验表放在同一个文件夹，在该目录打开 PowerShell。使用免安装版或其他版本时，把第一行改成实际文件名。
 
 ```powershell
-$file = 'StudyDesk-Setup-x64-0.3.0-rc.9.exe'
+$file = 'StudyDesk-Setup-x64-0.3.0-rc.10.exe'
 $rows = @(Get-Content -LiteralPath .\SHA256SUMS.txt | Where-Object { ($_ -split '\s+', 2)[1] -eq $file })
 if ($rows.Count -ne 1) { throw 'No unique checksum for this file' }
 $expected = ($rows[0] -split '\s+', 2)[0]
@@ -28,7 +28,7 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { th
 'OK'
 ```
 
-只有输出 OK 才继续。校验失败时重新核对版本和下载来源。RC9 的更新清单带有 Ed25519 签名，Windows 安装程序尚无受信发布者签名。系统拦截时请停止安装，保留安全防护。
+只有输出 OK 才继续。校验失败时重新核对版本和下载来源。RC10 的更新清单带有 Ed25519 签名，Windows 安装程序尚无受信发布者签名。系统拦截时请停止安装，保留安全防护。
 
 ## 首次启动
 
@@ -43,6 +43,6 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { th
 
 ## English
 
-Choose the installer for a Start menu entry or extract the entire portable ZIP and open `StudyDesk\StudyDesk.exe`. Both use the same default library. Download `SHA256SUMS.txt` from the same release and run the PowerShell block above with your exact filename. Stop if verification fails or Windows blocks the program. The RC9 update manifest is signed with Ed25519. The Windows executable has no trusted publisher signature.
+Choose the installer for a Start menu entry or extract the entire portable ZIP and open `StudyDesk\StudyDesk.exe`. Both use the same default library. Download `SHA256SUMS.txt` from the same release and run the PowerShell block above with your exact filename. Stop if verification fails or Windows blocks the program. The RC10 update manifest is signed with Ed25519. The Windows executable has no trusted publisher signature.
 
 Before upgrading, export a ZIP backup in Settings, quit the tray app and keep offline copies of your library folders and old program. Install or extract to a fresh folder. Check a recent answer, due reviews, tutor chats and drafts. Restore a trusted ZIP only when needed. It creates a separate library. Reconnect your AI provider and check paused tasks. Keep backups private. To roll back, preserve new work separately and use the old program with the pre-upgrade copy.

@@ -263,7 +263,7 @@
     "cursorHint": "El sol deja una estela corta al moverse y una onda al pulsar (sin ellas con animaciones reducidas). «Del sistema» vuelve a la flecha de siempre."
   },
   "devices": {
-    "title": "Acceso remoto",
+    "title": "StudyDesk en tus dispositivos",
     "hint": "Mantén StudyDesk abierto en el PC. Vincula el móvil o la tableta en la misma red Tailscale y usa el navegador.",
     "off": "Apagado",
     "ready": "Listo: tus dispositivos pueden entrar",
@@ -422,7 +422,7 @@
     "supportFree": "También puedes ayudar sin gastar nada: <star>dale una estrella en GitHub</star> o recomiéndasela a tus compañeros."
   },
   "memory": {
-    "title": "Memoria de estudio",
+    "title": "Lo que StudyDesk recuerda",
     "body": "Preferencias, fechas de examen y temas para repasar se guardan en este equipo.",
     "bodyRemote": "Tus preferencias, exámenes y lo que te cuesta, para ayudarte mejor. Se guarda solo en tu Mac.",
     "bodyRemoteWin": "Tus preferencias, exámenes y lo que te cuesta, para ayudarte mejor. Se guarda solo en tu PC con Windows.",

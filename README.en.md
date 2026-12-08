@@ -10,13 +10,13 @@
 
 StudyDesk is a free, open-source Windows app for students and independent learners. Bring this week’s slides or a textbook you’re working through. Each day you’ll see where to pick up and which problems to try again.
 
-## [Download StudyDesk RC9](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9) · Windows 11 x64 preview
+## [Download StudyDesk RC10](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.10) · Windows 11 x64 preview
 
-| [**Download installer · EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe) | [**Download portable build · ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip) |
+| [**Download installer · EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Setup-x64-0.3.0-rc.10.exe) | [**Download portable build · ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Windows-x64-0.3.0-rc.10.zip) |
 | --- | --- |
 | For everyday use. Run the installer. | To try it first, extract the entire ZIP and run `StudyDesk/StudyDesk.exe`. |
 
-Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
+Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
 
 **Just looking around?** Try a sample course without a key. To build your own, connect ChatGPT, Claude, DeepSeek, Gemini or a local model.
 
@@ -55,7 +55,6 @@ Choose the topics, question types and marks. If you have a past paper, AI can us
 
 When a gas pushes a piston, how does that relate to the work you studied in mechanics? Search for “piston” across notes, course materials, past mistakes and tutor chats. Link your thermodynamics note to the one on work. A backlink lets you follow the connection in either direction.
 
-*Preview of the new graph layout. The RC9 download uses the earlier design.*
 
 ![Notes from two physics lectures connected through work](docs/readme/knowledge-graph.png)
 
@@ -93,7 +92,7 @@ Each field you grant covers **every course in the active library**. Compare perm
 
 **Building a plugin?** The [SDK preview](docs/PLUGIN-SDK.md) lets you scaffold a sidebar, check permissions, simulate it with sample data and package it as a `.sdplugin` without an AI account. StudyDesk has its own plugin format. Obsidian plugins cannot be installed directly.
 
-[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC9 changes](docs/release-notes/0.3.0-rc.9.md)
+[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC10 changes](docs/release-notes/0.3.0-rc.10.md)
 
 ## Take your work with you
 

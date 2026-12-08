@@ -82,7 +82,7 @@ test('dispositivo: el aviso de la IA antes del primer mensaje; cancelar no manda
 
     // la ventana del Mac nunca lo enseña
     await go(mac, { name: 'chat' })
-    const macBox = mac.getByRole('textbox', { name: 'Message Aula…' })
+    const macBox = mac.getByRole('textbox', { name: 'Message StudyDesk…' })
     await macBox.fill('¿Qué es una parábola?')
     await macBox.press('Enter')
     await expect(mac.locator('[data-role="user"]').filter({ hasText: '¿Qué es una parábola?' }).first()).toBeVisible()
