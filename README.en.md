@@ -16,7 +16,7 @@ StudyDesk is a free, open-source Windows app for students and independent learne
 | --- | --- |
 | For everyday use. Run the installer. | To try it first, extract the entire ZIP and run `StudyDesk/StudyDesk.exe`. |
 
-Choose one download, about 218 MiB each. Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
+Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
 
 **Just looking around?** Try a sample course without a key. To build your own, connect ChatGPT, Claude, DeepSeek, Gemini or a local model.
 
@@ -59,7 +59,7 @@ When a gas pushes a piston, how does that relate to the work you studied in mech
 
 ![Notes from two physics lectures connected through work](docs/readme/knowledge-graph.png)
 
-Use the local graph to see one note’s neighbors or zoom out to the whole library. For AI suggestions, preview the first 100 note titles before sending. You can include the first 240 characters of each note. You decide which links to save.
+Use the local graph to see one note’s neighbors or zoom out to the whole library. Preview titles or excerpts before asking the tutor for suggestions. You decide which links to save.
 
 ## Choose your AI in Settings
 
@@ -101,7 +101,7 @@ Export a library backup in Settings before moving to another PC. Restoring it cr
 
 ## Installation and privacy
 
-Run the installer or extract the entire portable ZIP and open `StudyDesk/StudyDesk.exe`. Both use the same default library. RC9 has no Windows publisher signature. Compare `Get-FileHash` output with the [published checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt). Keep Windows protection enabled if the file is blocked.
+Both builds share the same default library.
 
 StudyDesk stores courses and progress on your PC. Back up the library before upgrading and keep the unencrypted ZIP private. When you use cloud AI, the provider may receive lecture excerpts, attachments, answers and chat history. Only use material you have permission to share.
 
@@ -109,6 +109,6 @@ StudyDesk stores courses and progress on your PC. Back up the library before upg
 
 [Report an issue](https://github.com/toby601/StudyDesk/issues) · [Report a vulnerability privately](SECURITY.md) · [Build from source](PUBLIC_BUILD.md) · [Contribute](CONTRIBUTING.md)
 
-StudyDesk is an independent modification of [Aula](https://github.com/luumlabs/aula) © 2026 Luum Labs, without upstream endorsement. StudyDesk contributors added tutor conversations, exam generation, review, backups and bilingual study. RC7 was released on 7 December 2026. The icon and interface labels in the source tree were updated on 8 December 2026.
+StudyDesk is an independent modification of [Aula](https://github.com/luumlabs/aula) © 2026 Luum Labs, without upstream endorsement. See the [release history](https://github.com/toby601/StudyDesk/releases) for changes.
 
 [AGPL-3.0-only](LICENSE.md) · [Additional terms](NOTICE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

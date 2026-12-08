@@ -16,7 +16,7 @@ StudyDesk 是一款免费开源的 Windows 学习软件。跟课时，把老师�
 | --- | --- |
 | 推荐日常使用。下载后运行安装程序。 | 想先试试？完整解压，打开 `StudyDesk/StudyDesk.exe`。 |
 
-两个版本都约 218 MiB，选一个即可。程序尚无 Windows 发布者签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
+Windows 程序尚未签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
 
 **第一次用？** 打开示例课程就能试，不用填密钥。用自己的教材生成课程时，可以接入 ChatGPT、Claude、DeepSeek、Gemini 或本地模型。
 
@@ -59,7 +59,7 @@ StudyDesk 是一款免费开源的 Windows 学习软件。跟课时，把老师�
 
 ![第 8 讲和第 22 讲的笔记如何通过「功」连起来](docs/readme/knowledge-graph.png)
 
-也可以让导师帮你找关联。发送前能检查内容，默认只列前 100 篇笔记的标题，可选附上每篇前 240 个字符。建议逐条确认后才会写入。
+导师可以根据笔记标题或摘录推荐关联。发送前可预览，确认后才会添加链接。
 
 ## 在设置里选你常用的 AI
 
@@ -99,18 +99,16 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 在设置的「数据」页导出资料库备份。恢复时，StudyDesk 会新建一个资料库，课程进度、错题、导师对话，连同没发出去的草稿和附件都能一起带过去。恢复后先检查暂停的任务，AI 连接可能需要重新设置。具体步骤见[使用、备份与卸载说明](StudyDesk-Guide.txt)。
 
-## 安装前要知道的事
+## 资料与隐私
 
-**安装方式**　安装版和免安装版选一个即可。免安装版需要完整解压，再打开 `StudyDesk/StudyDesk.exe`。两者默认共用同一份资料库，升级前请先备份并退出应用。
+安装版和免安装版默认共用资料库。升级前请先备份。
 
-**Windows 提示**　RC9 暂无 Windows 发布者签名。请用 `Get-FileHash` 对照[发布页的 SHA-256 清单](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt)。如果系统拦截，请停止安装，保留安全防护。
-
-**资料去向**　课程和进度保存在本机。使用云端 AI 时，服务商可能收到讲义片段、作答、附件和对话历史。只上传有权分享的材料。备份 ZIP 含私人内容，请按未加密文件保管。
+课程和进度保存在本机。使用云端 AI 时，服务商可能收到讲义片段、作答、附件和对话历史。只上传有权分享的材料。备份 ZIP 含私人内容，请按未加密文件保管。
 
 ## 反馈与开发
 
 [反馈问题](https://github.com/toby601/StudyDesk/issues) · [私密报告漏洞](SECURITY.md) · [从源码构建](PUBLIC_BUILD.md) · [参与贡献](CONTRIBUTING.md)
 
-StudyDesk 由项目贡献者基于 [Aula](https://github.com/luumlabs/aula)（© 2026 Luum Labs）独立修改，未获上游背书。2026 年 12 月 7 日发布的 RC7 加入了导师多对话、模拟组卷、错题复习、资料库备份及双语学习等改动。12 月 8 日更新了源码中的图标和界面名称。
+StudyDesk 由项目贡献者基于 [Aula](https://github.com/luumlabs/aula)（© 2026 Luum Labs）独立修改，未获上游背书。修改记录见[版本说明](https://github.com/toby601/StudyDesk/releases)。
 
 [AGPL-3.0-only](LICENSE.md) · [附加条款](NOTICE.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
