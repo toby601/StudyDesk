@@ -9,8 +9,11 @@ for size in 16 32 128 256 512; do
   sips -z "$((size*2))" "$((size*2))" resources/icon.png --out "build/StudyDesk.iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
 iconutil -c icns build/StudyDesk.iconset
+# Normalize XML line endings before codesign's strict AMFI parser reads entitlements.
+plutil -convert xml1 -o build/preview-entitlements.plist build/entitlements.mac.plist
+plutil -lint build/preview-entitlements.plist
 # Keep signing policy in the production config. This override is for ad-hoc CI previews only.
-tr -d '\r' < electron-builder.yml | sed -e 's/forceCodeSigning: true/forceCodeSigning: false/' -e '/^mac:$/a\
+tr -d '\r' < electron-builder.yml | sed -e 's/entitlements.mac.plist/preview-entitlements.plist/g' -e 's/forceCodeSigning: true/forceCodeSigning: false/' -e '/^mac:$/a\
   identity: "-"
 ' -e "s/\[universal\]/[$arch]/g" > mac-preview.yml
 npm exec --yes --package=electron-builder@26.18.0 -- electron-builder --config mac-preview.yml --mac dir --"$arch" --publish never

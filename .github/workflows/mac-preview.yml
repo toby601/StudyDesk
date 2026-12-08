@@ -20,23 +20,23 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Check Mac window and settings
         run: node scripts/build/mac-ui.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: UI-${{ matrix.arch }}
           path: mac-ui/*.png
           retention-days: 7
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: native/tsnet/go.mod
           cache-dependency-path: native/tsnet/go.sum
@@ -44,8 +44,11 @@ jobs:
         working-directory: native/tsnet
         run: CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w -buildid=" -o bin/aula-tsnet .
       - name: Package and launch
-        run: bash scripts/build/mac-preview.sh ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v4
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/build/mac-preview.sh ${{ matrix.arch }} 2>&1 | tee "$RUNNER_TEMP/package.log"
+      - uses: actions/upload-artifact@v6
         with:
           name: StudyDesk-mac-${{ matrix.arch }}
           path: |
