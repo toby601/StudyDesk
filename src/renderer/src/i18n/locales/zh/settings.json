@@ -376,6 +376,8 @@
     "newFolder": "在空文件夹新建资料库",
     "openLibrary": "打开已有资料库",
     "copyLibrary": "复制资料库到其他文件夹",
+    "extensionCenter": "插件管理",
+    "readAccess": "运行时可读取所有课程的勾选内容。撤销权限会清空此插件的存储。",
     "jsInstall": "安装 JavaScript 插件",
     "jsNavigation": "页面名称与独立存储",
     "jsStorage": "独立存储",

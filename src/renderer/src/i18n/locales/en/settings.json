@@ -376,6 +376,8 @@
     "newFolder": "Create library in empty folder",
     "openLibrary": "Open existing library",
     "copyLibrary": "Copy library to another folder",
+    "extensionCenter": "Plugin manager",
+    "readAccess": "Read selected fields across all courses on command. Revoking access clears plugin storage.",
     "jsInstall": "Install JavaScript plugin",
     "jsNavigation": "Page names and private storage",
     "jsStorage": "Private storage",

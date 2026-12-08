@@ -39,17 +39,17 @@ export function register(): void {
     if (ctx.remote) throw invalidArgs('Desktop only')
     return extensionList(profile)
   })
-  handle('extensions.manage', async ({ action, id }, ctx) => {
+  handle('extensions.manage', async ({ action, id, permission }, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
     if (action === 'install') {
       const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk JS', extensions: ['json'] }] })
       if (pick.canceled || !pick.filePaths[0]) return
       manageExtension(profile, action, id, pick.filePaths[0])
-    } else manageExtension(profile, action, id)
+    } else manageExtension(profile, action, id, undefined, permission)
   })
   handle('extensions.run', ({ id, event, page }, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
-    return runExtension(profile, id, event, page)
+    return runExtension(profile, id, event, page, paths.root())
   })
   handle('data.plugins', (_, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')

@@ -13,20 +13,29 @@ const invoke = (id: string, event: 'command' | 'navigation') =>
 export function ExtensionSettings() {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined)
-  async function manage(action: 'install' | 'enable' | 'disable' | 'remove', id = '') {
+  async function manage(action: 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string) {
     try {
-      await api.invoke('extensions.manage', { action, id })
+      await api.invoke('extensions.manage', { action, id, permission })
       await reload()
       window.dispatchEvent(new Event(refresh))
     } catch (error) { toast.error((error as Error).message) }
   }
-  return <div className="basis-full space-y-2">
+  return <div className="basis-full space-y-3 border-t border-line pt-4">
+    <strong className="block">{t('data.extensionCenter')}</strong>
     <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>
     {data?.map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
       <div className="flex-1 min-w-40 break-all">
         <div>{item.command} · {item.id}</div>
         <div className="t-footnote text-text3">{item.events.length ? t('data.jsNavigation') : t('data.jsStorage')}</div>
       </div>
+      {item.permissions.length > 0 && <fieldset className="basis-full flex flex-wrap gap-3 rounded-lg bg-fill2 p-3">
+        <legend className="t-footnote text-text3">{t('data.readAccess')}</legend>
+        {item.permissions.map(key => <label key={key} className="flex items-center gap-1">
+          <input type="checkbox" checked={item.grants.includes(key)}
+            onChange={e => void manage(e.target.checked ? 'grant' : 'revoke', item.id, key)} />
+          {t(('data.field_' + key) as 'data.field_notes')}
+        </label>)}
+      </fieldset>}
       <Button size="md" onClick={() => void manage(item.enabled ? 'disable' : 'enable', item.id)}>
         {item.enabled ? t('data.disablePlugin') : t('data.enablePlugin')}
       </Button>

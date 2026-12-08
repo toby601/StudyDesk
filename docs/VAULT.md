@@ -25,7 +25,9 @@
 
 在设置的数据页选择「安装 JavaScript 插件」，打开[页面计数示例](../examples/vault/page-visits.json)，启用后切换页面。按 Ctrl+K 搜索「查看学习页面访问次数」，回车打开文字侧栏。
 
-清单含 api（1）、id、command（命令名称）、events（空数组或只含 navigation）和 script（同步函数体）。脚本读取 sdk.event、sdk.page 和 sdk.state，返回含 text 和可选 state 的对象。只有申请 navigation 的插件能获取页面名。command 事件打开文字侧栏，navigation 事件只更新状态。状态按资料库和插件保存，卸载时清除。
+清单含 api（1）、id、command（命令名称）、events（空数组或只含 navigation）和 script（同步函数体）。脚本读取 sdk.event、sdk.page 和 sdk.state，返回含 text 和可选 state 的对象。可选的 permissions 数组接受 topics、objectives、glossary、notes、attempts、reviews。用户在插件管理中逐项授权，范围涵盖当前资料库全部课程。topics 同时授予课程标题。手动运行命令时，sdk.courses 提供已授权字段的对象数组，结构沿用上面的 JSON 导出格式。无授权或页面切换时数组为空。数据总量上限 512 KiB。撤销任一字段会清空该插件的全部状态。停用保留授权和状态。可试用[学习概览](../examples/vault/study-overview.json)。
+
+只有申请 navigation 的插件能获取页面名。command 事件打开文字侧栏，navigation 事件只更新状态。状态按资料库和插件保存，卸载时清除。
 
 QuickJS 每次调用使用新线程，脚本内存限制 8 MiB，执行时间预算 120 毫秒，线程超时 3 秒。返回 JSON 限 32768 个 UTF-16 代码单元，文字限 4096。仅供本地预览，使用自己信任的插件。
 

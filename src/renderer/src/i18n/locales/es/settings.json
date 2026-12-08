@@ -376,6 +376,8 @@
     "newFolder": "Crear biblioteca en carpeta vacía",
     "openLibrary": "Abrir biblioteca existente",
     "copyLibrary": "Copiar biblioteca a otra carpeta",
+    "extensionCenter": "Complementos",
+    "readAccess": "Leer campos seleccionados de todos los cursos al ejecutar. Revocar borra el estado del complemento.",
     "jsInstall": "Instalar complemento JavaScript",
     "jsNavigation": "Páginas y almacenamiento privado",
     "jsStorage": "Almacenamiento privado",

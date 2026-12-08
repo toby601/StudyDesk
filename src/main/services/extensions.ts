@@ -1,3 +1,4 @@
+import { extensionCourses, fields, type Field } from './vault'
 import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import { readFileSync, writeFileSync, renameSync, lstatSync } from 'node:fs'
@@ -6,6 +7,8 @@ import { randomUUID } from 'node:crypto'
 interface Extension {
   id: string
   command: string
+  permissions?: Field[]
+  grants?: Field[]
   events: string[]
   script: string
   enabled: boolean
@@ -25,10 +28,10 @@ function save(profile: string, items: Extension[]) {
   renameSync(temp, file)
 }
 export function extensionList(profile: string) {
-  return list(profile).map(({ id, command, events, enabled }) => ({ id, command, events, enabled }))
+  return list(profile).map(({ id, command, events, enabled, permissions = [], grants = [] }) => ({ id, command, events, enabled, permissions, grants }))
 }
 let revision = 0
-export function manageExtension(profile: string, action: string, id: string, file?: string) {
+export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string) {
   const items = list(profile)
   const index = items.findIndex(v => v.id === id)
   if (action === 'install' && file) {
@@ -38,8 +41,20 @@ export function manageExtension(profile: string, action: string, id: string, fil
     if (m?.api !== 1 || typeof m.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(m.id) ||
         typeof m.command !== 'string' || !m.command.trim() || m.command.length > 80 ||
         typeof m.script !== 'string' || !Array.isArray(m.events) || m.events.some((e: unknown) => e !== 'navigation') ||
-        Object.keys(m).length !== 5 || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
+        (m.permissions !== undefined && (!Array.isArray(m.permissions) ||
+          m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
+        Object.keys(m).some(key => !['api','id','command','events','script','permissions'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
     items.push({ ...m, state: {}, enabled: false })
+  } else if (index >= 0 && (action === 'grant' || action === 'revoke')) {
+    const item = items[index]
+    if (!permission || !fields.includes(permission as Field) || !item.permissions?.includes(permission as Field)) throw Error('Unknown permission')
+    const grants = new Set(item.grants)
+    if (action === 'grant') grants.add(permission as Field)
+    else {
+      grants.delete(permission as Field)
+      item.state = {}
+    }
+    item.grants = [...grants]
   } else if (index >= 0 && action === 'remove') items.splice(index, 1)
   else if (index >= 0 && ['enable','disable'].includes(action)) items[index].enabled = action === 'enable'
   else throw Error('Unknown extension')
@@ -63,8 +78,8 @@ newQuickJSWASMModuleFromVariant(require(workerData.variant).default).then(mod =>
   parentPort.postMessage(vm.getString(result.value))
 })
 `
-function execute(item: Extension, event: string, page: string): Promise<string> {
-  const input = JSON.stringify({ event, page, state: item.state })
+function execute(item: Extension, event: string, page: string, courses: unknown[]): Promise<string> {
+  const input = JSON.stringify({ event, page, courses, state: item.state })
   const program = 'JSON.stringify((function(sdk){"use strict";\n' + item.script + '\n})(JSON.parse(' + JSON.stringify(input) + ')))'
   return new Promise((resolve, reject) => {
     const worker = new Worker(bootstrap, { eval: true, workerData: {
@@ -78,14 +93,17 @@ function execute(item: Extension, event: string, page: string): Promise<string> 
   })
 }
 let queue = Promise.resolve()
-export function runExtension(profile: string, id: string, event: string, page: string) {
+export function runExtension(profile: string, id: string, event: string, page: string, root = profile) {
   const version = revision
   const task = queue.then(async () => {
     const items = list(profile)
     const item = items.find(v => v.id === id)
     if (version !== revision || !item?.enabled || (event !== 'command' && !item.events.includes(event)) ||
         typeof page !== 'string' || !/^[a-zA-Z0-9-]{1,52}$/.test(page)) throw Error('Extension permission denied')
-    const raw = await execute(item, event, item.events.includes('navigation') ? page : '')
+    const allowed = fields.filter(field => item.permissions?.includes(field) && item.grants?.includes(field))
+    const courses = event === 'command' && allowed.length ? await extensionCourses(root, allowed) : []
+    if (version !== revision) throw Error('Extension changed')
+    const raw = await execute(item, event, item.events.includes('navigation') ? page : '', courses)
     if (version !== revision || raw.length > 32768) throw Error('Extension changed or output too large')
     const result = JSON.parse(raw)
     if (typeof result?.text !== 'string' || result.text.length > 4096) throw Error('Invalid extension output')

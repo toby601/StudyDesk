@@ -5,8 +5,8 @@ import { decodeProgress } from '@shared/schema/progress'
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 
-const fields = ['topics', 'objectives', 'glossary', 'notes', 'attempts', 'reviews'] as const
-type Field = typeof fields[number]
+export const fields = ['topics', 'objectives', 'glossary', 'notes', 'attempts', 'reviews'] as const
+export type Field = typeof fields[number]
 export interface Recipe {
   api: 1
   id: string
@@ -99,6 +99,41 @@ function project(p: Record<string, unknown>, r: Recipe, raw: unknown) {
   return r.format === 'json' ? JSON.stringify(data, null, 2) : lines.join('\n\n')
 }
 
+async function readCourse(packs: string, name: string, r: Recipe) {
+  const p = await read(join(packs, name, 'pack.json'), 16 * 1024 * 1024)
+  let progress: unknown
+  if (r.sections.some(k => ['notes', 'attempts', 'reviews'].includes(k))) {
+    try {
+      progress = await read(join(packs, name, 'progress.json'), 64 * 1024 * 1024)
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    }
+  }
+  return { p, progress }
+}
+
+export async function extensionCourses(root: string, sections: Field[]) {
+  const packs = join(root, 'Packs')
+  const stat = await lstat(packs).catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (!stat) return []
+  if (!stat.isDirectory()) throw Error('Invalid Packs directory')
+  const result: Record<string, unknown>[] = []
+  const request: Recipe = { api: 1, id: 'extension', sections, format: 'json' }
+  let bytes = 0
+  for (const dir of await readdir(packs, { withFileTypes: true })) {
+    if (!dir.isDirectory() || dir.name.startsWith('.')) continue
+    const { p, progress } = await readCourse(packs, dir.name, request)
+    const course = JSON.parse(project(p, request, progress))
+    if (!sections.includes('topics')) delete course.title
+    bytes += Buffer.byteLength(JSON.stringify(course))
+    if (bytes > 512 * 1024) throw Error('Plugin data exceeds 512 KiB')
+    result.push(course)
+  }
+  return result
+}
+
 export async function exportVault(root: string, parent: string, r: Recipe) {
   const packs = join(root, 'Packs')
   const dest = await realpath(parent)
@@ -110,15 +145,7 @@ export async function exportVault(root: string, parent: string, r: Recipe) {
   const output = await mkdtemp(join(dest, 'StudyDesk-'))
   const index = ['# StudyDesk']
   for (const [i, dir] of dirs.entries()) {
-    const p = await read(join(packs, dir.name, 'pack.json'), 16 * 1024 * 1024)
-    let progress: unknown
-    if (r.sections.some(k => ['notes', 'attempts', 'reviews'].includes(k))) {
-      try {
-        progress = await read(join(packs, dir.name, 'progress.json'), 64 * 1024 * 1024)
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-      }
-    }
+    const { p, progress } = await readCourse(packs, dir.name, r)
     const name = 'course-' + (i + 1) + (r.format === 'json' ? '.json' : '.md')
     await writeFile(join(output, name), project(p, r, progress), { flag: 'wx', mode: 0o600 })
     index.push('- [' + md(str(p.title)) + '](' + name + ')')

@@ -1,0 +1,13 @@
+{
+  "api": 1,
+  "id": "study-overview",
+  "command": "学习概览",
+  "events": [],
+  "permissions": [
+    "topics",
+    "notes",
+    "attempts",
+    "reviews"
+  ],
+  "script": "const text = sdk.courses.map((c,i) => {\n  const lines = [c.title || '课程 ' + (i+1)];\n  if (c.topics) lines.push('主题 ' + c.topics.length);\n  if (c.notes) lines.push('笔记 ' + Object.keys(c.notes).length);\n  if (c.attempts) lines.push('作答 ' + c.attempts.length);\n  if (c.reviews) lines.push('复习卡片 ' + c.reviews.length);\n  return lines.join(' · ');\n}).join('\\n');\nreturn {text: text || '请检查已授权字段和课程数量。'};"
+}
