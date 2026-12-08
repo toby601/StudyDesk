@@ -1,4 +1,7 @@
-import { NoteFolder } from '@main/services/noteFolder'
+import { writeFileAtomic } from '@main/services/fs'
+import { createHash } from 'node:crypto'
+import { readFileSync, mkdirSync } from 'node:fs'
+import { NoteFolder, folderIdentity, type Binding } from '@main/services/noteFolder'
 import { CourseNotes, exportNote, preserveNote, readNote } from '@main/services/courseNote'
 import { suggestNote } from '@main/services/extensions'
 import { uiTemplate } from '@shared/ai/translatedUI'
@@ -172,17 +175,78 @@ export function register(): void {
     if ('expected' in args && args.expected !== view.text) throw invalidArgs('笔记已变化 / Note changed')
     return { store, view }
   }
+  const home = app.getPath('userData')
+  const config = join(process.env.STUDYDESK_SYNC_CONFIG || join(app.getPath('appData'), 'StudyDesk-Sync'),
+    createHash('sha256').update(home).digest('hex') + '.json')
+  const bindings = new Map<string, Binding>()
   const mirrors = new Map<string, NoteFolder>()
+  const editing = new Map<string, number>()
+  try {
+    if (existsSync(config)) {
+      for (const [id, state] of JSON.parse(readFileSync(config, 'utf8')) as [string, Binding][]) bindings.set(id, state)
+    }
+  } catch { bindings.clear() }
+  function saveBindings() {
+    mkdirSync(join(config, '..'), { recursive: true })
+    writeFileAtomic(config, JSON.stringify([...bindings]), 0o600)
+  }
+  function mirrorFor(store: PackStore) {
+    const state = bindings.get(store.id)
+    if (!state || state.course !== folderIdentity(store.directory)) throw Error('课程目录已变化 / Course changed')
+    const mirror = mirrors.get(store.id) ?? new NoteFolder(state.path, home, state)
+    mirrors.set(store.id, mirror)
+    return mirror
+  }
+  function syncFolder(store: PackStore) {
+    const mirror = mirrorFor(store)
+    const result = mirror.sync(store, notes)
+    const next = mirror.binding(store)
+    if (JSON.stringify(next) !== JSON.stringify(bindings.get(store.id))) {
+      bindings.set(store.id, next)
+      saveBindings()
+    }
+    return result
+  }
+  const worker = setInterval(() => {
+    for (const id of bindings.keys()) {
+      if ((editing.get(id) ?? 0) > Date.now()) continue
+      try { syncFolder(requireStore(id)) } catch { /* Offline folders are retried and reported when the editor opens. */ }
+    }
+  }, 5000)
+  worker.unref()
+  app.once('will-quit', () => clearInterval(worker))
   handle('notes.folder', async (args, ctx) => {
     const { store } = desktopNote(args, ctx)
-    const key = store.directory
-    if (args.action === 'disconnect') { mirrors.delete(key); return null }
+    const key = store.id
+    if (args.action === 'disconnect') {
+      mirrors.delete(key)
+      bindings.delete(key)
+      saveBindings()
+      return null
+    }
+    if (args.action === 'editing') { editing.set(key, Date.now() + 12000); return null }
     if (args.action === 'connect') {
       const pick = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
       if (pick.canceled || !pick.filePaths[0]) return null
-      mirrors.set(key, new NoteFolder(pick.filePaths[0], app.getPath('userData')))
+      const mirror = new NoteFolder(pick.filePaths[0], home)
+      bindings.set(key, mirror.binding(store))
+      mirrors.set(key, mirror)
+      saveBindings()
     } else if (args.action !== 'sync') throw invalidArgs('Invalid action')
-    return mirrors.get(key)?.sync(store, notes) ?? null
+    return bindings.has(key) ? syncFolder(store) : null
+  })
+  handle('notes.versions', (args, ctx) => {
+    const { store } = desktopNote(args, ctx)
+    return mirrorFor(store).versions(args.title)
+  })
+  handle('notes.snapshot', (args, ctx) => {
+    const { store } = desktopNote(args, ctx)
+    return mirrorFor(store).read(args.title, args.version)
+  })
+  handle('notes.merge', (args, ctx) => {
+    const { store } = desktopNote(args, ctx)
+    mirrorFor(store).resolve(store, notes, args.title, args.expected, args.disk, args.text)
+    return syncFolder(store)
   })
   handle('notes.view', (args, ctx) => notes.workspace(desktopNote(args, ctx).store, args.title))
   handle('notes.file', async (args, ctx) => {
@@ -206,6 +270,10 @@ export function register(): void {
   })
   handle('notes.change', (args, ctx) => {
     const { store } = desktopNote(args, ctx)
+    if (bindings.has(store.id)) {
+      try { mirrorFor(store).preserveDiverged(args.title ?? 'Home', args.expected) }
+      catch { /* Keep local editing available when the external drive is offline. */ }
+    }
     if (args.action === 'undo') return notes.change(store, args.expected, undefined, args.title)
     if (args.action !== 'apply' || typeof args.text !== 'string') throw invalidArgs('Invalid note')
     return notes.change(store, args.expected, args.text, args.title)

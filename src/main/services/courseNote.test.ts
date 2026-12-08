@@ -71,7 +71,7 @@ it('discloses only the current text on an explicit invocation and discards plugi
 })
 
 it('denies note management to remote clients including owners', () => {
-  for (const name of ['notes.folder', 'notes.view', 'notes.file', 'notes.change', 'notes.suggest']) {
+  for (const name of ['notes.snapshot', 'notes.versions', 'notes.merge', 'notes.folder', 'notes.view', 'notes.file', 'notes.change', 'notes.suggest']) {
     expect(ownerVerdict(name)).toBe('deny')
     expect(remoteVerdict(name)).toBe('deny')
   }
@@ -131,4 +131,34 @@ it('syncs stable changes, keeps conflicts and never propagates a missing file', 
   expect(notes.view(store).text).toBe('local')
   linkSync(join(folder, '温度.md'), join(folder, 'alias.md'))
   expect(sync().conflicts).toContain('alias')
+})
+
+it('restores a binding, guards stale merges and keeps both copies available for preview', () => {
+  const home = mkdtempSync(join(dir, 'library-'))
+  const folder = mkdtempSync(join(dir, 'notes-'))
+  const store = new PackStore('lecture', home)
+  const notes = new CourseNotes()
+  notes.change(store, '', 'initial')
+  const mirror = new NoteFolder(folder, home)
+  mirror.sync(store, notes)
+  const saved = JSON.parse(JSON.stringify(mirror.binding(store)))
+  expect(JSON.stringify(saved)).not.toContain('initial')
+  expect(() => new NoteFolder(mkdtempSync(join(dir, 'other-')), home, saved)).toThrow()
+  const resumed = new NoteFolder(folder, home, saved)
+  const file = join(folder, 'Home.md')
+  writeFileSync(file, 'offline')
+  resumed.sync(store, notes)
+  resumed.sync(store, notes)
+  expect(notes.view(store).text).toBe('offline')
+  writeFileSync(file, 'disk')
+  resumed.preserveDiverged('Home', 'offline')
+  notes.change(store, 'offline', 'local')
+  expect(resumed.sync(store, notes).conflicts).toEqual(['Home'])
+  expect(() => resumed.resolve(store, notes, 'Home', 'local', 'stale', 'merged')).toThrow()
+  expect(() => resumed.resolve(store, notes, 'Home', 'stale', 'disk', 'merged')).toThrow()
+  expect(() => resumed.read('Home', '../private.bak')).toThrow()
+  resumed.resolve(store, notes, 'Home', 'local', 'disk', 'merged')
+  expect(readFileSync(file, 'utf8')).toBe('merged')
+  expect(notes.view(store).text).toBe('merged')
+  expect(resumed.versions('Home').map(v => resumed.read('Home', v.file))).toEqual(expect.arrayContaining(['initial', 'offline', 'local', 'disk']))
 })

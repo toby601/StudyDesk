@@ -38,7 +38,16 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
   const [source, setSource] = useState('')
   const [plugin, setPlugin] = useState('')
   const [compare, setCompare] = useState(false)
-  const dirty = !!saved && draft !== saved.text
+  const [disk, setDisk] = useState<string>()
+  const [versions, setVersions] = useState<{ file: string; time: number }[]>()
+  const dirty = disk !== undefined || (!!saved && draft !== saved.text)
+  useEffect(() => {
+    if (!dirty || !folder || !id) return
+    const hold = () => { void api.invoke('notes.folder', { id, action: 'editing' }).catch(() => {}) }
+    hold()
+    const timer = setInterval(hold, 4000)
+    return () => clearInterval(timer)
+  }, [dirty, id, !!folder])
   useEffect(() => { onLock?.(busy || dirty) }, [busy, dirty, onLock])
   useEffect(() => {
     if (!id || dirty || busy || failed) return
@@ -65,6 +74,7 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
   }, [id, title, dirty, busy, failed])
   function connect(action: 'connect' | 'disconnect') {
     void perform(async () => {
+      setVersions(undefined)
       setFolder(await api.invoke('notes.folder', { id, action }))
       setFailed(false)
     })
@@ -78,6 +88,7 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
     finally { setBusy(false) }
   }
   function reset(value: { text: string; undo: boolean }) {
+    setDisk(undefined)
     setSaved(value)
     setDraft(value.text)
     setCompare(false)
@@ -88,6 +99,7 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
       const view = await api.invoke('notes.view', { id: course, title: name })
       setTitles(view.titles)
       setBacklinks(view.backlinks)
+      setVersions(undefined)
       setTitle(name)
       setQuery('')
       if (course !== id) { setFolder(null); setFailed(false) }
@@ -142,6 +154,16 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
             onClick={() => open(id, name)}>{name}</button>)}
       </div>
       <h3 className="font-semibold break-all">{title} {!titles.includes(title) && <small>{t('plugins.pendingNote')}</small>}</h3>
+      {disk !== undefined && <section className="space-y-2">
+        <div className="note-compare">
+          {[saved.text, disk].map((text, i) => <div key={i}>
+            <h4 className="font-medium mb-2">{t(i ? 'plugins.externalCopy' : 'plugins.noteBefore')}</h4>
+            <pre dir="auto">{text}</pre>
+            <Button size="md" disabled={busy} onClick={() => setDraft(text)}>{t('plugins.useCopy')}</Button>
+          </div>)}
+        </div>
+        <h4>{t('plugins.mergeResult')}</h4>
+      </section>}
       {!compare && <textarea className={select + ' min-h-40 resize-y leading-relaxed'} disabled={busy}
         aria-label={t('plugins.noteBody')} placeholder={t('plugins.noteBody')} value={draft}
         onChange={e => setDraft(e.target.value)} />}
@@ -162,8 +184,12 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
       </section>}
       <div className="note-actions">
         {dirty ? <>
-          <Button size="md" disabled={busy} onClick={() => compare ? change(false) : preview(draft, t('plugins.noteBody'))}>
-            {t(compare ? 'plugins.applyNote' : 'plugins.previewNote')}</Button>
+          {disk !== undefined ? <Button size="md" variant="primary" disabled={busy || !draft} onClick={() => void perform(async () => {
+            setFolder(await api.invoke('notes.merge', { id, title, expected: saved.text, disk, text: draft }))
+            reset(await api.invoke('notes.view', { id, title }))
+            setVersions(undefined)
+          })}>{t('plugins.applyMerge')}</Button> : <Button size="md" disabled={busy} onClick={() => compare ? change(false) : preview(draft, t('plugins.noteBody'))}>
+            {t(compare ? 'plugins.applyNote' : 'plugins.previewNote')}</Button>}
           {compare && <Button size="md" disabled={busy} onClick={() => setCompare(false)}>{t('plugins.editNote')}</Button>}
           <Button size="md" variant="ghost" disabled={busy} onClick={() => reset(saved)}>{t('plugins.cancelNote')}</Button>
         </> : <>
@@ -183,6 +209,22 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
           {t(folder || failed ? 'plugins.disconnect' : 'plugins.connect')}
         </Button>
       </section>}
+      {!dirty && folder && !failed && <div className="flex flex-wrap gap-2 items-center">
+        {folder.conflicts.includes(title) && <Button variant="primary" size="md" disabled={busy} onClick={() => void perform(async () => {
+          setDisk(await api.invoke('notes.snapshot', { id, title }))
+        })}>{t('plugins.compareCopies')}</Button>}
+        <Button size="md" disabled={busy} onClick={() => void perform(async () => {
+          setVersions(await api.invoke('notes.versions', { id, title }))
+        })}>{t('plugins.noteHistory')}</Button>
+        {versions && (versions.length ? <select className={select} aria-label={t('plugins.pickVersion')} value="" disabled={busy}
+          onChange={e => {
+            const version = e.target.value
+            void perform(async () => preview(await api.invoke('notes.snapshot', { id, title, version }), t('plugins.noteHistory')))
+          }}>
+          <option disabled value="">{t('plugins.pickVersion')}</option>
+          {versions.map((v, i) => <option value={v.file} key={v.file}>{i + 1} · {new Date(v.time).toLocaleString()}</option>)}
+        </select> : <span className="t-footnote">{t('plugins.noVersions')}</span>)}
+      </div>}
       {!dirty && plugins.length > 0 && <div className="space-y-2 rounded-xl bg-fill1 p-3">
         <select className={select} aria-label={t('plugins.chooseTransform')} disabled={busy} value={active?.id ?? ''}
           onChange={e => setPlugin(e.target.value)}>
