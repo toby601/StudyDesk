@@ -1,14 +1,35 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
-import { Button, toast } from '@renderer/design'
+import { NotebookPen, ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
+import { Button, Dialog, toast } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { useRpc } from '@renderer/lib/useRpc'
 
-export function CourseNote({ plugins }: { plugins: { id: string; command: string }[] }) {
+export function NoteWorkspace({ collapsed }: { collapsed: boolean }) {
+  const { t } = useTranslation('settings')
+  const [visible, show] = useState(false)
+  const [locked, lock] = useState(false)
+  const { data } = useRpc('extensions.list', undefined, { skip: !visible })
+  const label = t('plugins.notes')
+  return <>
+    <button type="button" aria-label={label} title={label} onClick={() => show(true)}
+      className="flex items-center gap-2 rounded-lg px-3 py-2 text-text2 hover:bg-fill1 t-ui">
+      <NotebookPen size={17}/>{!collapsed && label}
+    </button>
+    <Dialog open={visible} title={label} size="xl" onClose={() => locked ? toast.error(t('plugins.finishNote')) : show(false)}>
+      <CourseNote onLock={lock} plugins={data?.filter(item => item.enabled && item.noteTransform) ?? []}/>
+    </Dialog>
+  </>
+}
+
+export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => void; plugins: { id: string; command: string }[] }) {
   const { t } = useTranslation('settings')
   const { data } = useRpc('courses.list', undefined)
   const [id, setId] = useState('')
+  const [title, setTitle] = useState('Home')
+  const [query, setQuery] = useState('')
+  const [titles, setTitles] = useState<string[]>([])
+  const [backlinks, setBacklinks] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState<{ text: string; undo: boolean }>()
   const [draft, setDraft] = useState('')
@@ -16,6 +37,8 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
   const [plugin, setPlugin] = useState('')
   const [compare, setCompare] = useState(false)
   const dirty = !!saved && draft !== saved.text
+  useEffect(() => { onLock?.(busy || dirty) }, [busy, dirty, onLock])
+  const links = [...new Set(Array.from(draft.matchAll(/\[\[([^\[\]\n\r]{1,80})\]\]/g), m => m[1]).filter(s => s === s.trim() && s !== title))]
   const active = plugins.find(p => p.id === plugin)
   const select = 'w-full min-w-0 rounded-lg border border-line bg-field p-2'
   async function perform(fn: () => Promise<void>) {
@@ -29,9 +52,13 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
     setCompare(false)
     setSource('')
   }
-  function open(course: string) {
+  function open(course: string, name = 'Home') {
     void perform(async () => {
-      const view = await api.invoke('notes.view', { id: course })
+      const view = await api.invoke('notes.view', { id: course, title: name })
+      setTitles(view.titles)
+      setBacklinks(view.backlinks)
+      setTitle(name)
+      setQuery('')
       setId(course)
       reset(view)
     })
@@ -45,7 +72,7 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
   function file(action: 'import' | 'export') {
     if (!saved) return
     void perform(async () => {
-      const value = await api.invoke('notes.file', { id, action, expected: saved.text })
+      const value = await api.invoke('notes.file', { title, id, action, expected: saved.text })
       if (!value) return
       if (action === 'export') toast.success(t('data.exported'))
       else preview(value.text, t(value.tracked ? 'plugins.trackedNote' : 'plugins.plainNote'))
@@ -55,7 +82,10 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
     if (!saved) return
     void perform(async () => {
       const expected = saved.text
-      reset(await api.invoke('notes.change', undo ? { id, expected, action: 'undo' } : { id, expected, action: 'apply', text: draft }))
+      reset(await api.invoke('notes.change', undo ? { title, id, expected, action: 'undo' } : { title, id, expected, action: 'apply', text: draft }))
+      const view = await api.invoke('notes.view', { id, title })
+      setTitles(view.titles)
+      setBacklinks(view.backlinks)
       toast.success(t(undo ? 'plugins.undone' : 'plugins.savedNote'))
     })
   }
@@ -67,9 +97,27 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
       {data?.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
     </select>
     {saved && <>
+      <div className="flex gap-2 items-center">
+        <input className={select} value={query} maxLength={80} disabled={dirty || busy}
+          aria-label={t('plugins.findNote')} placeholder={t('plugins.findNote')} onChange={e => setQuery(e.target.value)}/>
+        <Button size="md" disabled={busy || dirty || !query.trim() || titles.includes(query.trim())}
+          onClick={() => open(id, query.trim())}>{t('plugins.newNote')}</Button>
+      </div>
+      <div className="flex flex-wrap gap-1 max-h-28 overflow-y-auto">
+        {titles.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())).map(name =>
+          <button key={name} type="button" disabled={busy || dirty} aria-pressed={name === title}
+            className="rounded-lg px-3 py-1 break-all bg-fill1 aria-pressed:font-bold aria-pressed:underline hover:underline"
+            onClick={() => open(id, name)}>{name}</button>)}
+      </div>
+      <h3 className="font-semibold break-all">{title} {!titles.includes(title) && <small>{t('plugins.pendingNote')}</small>}</h3>
       {!compare && <textarea className={select + ' min-h-40 resize-y leading-relaxed'} disabled={busy}
         aria-label={t('plugins.noteBody')} placeholder={t('plugins.noteBody')} value={draft}
         onChange={e => setDraft(e.target.value)} />}
+      {!dirty && [links, backlinks].map((names, i) => names.length > 0 && <div key={i} className="flex flex-wrap gap-2 items-center t-footnote">
+        <span className="text-text2">{t(i ? 'plugins.backlinks' : 'plugins.outlinks')}</span>
+        {names.map(name => <button type="button" key={name} disabled={busy} className="underline break-all"
+          onClick={() => open(id, name)}>{titles.includes(name) ? name : '+ ' + name}</button>)}
+      </div>)}
       {compare && <section className="space-y-2">
         <strong>{source}</strong>
         <div className="note-compare">
@@ -90,7 +138,7 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
           <Button size="md" disabled={busy} onClick={() => file('import')}><ArrowDownToLine size={15}/>{t('plugins.importNote')}</Button>
           <Button size="md" disabled={busy} onClick={() => file('export')}><ArrowUpFromLine size={15}/>{t('plugins.exportNote')}</Button>
           {saved.undo && <Button size="md" disabled={busy} onClick={() => change(true)}><Undo2 size={15}/>{t('plugins.undoNote')}</Button>}
-          <Button size="md" variant="ghost" disabled={busy} onClick={() => open(id)}>{t('plugins.reloadNote')}</Button>
+          <Button size="md" variant="ghost" disabled={busy} onClick={() => open(id, title)}>{t('plugins.reloadNote')}</Button>
         </>}
       </div>
       {!dirty && plugins.length > 0 && <div className="space-y-2 rounded-xl bg-fill1 p-3">
@@ -101,7 +149,7 @@ export function CourseNote({ plugins }: { plugins: { id: string; command: string
         </select>
         <p className="t-footnote text-text2">{t('plugins.onceHint')}</p>
         <Button size="md" disabled={busy || !active || !saved.text} onClick={() => active && void perform(async () => {
-          preview(await api.invoke('notes.suggest', { id, plugin: active.id, expected: saved.text }), active.command)
+          preview(await api.invoke('notes.suggest', { title, id, plugin: active.id, expected: saved.text }), active.command)
         })}>{t('plugins.allowOnce')}</Button>
       </div>}
     </>}

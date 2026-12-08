@@ -164,27 +164,28 @@ export function register(): void {
   })
 
   const notes = new CourseNotes()
-  function desktopNote(args: { id: string; expected?: string }, ctx: RpcContext) {
+  function desktopNote(args: { id: string; title?: string; expected?: string }, ctx: RpcContext) {
     if (ctx.remote) throw invalidArgs('Desktop only')
     const store = requireStore(packIdArg(args))
-    const view = notes.view(store)
+    const view = notes.view(store, args.title)
     if ('expected' in args && args.expected !== view.text) throw invalidArgs('笔记已变化 / Note changed')
     return { store, view }
   }
-  handle('notes.view', (args, ctx) => desktopNote(args, ctx).view)
+  handle('notes.view', (args, ctx) => notes.workspace(desktopNote(args, ctx).store, args.title))
   handle('notes.file', async (args, ctx) => {
     const { store, view } = desktopNote(args, ctx)
+    const scope = !args.title || args.title === 'Home' ? store.id : store.id + '\0' + args.title
     const filters = [{ name: 'Markdown', extensions: ['md'] }]
     if (args.action === 'export') {
       const pick = await dialog.showSaveDialog({ defaultPath: 'StudyDesk-note.md', filters })
       if (pick.canceled || !pick.filePath) return null
-      exportNote(pick.filePath, store.id, view.text)
+      exportNote(pick.filePath, scope, view.text)
       return { text: view.text, tracked: true }
     }
     if (args.action !== 'import') throw invalidArgs('Invalid action')
     const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters })
     if (pick.canceled || !pick.filePaths[0]) return null
-    return readNote(pick.filePaths[0], store.id, view.text)
+    return readNote(pick.filePaths[0], scope, view.text)
   })
   handle('notes.suggest', async (args, ctx) => {
     const { view } = desktopNote(args, ctx)
@@ -192,9 +193,9 @@ export function register(): void {
   })
   handle('notes.change', (args, ctx) => {
     const { store } = desktopNote(args, ctx)
-    if (args.action === 'undo') return notes.change(store, args.expected)
+    if (args.action === 'undo') return notes.change(store, args.expected, undefined, args.title)
     if (args.action !== 'apply' || typeof args.text !== 'string') throw invalidArgs('Invalid note')
-    return notes.change(store, args.expected, args.text)
+    return notes.change(store, args.expected, args.text, args.title)
   })
 
   handle('progress.get', (args) => requireStore(packIdArg(args)).loadProgress())

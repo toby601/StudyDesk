@@ -8,6 +8,7 @@ import { motion } from 'motion/react'
 import { create } from 'zustand'
 import { Icon, Tooltip, cx, spring, AulaMark, useTheme, type IconName, SelectionPaint } from '@renderer/design'
 import { useNav, type Route } from '../router'
+import { NoteWorkspace } from './CourseNote'
 import { SidebarCourses } from './SidebarCourses'
 import { goFromSidebar } from './sidebarNav'
 import { useInboxCount } from './inboxCount'
@@ -145,6 +146,7 @@ export function Sidebar({ todayCount = 0 }: { todayCount?: number }) {
       <KeychainNotice collapsed={collapsed} />
       <UpdateNotice collapsed={collapsed} />
       <div className="px-2 py-1.5 flex flex-col gap-px border-t-[0.5px] border-line-soft">
+        {!api.remote && <NoteWorkspace collapsed={collapsed} />}
         {secondary.map((it) => (
           <NavRow key={it.key} item={it} active={activeKey === it.key} collapsed={collapsed} muted />
         ))}

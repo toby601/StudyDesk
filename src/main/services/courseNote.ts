@@ -12,14 +12,23 @@ function check(text: string) {
     throw Error('仅支持 64 KiB 以内的 UTF-8 笔记 / Expected UTF-8 text up to 64 KiB')
   return text
 }
-export function noteText(progress: StudyProgress) {
-  return check(progress.notes[key] ?? '')
+const prefix = key + ':'
+const owned = (k: string) => k === key || k.startsWith(prefix)
+function noteKey(title = 'Home') {
+  if (typeof title !== 'string' || !title || title.length > 80 || title !== title.trim() || /[\[\]\x00-\x1f]/.test(title))
+    throw Error('标题须为 1–80 个字符，不能包含方括号 / Invalid note title')
+  return title === 'Home' ? key : prefix + title
+}
+export function noteText(progress: StudyProgress, title?: string) {
+  return check(progress.notes[noteKey(title)] ?? '')
 }
 
 // A regular study session may still have a pre-edit copy of the entire progress object.
 export function preserveNote(latest: StudyProgress, incoming: StudyProgress) {
-  if (Object.hasOwn(latest.notes, key)) incoming.notes[key] = latest.notes[key]
-  else delete incoming.notes[key]
+  const merged = { ...incoming.notes }
+  for (const k of Object.keys(merged)) if (owned(k)) delete merged[k]
+  for (const [k, text] of Object.entries(latest.notes)) if (owned(k)) merged[k] = text
+  incoming.notes = merged
 }
 
 export function exportNote(file: string, id: string, text: string) {
@@ -51,24 +60,36 @@ export function readNote(file: string, id: string, current: string) {
 
 export class CourseNotes {
   private readonly last = new Map<string, { before: string; after: string }>()
-  view(store: PackStore) {
-    const text = noteText(store.loadProgress())
-    return { text, undo: this.last.get(store.directory)?.after === text }
+  workspace(store: PackStore, title = 'Home') {
+    const progress = store.loadProgress()
+    const titles = ['Home', ...Object.keys(progress.notes).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length)).sort()]
+    const backlinks = titles.filter(name => name !== title && noteText(progress, name).includes('[[' + title + ']]'))
+    return { ...this.view(store, title), titles, backlinks }
   }
-  change(store: PackStore, expected: string, next?: string) {
-    const previous = this.last.get(store.directory)
+  view(store: PackStore, title = 'Home') {
+    const text = noteText(store.loadProgress(), title)
+    return { text, undo: this.last.get(store.directory + '\0' + noteKey(title))?.after === text }
+  }
+  change(store: PackStore, expected: string, next?: string, title = 'Home') {
+    const target = noteKey(title)
+    const identity = store.directory + '\0' + target
+    const previous = this.last.get(identity)
     if (next === undefined && (!previous || previous.after !== expected)) throw Error(conflict)
     const text = check(next === undefined ? previous!.before : next)
     if (text === expected) throw Error('笔记没有变化 / No changes')
     store.updateProgress(progress => {
-      if (noteText(progress) !== expected) throw Error(conflict)
+      if (noteText(progress, title) !== expected) throw Error(conflict)
       // Never mutate a shared cached notes map before the atomic write succeeds.
       progress.notes = { ...progress.notes }
-      if (text) progress.notes[key] = text
-      else delete progress.notes[key]
+      if (text) {
+        if (target !== key && !Object.hasOwn(progress.notes, target) &&
+            Object.keys(progress.notes).filter(k => k.startsWith(prefix)).length >= 100)
+          throw Error('每门课最多 100 篇附加笔记 / Note limit reached')
+        progress.notes[target] = text
+      } else delete progress.notes[target]
     })
-    this.last.delete(store.directory)
-    if (next !== undefined) this.last.set(store.directory, { before: expected, after: text })
-    return this.view(store)
+    this.last.delete(identity)
+    if (next !== undefined) this.last.set(identity, { before: expected, after: text })
+    return this.view(store, title)
   }
 }

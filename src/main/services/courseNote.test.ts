@@ -75,3 +75,26 @@ it('denies note management to remote clients including owners', () => {
     expect(remoteVerdict(name)).toBe('deny')
   }
 })
+
+it('preserves legacy Home, backlinks, independent undo and named notes across stale saves', () => {
+  const store = new PackStore('lecture', dir)
+  const session = new CourseNotes()
+  const stale = store.loadProgress()
+  session.change(store, '', '[[温度]]')
+  session.change(store, '', 'Kelvin [[Home]]', '温度')
+  expect(session.workspace(store, '温度').backlinks).toEqual(['Home'])
+  session.change(store, '[[温度]]', 'edited')
+  session.change(store, 'Kelvin [[Home]]', 'K', '温度')
+  session.change(store, 'edited')
+  session.change(store, 'K', undefined, '温度')
+  preserveNote(store.loadProgress(), stale)
+  expect(noteText(stale, '温度')).toBe('Kelvin [[Home]]')
+  expect(new CourseNotes().workspace(new PackStore('lecture', dir))).toMatchObject({
+    text: '[[温度]]', titles: ['Home', '温度'], backlinks: ['温度'], undo: false
+  })
+  session.change(store, 'Kelvin [[Home]]', '', '温度')
+  preserveNote(store.loadProgress(), stale)
+  expect(noteText(stale, '温度')).toBe('')
+  expect(() => session.change(store, '', 'x', '[[bad]]')).toThrow()
+  expect(() => session.change(store, '', 'x', ' Home')).toThrow()
+})
