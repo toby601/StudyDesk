@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: studydesk-mac-preview
+  group: studydesk-mac-preview-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   mac:
@@ -42,7 +42,9 @@ jobs:
         run: |
           status=0
           npx --no-install playwright test -c tests/e2e/playwright.config.ts --retries=0 create.e2e.ts mac-learning.e2e.ts || status=1
-          npx --no-install vitest run src/main/services/settings/learningRestore.test.ts src/main/services/settings/restoreSafety.test.ts src/main/services/vault.test.ts src/main/services/extensions.test.ts src/main/services/pluginCli.test.ts src/main/services/study/service.test.ts src/engine/study/review-fixes.test.ts src/shared/knowledge.test.ts src/main/services/remote/remote.test.ts || status=1
+          npx --no-install vitest run src/main/services/settings/learningRestore.test.ts src/main/services/settings/restoreSafety.test.ts src/main/services/vault.test.ts src/main/services/study/service.test.ts src/engine/study/review-fixes.test.ts src/shared/knowledge.test.ts src/main/services/remote/remote.test.ts || status=1
+          # Avoid measuring plugin deadlines while unrelated suites compile in parallel.
+          npx --no-install vitest run --no-file-parallelism src/main/services/extensions.test.ts src/main/services/pluginCli.test.ts || status=1
           exit "$status"
       - uses: actions/setup-go@v6
         if: ${{ !contains(github.event.head_commit.message, '[qa-only]') }}
