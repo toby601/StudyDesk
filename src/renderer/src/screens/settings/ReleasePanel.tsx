@@ -15,7 +15,7 @@ export function ReleaseReminder(){
   const [version,setVersion]=useState('')
   useEffect(()=>{
     const repo=localStorage.getItem(key)
-    if(!validRepo(repo) || checkedRepo===repo) return
+    if(api.remote || !validRepo(repo) || checkedRepo===repo) return
     let alive=true
     const timer=setTimeout(()=>{checkedRepo=repo;void Promise.all([check(repo),api.invoke('app.info')]).then(([v,info])=>{
       if(alive && localStorage.getItem(key)===repo && newer(v,info.version)) { pendingVersion=v;setVersion(v) }
@@ -43,6 +43,7 @@ export function ReleasePanel({current}:{current:string}){
     try {const r=await f();newer(r.version,current);setResult(r)} catch {setError(message)} finally {setBusy(false)}
   }
   const report='StudyDesk '+current+' · Windows x64\n'+t('release.template')+'\n'+text.trim()
+  if (api.remote) return null
   return <div className="mt-4 flex flex-col gap-3" data-release-panel>
     <p className="t-footnote text-text2">{t('release.hint')}</p>
     <div className="flex flex-wrap items-center gap-2">

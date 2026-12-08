@@ -6,7 +6,7 @@ import { go, homeWithDemoCourse, launch } from './helpers'
 
 /** Envía un mensaje desde la caja y espera a que Aula termine de responder. */
 async function ask(page: Page, text: string): Promise<void> {
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await box.fill(text)
   await box.press('Enter')
   await expect(page.locator('[data-role="user"]').filter({ hasText: text }).first()).toBeVisible()
@@ -20,7 +20,7 @@ test('enviar un mensaje y recibir la respuesta de Aula', async () => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'chat' })
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await box.fill('¿Qué es una parábola?')
   await box.press('Enter')
   await expect(page.getByText('¿Qué es una parábola?').first()).toBeVisible()
@@ -103,7 +103,7 @@ test('mencionar con «@»: el selector con teclado, la ficha y Aula recibe lo me
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'chat' })
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await box.fill('Explain ')
   await box.pressSequentially('@trig')
   const list = page.getByRole('listbox', { name: 'Mention' })
@@ -145,7 +145,7 @@ test('escribir mientras Aula responde: espera en cola (se puede quitar) y se env
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'chat' })
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await box.fill('What is a parabola?')
   await box.press('Enter')
   await expect(page.locator('[data-streaming="true"]')).toHaveCount(1, { timeout: 30_000 })
@@ -233,7 +233,7 @@ test('el tutor va al lado del ejercicio (no tapa «Try again»), dice qué mira,
   }
   // Esc cierra el tutor y se queda en el ejercicio (no sale del estudio); el foco vuelve a lo que lo abrió, no a <body>
   const explain = page.getByRole('button', { name: 'Explain my mistake' })
-  await expect(page.getByRole('textbox', { name: 'Message Aula…' })).toBeFocused()
+  await expect(page.getByRole('textbox', { name: 'Message StudyDesk…' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(column).toHaveCount(0)
   await expect(page.getByText('Your tutor', { exact: true })).toHaveCount(0)
@@ -302,7 +302,7 @@ test('el chat vacío: Aula habla primero con el examen y lo pendiente, tres idea
   // sin pegatinas ni chips: el flexo a tinta y la lista
   await expect(opening.locator('img')).toHaveCount(0)
   // «puede equivocarse», solo cuando ya hay algo que comprobar
-  const disclaimer = page.getByText('Aula can make mistakes: double-check what matters.')
+  const disclaimer = page.getByText('StudyDesk can make mistakes: double-check what matters.')
   await expect(disclaimer).toBeHidden()
   const first = (await ideas.first().textContent())?.trim() ?? ''
   await ideas.first().click()
@@ -330,7 +330,7 @@ test('Aula enseña lo que hace: piensa, una fila por paso con lo que busca, y al
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'chat' })
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await box.fill('What is a parabola?')
   await box.press('Enter')
   // en cuanto se envía: la línea de «pensando» (antes de que llegue nada)
@@ -341,7 +341,7 @@ test('Aula enseña lo que hace: piensa, una fila por paso con lo que busca, y al
   await expect(page.locator('[data-streaming="true"]')).toHaveCount(0, { timeout: 60_000 })
   // terminado: los pasos plegados en una frase, que se vuelve a abrir
   const summary = page.getByTestId('chat-activity-summary').last()
-  await expect(summary).toHaveText(/looked at your courses · searched Aula · ran 1 calculation/i)
+  await expect(summary).toHaveText(/looked at your courses · searched StudyDesk · ran 1 calculation/i)
   await expect(page.getByTestId('chat-thinking')).toHaveCount(0)
   await summary.click()
   await expect(activity).toHaveAttribute('data-open', 'true')

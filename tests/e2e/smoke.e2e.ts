@@ -7,7 +7,7 @@ test('arranca, muestra Inicio y navega por las secciones principales', async () 
   page.on('pageerror', (e) => errors.push(e.message))
   const nav = page.locator('nav[aria-label="Aula"]')
   await expect(nav).toBeVisible()
-  for (const name of ['Courses', 'Calendar', 'Aula']) {
+  for (const name of ['Courses', 'Calendar', 'StudyDesk']) {
     await nav.getByRole('button', { name, exact: true }).click()
     await page.waitForTimeout(300)
   }

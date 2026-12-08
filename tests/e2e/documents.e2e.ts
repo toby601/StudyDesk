@@ -28,9 +28,10 @@ function home(): string {
 
 /** Como en las capturas: oculta, con el llavero simulado y la IA simulada. */
 async function start(): Promise<{ app: ElectronApplication; page: Page }> {
+  const profile = home()
   const app = await electron.launch({
     args: [resolve(__dirname, '../..'), '--no-sandbox', '--use-mock-keychain'],
-    env: { ...process.env, AULA_HOME: home(), AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1' }
+    env: { ...process.env, STUDYDESK_HOME: profile, AULA_HOME: profile, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1' }
   })
   const page = await app.firstWindow()
   await page.setViewportSize({ width: 1440, height: 900 })

@@ -1,5 +1,6 @@
 {
   "api": 1,
+  "version": "1.0.0",
   "id": "study-dashboard",
   "command": "课程学习统计",
   "events": [],

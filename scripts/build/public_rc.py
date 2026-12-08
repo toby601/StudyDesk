@@ -2,7 +2,7 @@ from pathlib import Path
 import sys, hashlib, zipfile, re, json
 w, helper = map(lambda x: Path(x).resolve(), sys.argv[1:])
 runtime = Path('node_modules/electron/dist')
-out = w/'StudyDesk-Windows-x64-0.3.0-rc.7.zip'
+out = w/'StudyDesk-Windows-x64-0.3.0-rc.8.zip'
 src = w/'StudyDesk-source.zip'
 def sha(p): return hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
 def archive(p): return zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED,compresslevel=3)
@@ -31,7 +31,7 @@ with archive(src) as z:
     z.write('release-public.pem','release-public.pem')
     for name in ('LICENSE','LICENSES.chromium.html'):
         z.write(runtime/name,'electron-notices/'+name)
-    for folder in 'src scripts native build resources server tests docs'.split():
+    for folder in 'src scripts native build resources server tests docs examples'.split():
         for f in files(Path(folder)):
             if f.as_posix().startswith(('docs/media/','docs/app-store/')) or 'node_modules' in f.parts or f.suffix=='.exe': continue
             check(f)
@@ -58,22 +58,22 @@ with archive(out) as z:
     for f in map(Path,['LICENSE.md','NOTICE.md','THIRD_PARTY_NOTICES.md','out/THIRD_PARTY_LICENSES.txt','native/tsnet/THIRD_PARTY_GO.txt','StudyDesk-Guide.txt',src]):
         z.write(f,r+f.name)
     z.write('StudyDesk-Guide.txt','开始使用.txt')
-    z.write(w/'public-rc7.asar',r+'app.asar')
-    u=w/'public-rc7.asar.unpacked'
+    z.write(w/'public-rc8.asar',r+'app.asar')
+    u=w/'public-rc8.asar.unpacked'
     for f in files(u):
         check(f)
         z.write(f,r+'app.asar.unpacked/'+f.relative_to(u).as_posix())
-dest=w/'public-rc7-final'
+dest=w/'public-rc8-final'
 if dest.exists() and any(dest.iterdir()): raise RuntimeError('Use empty verification directory')
 with zipfile.ZipFile(out) as z:
     assert not z.testzip()
     assert not any(set(n.removeprefix('StudyDesk/resources/app.asar.unpacked/resources/demo-course/Packs/exam-2-math112/').lower().split('/')) & {'studydata','auth.json','.env','qa-profile','packs','cookies','history'} for n in z.namelist())
     z.extractall(dest)
     count=len(z.namelist())
-assert sha(dest/r/'app.asar')==sha(w/'public-rc7.asar')
+assert sha(dest/r/'app.asar')==sha(w/'public-rc8.asar')
 assert sha(dest/r/src.name)==sha(src)
 assert sha(dest/r/'bin/aula-tsnet.exe')==sha(helper)
 assert sha(dest/r/'THIRD_PARTY_GO.txt')==sha(Path('native/tsnet/THIRD_PARTY_GO.txt'))
 digest=sha(out)
 (w/(out.name+'.sha256')).write_text(digest+'  '+out.name+'\n')
-print(json.dumps(dict(files=count,archive=digest,helper=sha(helper),source=sha(src),asar=sha(w/'public-rc7.asar')),indent=2))
+print(json.dumps(dict(files=count,archive=digest,helper=sha(helper),source=sha(src),asar=sha(w/'public-rc8.asar')),indent=2))

@@ -1,6 +1,6 @@
 // Arranca la app real (Electron) con una carpeta de datos nueva y la IA simulada.
 import { _electron as electron, type ElectronApplication, type Page } from 'playwright'
-import { cpSync, mkdtempSync, readFileSync } from 'node:fs'
+import { existsSync, writeFileSync, cpSync, mkdtempSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -23,9 +23,11 @@ export function readJSON<T = unknown>(path: string): T {
 
 export async function launch(opts: { home?: string; env?: Record<string, string>; onboarding?: boolean } = {}): Promise<Launched> {
   const home = opts.home ?? mkdtempSync(join(tmpdir(), 'aula-e2e-'))
+  const settings = join(home, 'settings.json')
+  if (!existsSync(settings)) writeFileSync(settings, JSON.stringify({ version: 2, general: { language: 'en' } }))
   const app = await electron.launch({
     args: [resolve(__dirname, '../..'), '--no-sandbox'],
-    env: { ...process.env, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: opts.onboarding ? '' : '1', ...opts.env }
+    env: { ...process.env, STUDYDESK_HOME: home, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: opts.onboarding ? '' : '1', ...opts.env }
   })
   const page = await app.firstWindow()
   await page.setViewportSize({ width: 1440, height: 900 })

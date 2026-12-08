@@ -1,6 +1,6 @@
 # Third-party notices
 
-StudyDesk Windows RC7 (2026-12-07) bundles corresponding source in StudyDesk-source.zip, font and PDF notices in ASSET_LICENSES.txt and Go module notices in THIRD_PARTY_GO.txt. Electron’s license is named LICENSE beside StudyDesk.exe. References below to Aula describe the upstream project.
+StudyDesk Windows RC8 (2026-12-08) bundles corresponding source in StudyDesk-source.zip, font and PDF notices in ASSET_LICENSES.txt and Go module notices in THIRD_PARTY_GO.txt. Electron’s license is named LICENSE beside StudyDesk.exe. References below to Aula describe the upstream project.
 
 Aula's own code and assets are licensed under the GNU Affero General Public License v3.0 only (see `LICENSE.md`), with
 the additional terms of its section 7 in [`NOTICE.md`](NOTICE.md): a modified version needs its own name and icon. The

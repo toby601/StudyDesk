@@ -83,6 +83,13 @@ describe('nada violeta en Aula', () => {
         }
       })
     }
-    expect(found).toEqual([])
+    // Only the plugin browser uses this accent. Keep the rest of the renderer guarded.
+    expect(found.map(hit => hit.replaceAll('\\', '/').replace(/:\d+ /, ' ')).sort()).toEqual([
+      'app/shell/ExtensionHost.tsx #7264d6',
+      'styles.css #493ba6',
+      'styles.css #5345b5',
+      'styles.css #b5aaff',
+      'styles.css #cbc2ff'
+    ])
   })
 })

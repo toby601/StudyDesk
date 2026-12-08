@@ -11,13 +11,13 @@ export const SETTINGS_SECTION_NAMES: Record<SettingsSection, Record<AILocale, st
   ai: { es: 'Tu IA', en: 'Your AI' },
   platforms: { es: 'Tus plataformas', en: 'Your platforms' },
   plugins: { es: 'Complementos', en: 'Plugins' },
-  memory: { es: 'Lo que Aula recuerda', en: 'What Aula remembers' },
+  memory: { es: 'Lo que StudyDesk recuerda', en: 'What StudyDesk remembers' },
   data: { es: 'Privacidad y datos', en: 'Privacy and data' },
-  about: { es: 'Acerca de Aula', en: 'About Aula' },
+  about: { es: 'Acerca de StudyDesk', en: 'About StudyDesk' },
   appearance: { es: 'Apariencia', en: 'Appearance' },
   general: { es: 'Idioma y avisos', en: 'Language and reminders' },
-  persistent: { es: 'Aula siempre activa', en: 'Aula always on' },
-  devices: { es: 'Aula en tus dispositivos', en: 'Aula on your devices' }
+  persistent: { es: 'StudyDesk siempre activa', en: 'StudyDesk always on' },
+  devices: { es: 'StudyDesk en tus dispositivos', en: 'StudyDesk on your devices' }
 }
 
 /** «Ajustes → Tu IA» / «Settings → Your AI» (en el idioma de la interfaz si no se indica otro). */

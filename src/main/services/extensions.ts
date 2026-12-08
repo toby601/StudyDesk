@@ -84,7 +84,7 @@ export function manageExtension(profile: string, action: string, id: string, fil
       throw Error('Invalid plugin version')
     if (typeof m.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(m.id) ||
         typeof m.command !== 'string' || !m.command.trim() || m.command.length > 80 ||
-        typeof m.script !== 'string' || !Array.isArray(m.events) || m.events.some((e: unknown) => e !== 'navigation') ||
+        typeof m.script !== 'string' || !m.script.trim() || !Array.isArray(m.events) || m.events.length > 1 || m.events.some((e: unknown) => e !== 'navigation') ||
         (m.permissions !== undefined && (!Array.isArray(m.permissions) ||
           m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
         (m.description !== undefined && (typeof m.description !== 'string' || m.description.length > 500)) ||
@@ -167,13 +167,16 @@ function execute(item: Extension, event: string, page: string, courses: unknown[
     worker.once('exit', () => { clearTimeout(timer); reject(Error('Plugin stopped')) })
   })
 }
+let pending = 0
 let queue = Promise.resolve()
 export function runExtension(profile: string, id: string, event: string, page: string, root = profile) {
+  if (pending >= 32) return Promise.reject(Error('Extension queue full'))
+  pending++
   const version = revision
   const task = queue.then(async () => {
     const items = list(profile)
     const item = items.find(v => v.id === id)
-    if (version !== revision || !item?.enabled || (event !== 'command' && !item.events.includes(event)) ||
+    if (!['command', 'navigation'].includes(event) || version !== revision || !item?.enabled || (event !== 'command' && !item.events.includes(event)) ||
         typeof page !== 'string' || !/^[a-zA-Z0-9-]{1,52}$/.test(page)) throw Error('Extension permission denied')
     const allowed = fields.filter(field => item.permissions?.includes(field) && item.grants?.includes(field))
     const courses = event === 'command' && allowed.length ? await extensionCourses(root, allowed) : []
@@ -194,6 +197,6 @@ export function runExtension(profile: string, id: string, event: string, page: s
     }
     return { text: result.text as string, rows }
   })
-  queue = task.then(() => {}, () => {})
+  queue = task.then(() => {}, () => {}).finally(() => { pending-- })
   return task
 }

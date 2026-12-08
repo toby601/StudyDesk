@@ -63,7 +63,11 @@ it('rejects incompatible or duplicate packages and preserves legacy JSON install
   try {
     const file = join(root, 'demo.sdplugin')
     const legacy = { id: 'demo', command: 'Demo', events: [], api: 1, script: 'return {text:"OK"}' }
-    for (const patch of [{}, { version: '01.1.0' }, { api: 2, version: '1.0.0' }]) {
+    for (const patch of [
+      { version: '1.0.0', events: ['navigation', 'navigation'] },
+      { version: '1.0.0', events: ['unknown'] },
+      { version: '1.0.0', script: '  ' },
+      {}, { version: '01.1.0' }, { api: 2, version: '1.0.0' }]) {
       writeFileSync(file, JSON.stringify({ ...legacy, ...patch }))
       expect(() => manageExtension(root, 'install', '', file)).toThrow()
     }
@@ -102,6 +106,7 @@ it('requires pinned GitHub content with a matching digest and bounded size', asy
   const url = 'https://raw.githubusercontent.com/owner/repo/' + 'a'.repeat(40) + '/demo.sdplugin'
   const sha = createHash('sha256').update('demo').digest('hex')
   const request = async () => new Response('demo')
+  await expect(downloadPackage(url.replace('/demo.', '/../demo.'), sha, request)).rejects.toThrow()
   await expect(downloadPackage(url, sha, request)).resolves.toBe('demo')
   await expect(downloadPackage(url, '0'.repeat(64), request)).rejects.toThrow('mismatch')
   await expect(downloadPackage(url.replace('githubusercontent.com', 'example.com'), sha, request)).rejects.toThrow()

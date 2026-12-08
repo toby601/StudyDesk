@@ -20,7 +20,7 @@ for (const fixture of [{ theme: 'academic', layout: 'content', italic: false }, 
     const progressPath = join(home, 'Packs', pack, 'progress.json'), progress = JSON.parse(readFileSync(progressPath, 'utf8'))
     progress.settings = { ...(progress.settings ?? {}), lessonMode: 'reading' }; writeFileSync(progressPath, JSON.stringify(progress))
     const sourceBytes = readFileSync(path, 'utf8')
-    const app = await electron.launch({ args: [resolve(__dirname, '../..'), ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--use-mock-keychain', '--force-device-scale-factor=1'], env: { ...process.env, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1', AULA_NO_UPDATES: '1', AULA_NO_LOGIN_ITEM: '1' } })
+    const app = await electron.launch({ args: [resolve(__dirname, '../..'), ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--use-mock-keychain', '--force-device-scale-factor=1'], env: { ...process.env, STUDYDESK_HOME: home, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1', AULA_NO_UPDATES: '1', AULA_NO_LOGIN_ITEM: '1' } })
     let sourcePage: Page | undefined
     try {
       const page = await app.firstWindow(), errors: string[] = []; page.on('pageerror', error => errors.push(error.message))

@@ -33,7 +33,7 @@ test('«Detener» a mitad: la respuesta queda interrumpida con «Continuar»; bo
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'chat' })
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await box.fill('Why is cos 210° negative?')
   await box.press('Enter')
   // en cuanto empieza a escribir el texto (no solo a pensar), se detiene
@@ -72,7 +72,7 @@ test('«Responder» desde Novedades abre el chat con el texto listo y lo enviado
   await go(page, { name: 'inbox' })
   await page.getByText(/1 new assignment/).first().click()
   await page.getByRole('button', { name: 'Reply', exact: true }).first().click()
-  const box = page.getByRole('textbox', { name: 'Message Aula…' })
+  const box = page.getByRole('textbox', { name: 'Message StudyDesk…' })
   await expect(box).toHaveValue(/^About “1 new assignment/)
   await box.press('End')
   await box.pressSequentially('what do I need first?')

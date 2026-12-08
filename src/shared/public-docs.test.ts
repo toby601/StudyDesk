@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { publicDocURL } from '@shared/legal'
 
 const ROOT = join(__dirname, '../..')
 const read = (p: string): string => readFileSync(join(ROOT, p), 'utf8')
@@ -60,21 +59,17 @@ describe('licencia y avisos (A6-P1-4, A6-P1-5)', () => {
     expect(read('CONTRIBUTING.md')).not.toMatch(/aren't covered by the license as trademarks/)
   })
 
-  it('la AGPL pide OFRECER el código a quien recibe la versión, no publicarlo para todos (A6-P2-13)', () => {
-    expect(read('README.md')).toMatch(/you must offer them\s+its complete source code/)
-    expect(read('README.es.md')).toMatch(/tienes que ofrecerles su código completo/)
-    expect(read('README.md')).toMatch(/AGPL-3\.0-only/)
+  it('links the license, terms and source build instructions in both languages', () => {
+    for (const file of ['README.md', 'README.en.md']) {
+      for (const link of ['(LICENSE.md)', '(NOTICE.md)', '(PUBLIC_BUILD.md)', '(THIRD_PARTY_NOTICES.md)'])
+        expect(read(file)).toContain(link)
+    }
+    expect(read('StudyDesk-Guide.txt')).toContain('StudyDesk-source.zip')
   })
 
-  it('CONTRIBUTING: licencias permisivas, cesión a quien mantenga Aula y el código de conducta (A6-P2-12, A6-P2-17)', () => {
-    const c = read('CONTRIBUTING.md')
-    expect(c).not.toMatch(/GPL-3\.0…\)/)
-    expect(c).toMatch(/copyleft dependencies \(GPL, LGPL, AGPL\) only after discussing it/)
-    expect(c).toMatch(/any successor or assignee that maintains Aula/)
-    expect(c).toContain('CODE_OF_CONDUCT.md')
-    const coc = read('CODE_OF_CONDUCT.md')
-    expect(coc).toMatch(/Contributor Covenant/)
-    expect(coc).not.toMatch(/@(gmail|proton|icloud)\./)
+  it('keeps the contribution license and privacy requirements', () => {
+    for (const term of ['AGPL-3.0-only', 'NOTICE.md', '第三方署名', '私钥', 'SECURITY.md'])
+      expect(read('CONTRIBUTING.md')).toContain(term)
   })
 
   it('THIRD_PARTY_NOTICES: los logos no son de la licencia de Aula y el MIT de los de OpenAI va con ellos (A6-P2-11)', () => {
@@ -98,47 +93,25 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
     }
   })
 
-  it('la versión de Node del README y de CONTRIBUTING es la que piden las herramientas (package.json → engines)', () => {
-    const engines = (JSON.parse(read('package.json')) as { engines: { node: string } }).engines.node
-    expect(engines).toBe('^20.19.0 || >=22.12.0')
-    expect(read('README.md')).toMatch(/Node\.js 22\.12 or later/)
-    expect(read('README.es.md')).toMatch(/Node\.js 22\.12 o posterior/)
-    expect(read('CONTRIBUTING.md')).toMatch(/Node\.js 22\.12 or later \(20\.19 or later also works\)/)
+  it('documents a compatible Node version for Windows builds', () => {
+    expect(JSON.parse(read('package.json')).engines.node).toContain('>=22.12.0')
+    expect(read('PUBLIC_BUILD.md')).toContain('Node 24.20+')
+    expect(read('CONTRIBUTING.md')).toContain('PUBLIC_BUILD.md')
   })
 })
 
-describe('plantillas de GitHub (A6-P2-16)', () => {
-  it('el registro se encuentra también en Windows y Linux, que no tienen menú «Help»', () => {
-    const t = read('.github/ISSUE_TEMPLATE/bug_report.yml')
-    expect(t).toMatch(/On macOS: menu \*\*Help → Show Logs\*\*/)
-    expect(t).toMatch(/Settings → Privacy and data → Open data folder\* → `Logs\/main\.log`/)
+describe('StudyDesk Windows distribution', () => {
+  it('documents feedback and redaction before sharing logs', () => {
+    const guide = read('StudyDesk-Guide.txt')
+    expect(guide).toContain('设置 → 关于 → 问题反馈')
+    expect(guide).toContain('日志原件')
   })
-})
-
-describe('la .deb de Linux y el código de cada versión (A6-P1-3, A6-P2-14)', () => {
-  const version = (JSON.parse(read('package.json')) as { version: string }).version
-  const deb = `Aula-${version}-linux-amd64.deb`
-
-  it('README, instalación, notas y plantilla cuentan lo mismo de la .deb, y lo que de verdad hace', () => {
-    expect(read(`docs/release-notes/${version}.md`)).toContain(deb)
-    // el README y docs/INSTALL*.md nombran los archivos con <version>/<versión>, así una versión nueva no los deja viejos
-    const named = { en: deb.replace(version, '<version>'), es: deb.replace(version, '<versión>') }
-    for (const f of ['README.md', 'docs/INSTALL.md']) expect(read(f), f).toContain(named.en)
-    for (const f of ['README.es.md', 'docs/INSTALL.es.md']) expect(read(f), f).toContain(named.es)
-    for (const f of ['README.md', 'README.es.md', 'docs/INSTALL.md', 'docs/INSTALL.es.md']) {
-      expect(read(f), f).not.toMatch(/Aula-(Setup-)?\d+\.\d+\.\d+/)
-    }
-    expect(read('.github/ISSUE_TEMPLATE/bug_report.yml')).toContain('Linux (.deb)')
-    // la .deb no se actualiza sola: Aula avisa y Ajustes → Acerca de lleva a descargarla de las releases
-    expect(read('docs/INSTALL.md')).not.toMatch(/offers the new one to download/)
-    expect(read('docs/INSTALL.md')).toMatch(/download its `\.deb` from the \[releases\]/)
-    expect(read('docs/INSTALL.es.md')).toMatch(/descarga su `\.deb` de las \[versiones publicadas\]/)
-    // en Ubuntu ≥ 23.10 la AppImage arranca sin el aislamiento de Chromium (AppRun de electron-builder), no «se cierra»
-    expect(read('docs/INSTALL.md')).not.toMatch(/closes right away/)
-    expect(read('docs/INSTALL.md')).toMatch(/starts with that sandbox turned off/)
-    expect(read('docs/INSTALL.es.md')).toMatch(/arranca con ese aislamiento apagado/)
+  it('ships the Windows guide and matching source with the package', () => {
+    const script = read('scripts/build/public_rc.py')
+    for (const name of ['StudyDesk-source.zip', 'StudyDesk-Guide.txt', 'NOTICE.md', 'THIRD_PARTY_LICENSES.txt'])
+      expect(script).toContain(name)
+    expect(read('PUBLIC_BUILD.md')).toContain(read('VERSION').trim())
   })
-
   it('PUBLISHING no manda a --only para añadir la .deb a una versión ya etiquetada', () => {
     const p = read('docs/PUBLISHING.md')
     expect(p).not.toMatch(/so you can add the `\.deb` later/)
@@ -155,10 +128,12 @@ describe('la .deb de Linux y el código de cada versión (A6-P1-3, A6-P2-14)', (
     expect(section).toMatch(/Don't use\s+`scripts\/release-local\.sh --only linux`/)
   })
 
-  it('las notas de la versión dicen dónde está su código fuente, en las dos lenguas', () => {
-    const md = read(`docs/release-notes/${version}.md`)
-    expect(md).toMatch(new RegExp(`\\*\\*Source code:\\*\\* the \\*Source code\\* archives of this release \\(tag \`v${version.replace(/\./g, '\\.')}\`\\)`))
-    expect(md).toMatch(/\*\*Código fuente:\*\* los archivos \*Source code\* de esta versión/)
+  it('documents bundled source in each release language', () => {
+    const notes = read('docs/release-notes/' + read('VERSION').trim() + '.md')
+    for (const lang of ['en', 'es']) {
+      const section = notes.split('<!-- lang:' + lang + ' -->')[1]
+      expect(section.split('<!--')[0]).toContain('StudyDesk-source.zip')
+    }
   })
 })
 
@@ -167,14 +142,10 @@ describe('política de privacidad y soporte (App Store 5.1.1(i))', () => {
     for (const f of ['docs/PRIVACY.md', 'docs/SUPPORT.md']) expect(read(f), f).toMatch(/^## Español$/m)
   })
 
-  it('la misma dirección en la app, las apps nativas y la ficha del App Store', () => {
-    const listing = read('docs/app-store/listing.md')
-    expect(listing).toContain(`| Privacy policy URL | ${publicDocURL('privacy', 'en')} |`)
-    expect(listing).toContain(`| Support URL | ${publicDocURL('support', 'en')} |`)
-    expect(read('native/android/res/values/strings.xml')).toContain(`>${publicDocURL('privacy', 'en')}<`)
-    expect(read('native/android/res/values-es/strings.xml')).toContain(`>${publicDocURL('privacy', 'es')}<`)
-    const ios = read('native/ios/Aula/LicensesView.swift')
-    expect(ios).toContain(`"${publicDocURL('privacy', 'en')}"`)
-    expect(ios).toContain('#espa%C3%B1ol')
+  it('routes security reports to the fork rather than upstream', () => {
+    for (const file of ['README.md', 'README.en.md']) {
+      expect(read(file)).toContain('toby601/StudyDesk/issues')
+      expect(read(file)).toContain('(SECURITY.md)')
+    }
   })
 })

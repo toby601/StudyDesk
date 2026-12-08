@@ -4,16 +4,16 @@
 
 <h1 align="center">StudyDesk</h1>
 
-<p align="center">把讲义或教材导入 StudyDesk，和你常用的 AI 一起学一门课。下次打开时，你能接着上回的进度学，也能看看哪些错题该再做一遍了。</p>
+<p align="center">用自己的讲义学一门课。让你常用的 AI 帮你拆解章节、讲清难点、出题练习。下次打开 StudyDesk，就能接着学，也能看到今天该重做的错题。</p>
 
 <p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>下载安装版</strong></a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>下载 RC7 安装版</strong></a> ·
   <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Windows-x64-0.3.0-rc.7.zip">免安装版</a> ·
   <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.7">版本说明</a> ·
   <a href="README.en.md">English</a>
 </p>
 
-<p align="center"><sub>Windows 11 x64 · RC7 公开测试版 · 未签名</sub></p>
+<p align="center"><sub>Windows 11 x64 · RC8 本地候选版 · 公开下载 RC7 · 未签名</sub></p>
 
 第一次打开，可以先用示例课程试学，不用填密钥。想用自己的资料开课，可以接入 ChatGPT（通过 Codex）、Claude、DeepSeek、Gemini 等，也可以用本机运行的模型。
 
@@ -61,6 +61,14 @@
 StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费。表里列的是软件提供的接入选项，各模型处理图片、长讲义的能力会有差别。
 
 界面语言和学习语言可以分开选。学习时可以全用中文或英文。如果上课和考试用英文，想用中文弄懂推导，可以选「中英结合」。这时 StudyDesk 会请 AI 用英文出题、写最终答案，用中文解释每一步的理由。
+
+## RC8 预览 · 给不同学期分开建库
+
+想试试新的复习安排，又担心弄乱进度？在「设置 → 数据」把资料库复制到空文件夹，重启后切换到副本。也可以把课程摘要、学习目标和术语导出成 Markdown，在 Obsidian 里读。要保留错题和导师对话，请用 ZIP 备份。
+
+打开「设置 → 插件中心」，可以试试页面访问计数，或用「课程学习统计 Plus」查看各门课的练习情况。你可以逐项授权。勾选的字段覆盖当前资料库的所有课程，更新后需要重新授权。
+
+[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [RC8 更新说明](docs/release-notes/0.3.0-rc.8.md)
 
 ## 换电脑时，把学过的内容一起带走
 

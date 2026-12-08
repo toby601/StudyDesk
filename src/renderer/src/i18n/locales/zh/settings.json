@@ -472,7 +472,7 @@
     "available": "发现新版本 {{version}}",
     "details": "查看详情",
     "later": "稍后",
-    "hint": "请选择带签名的 RC7 或新版清单。在线检查仅查询 toby601/StudyDesk 的版本信息，不验证安装包。",
+    "hint": "请选择带签名的 RC8 或新版清单。在线检查仅查询 toby601/StudyDesk 的版本信息，不验证安装包。",
     "repo": "toby601/StudyDesk",
     "busy": "检查中…",
     "check": "在线检查",

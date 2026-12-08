@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 [assembly: AssemblyTitle("StudyDesk Setup")]
 [assembly: AssemblyProduct("StudyDesk")]
-[assembly: AssemblyVersion("0.3.0.6")]
+[assembly: AssemblyVersion("0.3.0.8")]
 [assembly: AssemblyInformationalVersion(Payload.Version)]
 class Setup : Form {
     static string label = "StudyDesk " + Payload.Version;

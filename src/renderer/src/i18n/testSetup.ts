@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import i18n, { prepareBundle, SUPPORTED } from './index'
 
+await i18n.changeLanguage('en')
 const LOCALES_DIR = join(__dirname, 'locales')
 for (const lang of SUPPORTED) {
   const dir = join(LOCALES_DIR, lang)

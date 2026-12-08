@@ -80,7 +80,7 @@ export default function SettingsScreen() {
   }, [])
   const remote = api.remote && !owner
   const canManageAI = !api.remote || owner || manageAI
-  const shown = ORDER.filter((id) => !(remote && (id === 'platforms' || id === 'devices' || id === 'plugins' || id === 'data')))
+  const shown = ORDER.filter((id) => !(api.remote && id === 'plugins') && !(remote && (id === 'platforms' || id === 'devices' || id === 'plugins' || id === 'data')))
   const active = useActiveSection(scroller, shown, !!settings)
   if (!settings) return null
   const note = owner

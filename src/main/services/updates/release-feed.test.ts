@@ -124,8 +124,8 @@ describe('el puente de firma Mac no se puede omitir', () => {
 
 describe('configuración de empaquetado', () => {
   const cfg = yaml.load(readFileSync(join(root, 'electron-builder.yml'), 'utf8')) as Record<string, Record<string, unknown> & { target?: Array<{ target: string; arch: string[] }> }>
-  it('publica en GitHub como borrador', () => {
-    expect(cfg.publish).toMatchObject({ provider: 'github', owner: 'luumlabs', repo: 'aula', releaseType: 'draft' })
+  it('does not publish to the upstream repository', () => {
+    expect(cfg.publish).toBeNull()
   })
   it('macOS: zip universal (lo que descargan las actualizaciones) y dmg', () => {
     const t = cfg.mac.target!.map((x) => `${x.target}:${x.arch.join(',')}`)
@@ -144,7 +144,7 @@ describe('configuración de empaquetado', () => {
     expect(cfg.files as unknown as string[]).toContain('!**/node_modules/@napi-rs/**')
   })
   it('las notas de la versión existen', () => {
-    const notes = (cfg.releaseInfo as { releaseNotesFile: string }).releaseNotesFile
+    const notes = 'docs/release-notes/' + readFileSync(join(root, 'VERSION'), 'utf8').trim() + '.md'
     expect(readFileSync(join(root, notes), 'utf8')).toMatch(/<!-- lang:es -->/)
   })
 })

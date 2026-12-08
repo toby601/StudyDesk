@@ -472,7 +472,7 @@
     "available": "Nueva versión {{version}}",
     "details": "Detalles",
     "later": "Más tarde",
-    "hint": "Elige un manifiesto firmado desde RC7. La consulta en línea solo lee versiones de toby601/StudyDesk, sin verificar el instalador.",
+    "hint": "Elige un manifiesto firmado desde RC8. La consulta en línea solo lee versiones de toby601/StudyDesk, sin verificar el instalador.",
     "repo": "toby601/StudyDesk",
     "busy": "Comprobando…",
     "check": "Comprobar en línea",

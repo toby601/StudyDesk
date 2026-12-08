@@ -472,7 +472,7 @@
     "available": "Update available · {{version}}",
     "details": "Details",
     "later": "Later",
-    "hint": "Choose a signed RC7 or later manifest. Online checks only read version metadata from toby601/StudyDesk and do not verify installers.",
+    "hint": "Choose a signed RC8 or later manifest. Online checks only read version metadata from toby601/StudyDesk and do not verify installers.",
     "repo": "toby601/StudyDesk",
     "busy": "Checking…",
     "check": "Check online",

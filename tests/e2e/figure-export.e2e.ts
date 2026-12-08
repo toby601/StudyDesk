@@ -42,7 +42,7 @@ async function start(home: string, width = 1440): Promise<{ app: ElectronApplica
   const app = await electron.launch({
     // Linux CI necesita este argumento; macOS conserva el sandbox nativo de Electron.
     args: [resolve(__dirname, '../..'), ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--use-mock-keychain', `--force-device-scale-factor=${width === 1440 ? 1 : 2}`],
-    env: { ...process.env, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1', AULA_NO_UPDATES: '1', AULA_NO_LOGIN_ITEM: '1' }
+    env: { ...process.env, STUDYDESK_HOME: home, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1', AULA_NO_UPDATES: '1', AULA_NO_LOGIN_ITEM: '1' }
   })
   const page = await app.firstWindow()
   const errors: string[] = []

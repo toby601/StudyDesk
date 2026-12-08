@@ -29,7 +29,7 @@ describe('nombres de las secciones de Ajustes', () => {
 
   it('settingsPath da la ruta en el idioma pedido', () => {
     expect(settingsPath('ai', 'es')).toBe('Ajustes → Tu IA')
-    expect(settingsPath('memory', 'en')).toBe('Settings → What Aula remembers')
+    expect(settingsPath('memory', 'en')).toBe('Settings → What StudyDesk remembers')
   })
 
   it('toda ruta «Ajustes → …» / «Settings → …» escrita en el código o en los textos existe', () => {
@@ -45,7 +45,7 @@ describe('nombres de las secciones de Ajustes', () => {
       for (const [lang, word] of [['es', 'Ajustes'], ['en', 'Settings']] as const) {
         for (const m of text.matchAll(new RegExp(`${word} → ([^\\n]{0,40})`, 'g'))) {
           const rest = m[1].replace(/^[«“"]/, '')
-          // rutas de otras apps (los ajustes de Google Calendar), no de Aula
+          // rutas de otras apps (los ajustes de Google Calendar), no de StudyDesk
           if (rest.startsWith('${') || rest.startsWith('Integrate calendar')) continue
           if (!known[lang].some((name) => rest.startsWith(name))) problems.push(`${file.slice(SRC.length + 1)}: ${word} → ${m[1]}`)
         }

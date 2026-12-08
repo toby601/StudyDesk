@@ -7,13 +7,13 @@
 <p align="center">Study at your own pace with your own materials and your choice of AI. StudyDesk keeps your lessons, questions and review schedule together on your PC.</p>
 
 <p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>Windows installer</strong></a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>RC7 Windows installer</strong></a> ·
   <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Windows-x64-0.3.0-rc.7.zip">Portable ZIP</a> ·
   <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.7">Release notes</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
-<p align="center"><sub>Windows 11 x64 · RC7 preview · Unsigned</sub></p>
+<p align="center"><sub>Windows 11 x64 · RC8 local candidate · Public download RC7 · Unsigned</sub></p>
 
 You can start with the sample course without a key. For your own course, connect ChatGPT via Codex, Claude, DeepSeek, Gemini or a local model.
 
@@ -57,6 +57,14 @@ Choose the topics, question types and marks. If you have a past paper, AI can us
 StudyDesk is free and comes without AI credits. API use may cost extra. These are connection options in the app. Model capabilities vary, especially for images and long documents.
 
 You can set the interface and study languages separately. Choose Chinese, English or bilingual study. Bilingual mode asks AI to write questions and final answers in English and explain the reasoning in Chinese.
+
+## RC8 preview · Libraries and plugins
+
+Keep a semester in its own folder, or copy a library before trying a new study plan. Switching libraries restarts StudyDesk. A Markdown export gives you a readable snapshot for Obsidian, while a ZIP backup also preserves progress and tutor conversations.
+
+Open **Settings → Plugins** to try a page counter or a course dashboard. Choose which fields a plugin can read across the active library. Updates turn the plugin off and clear its grants and stored state.
+
+[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC8 changes](docs/release-notes/0.3.0-rc.8.md)
 
 ## Take your work with you
 

@@ -44,6 +44,7 @@ export function TranscriptDialog({pack, onClose}: {pack:Pack; onClose:()=>void})
   }
 
   useEffect(() => {
+    if (api.remote) { setThreads([]); return }
     let active = true
     api.invoke('courses.transcripts',{id:pack.id}).then(
       rows => { if (active) setThreads(rows.map(thread => resolveTranscriptFigures(thread, pack.sources))) },

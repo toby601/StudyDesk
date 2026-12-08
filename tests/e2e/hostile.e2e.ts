@@ -44,7 +44,7 @@ test('un curso importado con un PDF hostil no congela el proceso principal (ni a
   const home = homeWithHostileCourse()
   const app = await electron.launch({
     args: [resolve(__dirname, '../..'), '--no-sandbox'],
-    env: { ...process.env, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1', AULA_DEV_INGEST: '1' }
+    env: { ...process.env, STUDYDESK_HOME: home, AULA_HOME: home, AULA_FAKE_AI: '1', AULA_SKIP_ONBOARDING: '1', AULA_HIDDEN: '1', AULA_DEV_INGEST: '1' }
   })
   // Solo esta app, con datos sintéticos. Conserva la cola de cada stream, acotada incluso si un lector imprime mucho.
   const logLimit = 64 * 1024

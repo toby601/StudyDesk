@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 export async function downloadPackage(url: string, digest: string, request = fetch) {
   const pinned = /^https:\/\/raw\.githubusercontent\.com\/[\w-]+\/[\w.-]+\/[a-f0-9]{40}\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.sdplugin$/
-  if (!pinned.test(url) || !/^[a-f0-9]{64}$/i.test(digest)) throw Error('Invalid GitHub URL or SHA-256')
+  if (typeof url !== 'string' || typeof digest !== 'string' || url.split('/').includes('..') || url.split('/').includes('.') || !pinned.test(url) || !/^[a-f0-9]{64}$/i.test(digest)) throw Error('Invalid GitHub URL or SHA-256')
   const payload = await fetchBytes(url, request)
   if (createHash('sha256').update(payload).digest('hex') !== digest.toLowerCase()) throw Error('SHA-256 mismatch')
   return payload.toString('utf8')

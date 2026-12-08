@@ -1,5 +1,3 @@
-// A6-P1-4: el panel «Acerca de» de macOS lleva el copyright y el aviso de la licencia, en el idioma del menú. Y Ayuda →
-// «Apoyar a Aula…» lleva a Ajustes → Acerca de, sin abrir la web.
 import { describe, expect, it, vi } from 'vitest'
 import type { MenuItemConstructorOptions } from 'electron'
 
@@ -34,23 +32,24 @@ describe('panel Acerca de (A6-P1-4)', () => {
   })
 })
 
-describe('Ayuda → «Apoyar a Aula…»', () => {
-  it('en cada sistema e idioma, lo último del menú Ayuda; lleva a la sección de la app, no a la web', async () => {
+describe('StudyDesk help menu', () => {
+  it('opens the bundled guide without navigating to another site', async () => {
     const { buildMenuTemplate } = await import('./menu')
-    const labels = { es: 'Apoyar a Aula…', en: 'Support Aula…' } as const
-    for (const platform of ['darwin', 'win32', 'linux'] as const) {
-      for (const lang of ['es', 'en'] as const) {
-        const help = buildMenuTemplate(lang, platform, false).find((m) => m.role === 'help')
-        const items: MenuItemConstructorOptions[] = Array.isArray(help?.submenu) ? help.submenu : []
-        const item = items.at(-1)
-        expect(item?.label).toBe(labels[lang])
-        expect(items.at(-2)?.type).toBe('separator')
-        emit.mockClear()
-        shell.openExternal.mockClear()
-        item?.click?.({} as never, undefined, {} as never)
-        expect(emit).toHaveBeenCalledWith('app.command', { command: 'support' })
-        expect(shell.openExternal).not.toHaveBeenCalled()
+    const labels = { es: 'Guía de StudyDesk…', en: 'StudyDesk Guide…', zh: '使用、隐私与反馈…' }
+    vi.stubGlobal('process', { ...process, resourcesPath: 'resources' })
+    try {
+      for (const platform of ['darwin', 'win32', 'linux'] as const) {
+        for (const lang of ['es', 'en', 'zh'] as const) {
+          const help = buildMenuTemplate(lang, platform, false).find(m => m.role === 'help')
+          const items: MenuItemConstructorOptions[] = Array.isArray(help?.submenu) ? help.submenu : []
+          expect(items[0].label).toBe(labels[lang])
+          shell.openPath.mockClear()
+          shell.openExternal.mockClear()
+          items[0].click?.({} as never, undefined, {} as never)
+          expect(shell.openPath).toHaveBeenCalledWith(expect.stringMatching(/StudyDesk-Guide\.txt$/))
+          expect(shell.openExternal).not.toHaveBeenCalled()
+        }
       }
-    }
+    } finally { vi.unstubAllGlobals() }
   })
 })

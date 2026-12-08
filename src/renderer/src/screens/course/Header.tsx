@@ -74,7 +74,7 @@ export function CourseHeader({ pack, view }: { pack: Pack; view: CourseView }) {
             // exportar y eliminar, solo donde se puede (un dispositivo los tiene negados: remote/policy.ts)
             ...(canFrom(api.role, 'courses.export') ? [
               { label: t('backup.title'), icon: <Icon name="download" size={15} />, onSelect: () => setAction('backup') },
-              { label: t('transcripts.title'), icon: <Icon name="archive" size={15} />, onSelect: () => setAction('transcripts') },
+              ...(!api.remote ? [{ label: t('transcripts.title'), icon: <Icon name="archive" size={15} />, onSelect: () => setAction('transcripts') }] : []),
               { label: t('versions.title'), icon: <Icon name="archive" size={15} />, onSelect: () => setAction('versions') },
               { label: t('export'), icon: <Icon name="share" size={15} />, onSelect: () => setAction('export') }
             ] : []),
