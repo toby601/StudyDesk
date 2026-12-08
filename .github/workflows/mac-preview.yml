@@ -32,19 +32,35 @@ jobs:
           name: UI-${{ matrix.arch }}
           path: mac-ui/*.png
           retention-days: 7
+      - name: Learning and backup regression
+        env:
+          AULA_NO_LOGIN_ITEM: '1'
+          AULA_NO_UPDATES: '1'
+          STUDYDESK_SYNC_CONFIG: ${{ runner.temp }}/qa-sync
+          STUDYDESK_QA_MARKER: ${{ runner.temp }}/qa-home
+        shell: bash
+        run: |
+          status=0
+          npx --no-install playwright test -c tests/e2e/playwright.config.ts --retries=0 create.e2e.ts mac-learning.e2e.ts || status=1
+          npx --no-install vitest run src/main/services/settings/learningRestore.test.ts src/main/services/settings/restoreSafety.test.ts src/main/services/vault.test.ts src/main/services/extensions.test.ts src/main/services/pluginCli.test.ts src/main/services/study/service.test.ts src/engine/study/review-fixes.test.ts src/shared/knowledge.test.ts src/main/services/remote/remote.test.ts || status=1
+          exit "$status"
       - uses: actions/setup-go@v6
+        if: ${{ !contains(github.event.head_commit.message, '[qa-only]') }}
         with:
           go-version-file: native/tsnet/go.mod
           cache-dependency-path: native/tsnet/go.sum
       - name: Build private network helper
+        if: ${{ !contains(github.event.head_commit.message, '[qa-only]') }}
         working-directory: native/tsnet
         run: CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w -buildid=" -o bin/aula-tsnet .
       - name: Package and launch
+        if: ${{ !contains(github.event.head_commit.message, '[qa-only]') }}
         shell: bash
         run: |
           set -o pipefail
           bash scripts/build/mac-preview.sh ${{ matrix.arch }} 2>&1 | tee "$RUNNER_TEMP/package.log"
       - uses: actions/upload-artifact@v6
+        if: ${{ !contains(github.event.head_commit.message, '[qa-only]') }}
         with:
           name: StudyDesk-mac-${{ matrix.arch }}
           path: |
