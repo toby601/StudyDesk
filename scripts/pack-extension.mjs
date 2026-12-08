@@ -81,7 +81,17 @@ async function preview(m, grants) {
   const course = Object.fromEntries(selected.map(field => [field, sample[field]]))
   if (selected.includes('topics')) course.title = 'Lecture 22 · Ideal Gas Law'
   const granted = selected.length ? await run('command', [course]) : undefined
-  console.log(JSON.stringify({ id: m.id, grants: selected, restricted, granted }, null, 2))
+  let notePreview
+  if (m.noteTransform) {
+    const before = '# Ideal Gas Law\n\nPV = nRT'
+    const raw = await executePlugin({ ...item, state: {} }, 'note', '', [], modules, before)
+    if (raw.length > 32768) throw Error('Note output too large')
+    const { note } = JSON.parse(raw)
+    if (typeof note !== 'string' || !note.trim() || note.includes('\0') || Buffer.byteLength(note) > 65536)
+      throw Error('Invalid note proposal')
+    notePreview = { before, after: note }
+  }
+  console.log(JSON.stringify({ id: m.id, grants: selected, restricted, granted, notePreview }, null, 2))
 }
 
 async function main(args) {
@@ -97,7 +107,7 @@ async function main(args) {
   await compile(m)
   if (first === '--preview') return preview(m, third)
   if (!inspect) writeFileSync(second, bytes, { flag: 'wx' })
-  console.log(JSON.stringify({ id: m.id, version: m.version, permissions: m.permissions ?? [], events: m.events,
+  console.log(JSON.stringify({ id: m.id, version: m.version, permissions: m.permissions ?? [], events: m.events, noteTransform: m.noteTransform,
     bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), output: inspect ? undefined : resolve(second) }))
 }
 

@@ -25,8 +25,9 @@ try {
   const old = previous ? inspect(previous) : undefined
   if (old && (old.id !== next.id || old.version.localeCompare(next.version, 'en', { numeric: true }) >= 0))
     throw Error('Expected the same ID and a newer version')
-  const before = old ? [...old.permissions, ...old.events] : []
-  const after = [...next.permissions, ...next.events]
+  const access = entry => [...entry.permissions, ...entry.events, ...(entry.noteTransform ? ['noteTransform'] : [])]
+  const before = old ? access(old) : []
+  const after = access(next)
   console.log(JSON.stringify({
     status: 'manual-review-required', candidate: next, previous: old?.version,
     added: after.filter(x => !before.includes(x)), removed: before.filter(x => !after.includes(x))

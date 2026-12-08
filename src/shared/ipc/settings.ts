@@ -8,7 +8,7 @@ declare module './contract' {
     'settings.systemLanguages': { args: void; result: string[] }
     /** «Exportar todo»: elige dónde y guarda un .zip de la carpeta de datos (sin claves ni cookies). null = cancelado. */
     'extensions.online': { args: void; result: import('../pluginListing').PluginListing[] }
-    'extensions.list': { args: void; result: { id: string; command: string; rollback: string; version: string; description: string; options: { key: string; label: string; choices: string[] }[]; values: Record<string, string>; theme: string; compact: boolean; permissions: string[]; grants: string[]; events: string[]; enabled: boolean }[] }
+    'extensions.list': { args: void; result: { noteTransform?: boolean; id: string; command: string; rollback: string; version: string; description: string; options: { key: string; label: string; choices: string[] }[]; values: Record<string, string>; theme: string; compact: boolean; permissions: string[]; grants: string[]; events: string[]; enabled: boolean }[] }
     'extensions.manage': { args: { permission?: string; key?: string; action: 'online' | 'update' | 'rollback' | 'github' | 'catalog' | 'option' | 'theme' | 'compact' | 'grant' | 'revoke' | 'install' | 'enable' | 'disable' | 'remove'; id: string }; result: void }
     'extensions.run': { args: { id: string; event: 'command' | 'navigation'; page: string }; result: { text: string; rows: { label: string; value: string; percent?: number }[] } }
     'data.plugins': { args: void; result: { manifest: { id: string; sections: string[]; format: string }; enabled: boolean }[] }

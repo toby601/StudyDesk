@@ -14,7 +14,8 @@ interface StudyDeskResult {
   rows?: { label: string; value: string; percent?: number }[]
 }
 declare const sdk: {
-  event: 'command' | 'navigation'
+  event: 'command' | 'navigation' | 'note'
+  note?: string
   page: string
   state: unknown
   courses: StudyDeskCourse[]

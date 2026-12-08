@@ -75,6 +75,10 @@ declare module './contract' {
     'courses.export': { args: CourseExportArgs; result: CourseExportResult | null }
     /** Importa un `.aulapack` (con diálogo si no se da la ruta). null = cancelado. */
     'courses.import': { args: CourseImportArgs | void; result: CourseImportResult | null }
+    'notes.view': { args: { id: string }; result: { text: string; undo: boolean } }
+    'notes.file': { args: { id: string; action: 'export' | 'import'; expected: string }; result: { text: string; tracked: boolean } | null }
+    'notes.suggest': { args: { id: string; plugin: string; expected: string }; result: string }
+    'notes.change': { args: { id: string; expected: string } & ({ action: 'apply'; text: string } | { action: 'undo' }); result: { text: string; undo: boolean } }
     'progress.get': { args: { id: ItemID }; result: StudyProgress }
     'progress.save': { args: { id: ItemID; progress: StudyProgress }; result: void }
     /** Los cambios de Aula, del más reciente al más antiguo, con sus frases. */

@@ -26,3 +26,8 @@
 .plugin-update-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; width:100%; padding:12px; border-radius:12px; background:var(--fill1); text-align:left; }
 .plugin-update-row strong { color:var(--accent-text); }
 .plugin-update-row:hover { background:var(--fill2); }
+
+.note-compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; }
+.note-compare > div { min-width:0; padding:12px; border-radius:12px; background:var(--fill1); }
+.note-compare > div:last-child { box-shadow:inset 0 0 0 1px var(--accent); }
+.note-compare pre { max-height:320px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.65; user-select:text; }

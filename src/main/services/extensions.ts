@@ -12,6 +12,7 @@ interface Option {
   choices: string[]
 }
 interface Extension {
+  noteTransform?: boolean
   previous?: Extension
   version?: string
   description?: string
@@ -42,9 +43,9 @@ function save(profile: string, items: Extension[]) {
   renameSync(temp, file)
 }
 export function extensionList(profile: string) {
-  return list(profile).map(({ previous, id, command, events, enabled, version = '', theme = 'auto', compact = false,
+  return list(profile).map(({ previous, noteTransform, id, command, events, enabled, version = '', theme = 'auto', compact = false,
     permissions = [], grants = [], description = '', options = [], values = {} }) =>
-    ({ rollback: previous ? previous.version || "legacy" : "", id, command, events, enabled, version, theme, compact, permissions, grants, description, options, values }))
+    ({ noteTransform, rollback: previous ? previous.version || "legacy" : "", id, command, events, enabled, version, theme, compact, permissions, grants, description, options, values }))
 }
 function readPackage(file: string) {
   const stat = lstatSync(file)
@@ -140,4 +141,21 @@ export function runExtension(profile: string, id: string, event: string, page: s
   })
   queue = task.then(() => {}, () => {}).finally(() => { pending-- })
   return task
+}
+
+// One explicit invocation, no library projection, previous state, persisted result or write capability.
+export async function suggestNote(profile: string, id: string, text: string) {
+  const item = list(profile).find(entry => entry.id === id)
+  if (!item?.enabled || item.noteTransform !== true || typeof text !== 'string' || Buffer.byteLength(text) > 65536)
+    throw Error('Extension permission denied')
+  const start = revision
+  const raw = await executePlugin({ ...item, state: {} }, 'note', '', [], {
+    core: require.resolve('quickjs-emscripten-core'),
+    variant: require.resolve('@jitl/quickjs-singlefile-cjs-release-sync')
+  }, text)
+  if (start !== revision || raw.length > 32768) throw Error('Extension changed or output too large')
+  const result = JSON.parse(raw)
+  if (typeof result?.note !== 'string' || !result.note.trim() || result.note.includes('\0') ||
+      Buffer.byteLength(result.note) > 65536) throw Error('Invalid note proposal')
+  return result.note as string
 }

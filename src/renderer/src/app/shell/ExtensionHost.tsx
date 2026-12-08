@@ -1,5 +1,6 @@
 import { accessChanges, hasUpdate, type PluginListing } from '@shared/pluginListing'
 import './plugins.css'
+import { CourseNote } from './CourseNote'
 import { extensionCatalog } from '@shared/extensionCatalog'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,7 +67,7 @@ export function ExtensionSettings({ children }: { children: React.ReactNode }) {
     } catch (error) { toast.error((error as Error).message) }
     finally { if (action === 'online') setFetching(false) }
   }
-  const [tab, setTab] = useState<'discover' | 'installed' | 'tools'>('discover')
+  const [tab, setTab] = useState<'discover' | 'installed' | 'tools' | 'notes'>('discover')
   const [query, setQuery] = useState('')
   const matches = (entry: { command: string; id: string; description: string }) =>
     [entry.command, entry.id, entry.description].join(' ').toLowerCase().includes(query.trim().toLowerCase())
@@ -125,19 +126,19 @@ export function ExtensionSettings({ children }: { children: React.ReactNode }) {
     {!selected && <>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
         <div className="flex flex-wrap gap-x-4">
-          {(['discover', 'installed', 'tools'] as const).map(key =>
+          {(['discover', 'installed', 'notes', 'tools'] as const).map(key =>
             <button type="button" key={key} aria-pressed={tab === key} className="plugin-tab"
               onClick={() => { setTab(key); setQuery('') }}>
               {t(`plugins.${key}`)}{key === 'installed' && <span className="ml-1.5 tabular-nums">{data?.length ?? 0}</span>}
             </button>)}
         </div>
-        {tab !== 'tools' && <button className="inline-flex items-center gap-1.5 text-text2 py-2 hover:text-text"
+        {(tab === 'discover' || tab === 'installed') && <button className="inline-flex items-center gap-1.5 text-text2 py-2 hover:text-text"
           disabled={fetching} onClick={() => void refreshOnline()}>
           <RefreshCw size={14} className={fetching ? 'animate-spin' : ''} />
           {tab === 'installed' ? t('plugins.check') : online ? t('plugins.refresh') : t('plugins.online')}
         </button>}
       </div>
-      {tab !== 'tools' && <label className="flex items-center gap-2 rounded-xl border border-line bg-field px-3 py-2.5 focus-within:ring-1 focus-within:ring-accent">
+      {(tab === 'discover' || tab === 'installed') && <label className="flex items-center gap-2 rounded-xl border border-line bg-field px-3 py-2.5 focus-within:ring-1 focus-within:ring-accent">
         <Search size={17} className="text-text3" />
         <input type="search" aria-label={t('plugins.search')} placeholder={t('plugins.search')}
           value={query} onChange={e => setQuery(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" />
@@ -194,6 +195,9 @@ export function ExtensionSettings({ children }: { children: React.ReactNode }) {
       {((tab === 'installed' && !installed.length) || (tab === 'discover' && !entries.length)) &&
         <p role="status" className="text-center py-6 text-text2">{query ? t('plugins.noResults') : t('plugins.empty')}</p>}
     </>}
+    <div hidden={!!selected || tab !== 'notes'}>
+      <CourseNote plugins={data?.filter(item => item.enabled && item.noteTransform) ?? []} />
+    </div>
     {!selected && tab === 'tools' && <div className="space-y-3">
       <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>
     {!selected && <details className="rounded-xl bg-fill1 p-3">

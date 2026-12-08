@@ -38,3 +38,11 @@ Extract the entire kit, including node_modules. From its root, run the PowerShel
 Check validates the manifest and syntax without executing the plugin. Preview runs trusted code in QuickJS with synthetic data only. Compare the restricted result with an attempts-only grant and then the full grant. The sample shows two attempts at 75%. The title appears only with the topics grant. Install the resulting file via Settings → Plugins → Install and export. Enable it under Installed. Permissions apply to all courses in the selected library.
 
 StudyDesk contributors, 2026-12-08. This development preview adds local project creation, validation and offline simulation to the StudyDesk plugin tools. See LICENSE.md, NOTICE.md and the licenses alongside the bundled QuickJS packages.
+
+## RC9 笔记建议接口 / Note proposals
+
+在清单中声明 `"noteTransform": true`，示例见 `examples/vault/note-review.json`。执行 `node scripts/pack-extension.mjs --preview examples/vault/note-review.json` 可以查看模拟笔记的修改前后内容。
+
+在课程笔记中由用户单次授权后，`sdk.event` 为 `note`，`sdk.note` 是当前正文。返回 `{ note: 新正文 }`，正文不能为空。该调用使用空课程数组、空页面名和独立的空状态，不保存返回的状态。输出 JSON 总长上限 32768 个 UTF-16 单元，正文最多 64 KiB。普通 command 调用仍要返回 text。不要为此申请整个资料库的 notes 权限。RC8 无法安装带该字段的插件。
+
+Set `noteTransform` to true for a one-time suggestion. On the note event return a non-empty note string in an object. The host shows a preview and waits for user confirmation. The plugin gets no course list or previous state in this invocation. RC8 does not support this manifest field.

@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "id": "note-review",
+  "version": "1.0.0",
+  "command": "添加复习问题",
+  "description": "在笔记末尾添加自测问题，仅在课程笔记中单次授权后生成预览。",
+  "noteTransform": true,
+  "events": [],
+  "permissions": [],
+  "script": "if (sdk.event !== 'note') return {text:'请在插件中心的课程笔记中使用。'};\nconst block = '## 自测问题\\n\\n- [ ] 不看讲义，我能解释核心概念吗？\\n- [ ] 我能独立做一道变式题吗？';\nreturn {note: sdk.note.includes(block) ? sdk.note : sdk.note + '\\n\\n' + block};"
+}

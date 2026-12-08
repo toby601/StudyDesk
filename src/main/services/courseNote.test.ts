@@ -1,0 +1,77 @@
+import { it, expect, beforeEach, afterEach } from 'vitest'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, linkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { PackStore } from './store/packStore'
+import { CourseNotes, exportNote, readNote, preserveNote, noteText } from './courseNote'
+import { manageExtension, suggestNote } from './extensions'
+import { ownerVerdict, remoteVerdict } from './remote/policy'
+
+let dir: string
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'sd-note-')) })
+afterEach(() => rmSync(dir, { recursive: true, force: true }))
+
+it('checks course and original text, never overwrites an external Markdown file', () => {
+  const file = join(dir, '第22讲.md')
+  exportNote(file, 'lecture', '中文')
+  expect(() => exportNote(file, 'lecture', 'overwrite')).toThrow()
+  writeFileSync(file, '\uFEFF' + readFileSync(file, 'utf8').replaceAll('\n', '\r\n') + '\r\nPV = nRT')
+  expect(readNote(file, 'lecture', '中文')).toEqual({ text: '中文\nPV = nRT', tracked: true })
+  expect(() => readNote(file, 'other', '中文')).toThrow(/Note changed/)
+  expect(() => readNote(file, 'lecture', 'edited')).toThrow(/Note changed/)
+  writeFileSync(file, '# Notes')
+  expect(readNote(file, 'lecture', '')).toEqual({ text: '# Notes', tracked: false })
+  writeFileSync(file, '<!-- studydesk-note:invalid -->')
+  expect(() => readNote(file, 'lecture', '')).toThrow()
+  writeFileSync(file, Buffer.from([255, 255]))
+  expect(() => readNote(file, 'lecture', '')).toThrow()
+  writeFileSync(file, '字'.repeat(30000))
+  expect(() => readNote(file, 'lecture', '')).toThrow()
+  writeFileSync(file, 'private')
+  linkSync(file, join(dir, 'linked.md'))
+  expect(() => readNote(file, 'lecture', '')).toThrow()
+})
+
+it('merges only the note, detects stale previews, and undoes without reverting later learning', () => {
+  const store = new PackStore('lecture', dir)
+  const session = new CourseNotes()
+  store.updateProgress(p => { p.notes.other = 'private' })
+  const stale = store.loadProgress()
+  session.change(store, '', 'one')
+  preserveNote(store.loadProgress(), stale)
+  expect(noteText(stale)).toBe('one')
+  expect(() => session.change(store, '', 'overwrite')).toThrow()
+  session.change(store, 'one', 'two')
+  store.updateProgress(p => { p.xp = 42; p.notes.other = 'later' })
+  session.change(store, 'two')
+  expect(store.loadProgress()).toMatchObject({ xp: 42, notes: { other: 'later' } })
+  expect(session.view(store)).toEqual({ text: 'one', undo: false })
+  expect(() => session.change(store, 'one')).toThrow()
+  const other = new CourseNotes()
+  session.change(store, 'one', 'three')
+  other.change(store, 'three', 'four')
+  expect(() => session.change(store, 'three')).toThrow()
+  expect(session.view(store).text).toBe('four')
+  other.change(store, 'four', '')
+  expect(noteText(store.loadProgress())).toBe('')
+})
+
+it('discloses only the current text on an explicit invocation and discards plugin state', async () => {
+  const file = join(dir, 'test.sdplugin')
+  writeFileSync(file, JSON.stringify({ id: 'test', api: 1, version: '1.0.0', noteTransform: true, command: 'demo',
+    events: [], script: 'return {note:JSON.stringify([sdk.note,sdk.courses,sdk.state,sdk.page,typeof require]),state:{cached:sdk.note}}' }))
+  manageExtension(dir, 'install', '', file)
+  await expect(suggestNote(dir, 'test', 'secret')).rejects.toThrow()
+  manageExtension(dir, 'enable', 'test')
+  expect(JSON.parse(await suggestNote(dir, 'test', 'secret'))).toEqual(['secret', [], {}, '', 'undefined'])
+  expect(readFileSync(join(dir, 'extensions-v1.json'), 'utf8')).not.toContain('secret')
+  manageExtension(dir, 'disable', 'test')
+  await expect(suggestNote(dir, 'test', 'secret')).rejects.toThrow()
+})
+
+it('denies note management to remote clients including owners', () => {
+  for (const name of ['notes.view', 'notes.file', 'notes.change', 'notes.suggest']) {
+    expect(ownerVerdict(name)).toBe('deny')
+    expect(remoteVerdict(name)).toBe('deny')
+  }
+})

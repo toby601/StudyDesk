@@ -3,7 +3,7 @@ import { Worker } from 'node:worker_threads'
 
 export const fields = Object.freeze(['topics', 'objectives', 'glossary', 'notes', 'attempts', 'reviews'])
 export const maxPackageBytes = 65536
-const allowed = new Set(['api', 'id', 'command', 'events', 'script', 'permissions', 'description', 'options', 'version'])
+const allowed = new Set(['api', 'id', 'command', 'events', 'script', 'permissions', 'description', 'options', 'version', 'noteTransform'])
 
 function validOptions(options) {
   return Array.isArray(options) && options.length <= 12 && options.every(option =>
@@ -31,6 +31,7 @@ export function validatePlugin(m, requireVersion = true) {
   if (m.description !== undefined && (typeof m.description !== 'string' || m.description.length > 500))
     throw Error('Invalid description (maximum 500 characters)')
   if (m.options !== undefined && !validOptions(m.options)) throw Error('Invalid options: check keys, labels and unique choices')
+  if (m.noteTransform !== undefined && typeof m.noteTransform !== 'boolean') throw Error('Invalid noteTransform')
   const extra = Object.keys(m).find(key => !allowed.has(key))
   if (extra !== undefined) throw Error('Unknown plugin field: ' + JSON.stringify(extra))
 }
@@ -64,8 +65,8 @@ newQuickJSWASMModuleFromVariant(require(workerData.variant).default).then(mod =>
   parentPort.postMessage(vm.getString(result.value))
 })
 `
-export function executePlugin(item, event, page, courses, modules) {
-  const input = JSON.stringify({ event, page, courses, state: item.state, settings: { compact: item.compact ?? false, options: item.values ?? {} } })
+export function executePlugin(item, event, page, courses, modules, note) {
+  const input = JSON.stringify({ event, page, courses, note, state: item.state, settings: { compact: item.compact ?? false, options: item.values ?? {} } })
   const program = 'JSON.stringify((function(sdk){"use strict";\n' + item.script + '\n})(JSON.parse(' + JSON.stringify(input) + ')))'
   return new Promise((resolve, reject) => {
     const worker = new Worker(bootstrap, { eval: true, workerData: {
