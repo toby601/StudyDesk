@@ -12,15 +12,15 @@ const groups = r.entries.filter(e => e.type === 14)
 if (!groups.length) throw Error('No application icon')
 for (const {id,lang} of groups) Resource.IconGroupEntry.replaceIconsForResource(r.entries,id,lang,icons)
 const vi = Resource.VersionInfo.fromEntries(r.entries)[0]
-vi.setFileVersion(0,3,0,8,1033)
-vi.setProductVersion(0,3,0,8,1033)
+vi.setFileVersion(0,3,0,9,1033)
+vi.setProductVersion(0,3,0,9,1033)
 for (const lang of vi.getAllLanguagesForStringValues()) vi.setStringValues(lang,{
   CompanyName:'StudyDesk contributors',ProductName:'StudyDesk',FileDescription:'StudyDesk',InternalName:'StudyDesk',
-  OriginalFilename:'StudyDesk.exe',ProductVersion:'0.3.0-rc.8'
+  OriginalFilename:'StudyDesk.exe',ProductVersion:'0.3.0-rc.9'
 })
 vi.outputToResourceEntries(r.entries)
 const lang = vi.getAllLanguagesForStringValues()[0]
-const header = asar.getRawHeader(join(dirname(process.argv[2]), 'public-rc8.asar')).headerString
+const header = asar.getRawHeader(join(dirname(process.argv[2]), 'public-rc9.asar')).headerString
 const value = createHash('sha256').update(header).digest('hex')
 r.entries.push({type:'INTEGRITY',id:'ELECTRONASAR',...lang,
   bin:Buffer.from(JSON.stringify([{file:'resources\\app.asar',alg:'SHA256',value}]))})

@@ -19,7 +19,7 @@ let trashDelay = 0
 let service: GenerationService | null = null
 
 vi.mock('electron', () => ({
-  app: { getPath: () => home },
+  app: { getPath: () => home, once: vi.fn() },
   BrowserWindow: { fromWebContents: () => null },
   dialog: {},
   // la papelera del sistema: se lleva la carpeta a otro sitio

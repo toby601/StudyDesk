@@ -7,13 +7,13 @@
 <p align="center">Study at your own pace with your own materials and your choice of AI. StudyDesk keeps your lessons, questions and review schedule together on your PC.</p>
 
 <p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/StudyDesk-Setup-x64-0.3.0-rc.8.exe"><strong>RC8 Windows installer</strong></a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/StudyDesk-Windows-x64-0.3.0-rc.8.zip">Portable ZIP</a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.8">Release notes</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe"><strong>RC9 Windows installer</strong></a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip">Portable ZIP</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9">Release notes</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
-<p align="center"><sub>Windows 11 x64 · RC8 public preview · No Windows publisher signature</sub></p>
+<p align="center"><sub>Windows 11 x64 · RC9 public preview · No Windows publisher signature</sub></p>
 
 You can start with the sample course without a key. For your own course, connect ChatGPT via Codex, Claude, DeepSeek, Gemini or a local model.
 
@@ -58,13 +58,13 @@ StudyDesk is free and comes without AI credits. API use may cost extra. These ar
 
 You can set the interface and study languages separately. Choose Chinese, English or bilingual study. Bilingual mode asks AI to write questions and final answers in English and explain the reasoning in Chinese.
 
-## RC8 · Libraries and plugins
+## RC9 · Libraries and plugins
 
 Keep a semester in its own folder, or copy a library before trying a new study plan. Switching libraries restarts StudyDesk. A Markdown export gives you a readable snapshot for Obsidian, while a ZIP backup also preserves progress and tutor conversations.
 
 Open **Settings → Plugins** to try a page counter or a course dashboard. Choose which fields a plugin can read across the active library. Updates turn the plugin off and clear its grants and stored state.
 
-[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC8 changes](docs/release-notes/0.3.0-rc.8.md)
+[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC9 changes](docs/release-notes/0.3.0-rc.9.md)
 
 ## Take your work with you
 
@@ -72,7 +72,7 @@ Export a library backup in Settings before moving to another PC. Restoring it cr
 
 ## Installation and privacy
 
-Run the installer or extract the entire portable ZIP and open `StudyDesk/StudyDesk.exe`. Both use the same default library. RC8 has no Windows publisher signature. Compare `Get-FileHash` output with the [published checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/SHA256SUMS.txt). Keep Windows protection enabled if the file is blocked.
+Run the installer or extract the entire portable ZIP and open `StudyDesk/StudyDesk.exe`. Both use the same default library. RC9 has no Windows publisher signature. Compare `Get-FileHash` output with the [published checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt). Keep Windows protection enabled if the file is blocked.
 
 StudyDesk stores courses and progress on your PC. Back up the library before upgrading and keep the unencrypted ZIP private. When you use cloud AI, the provider may receive lecture excerpts, attachments, answers and chat history. Only use material you have permission to share.
 

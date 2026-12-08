@@ -5,6 +5,7 @@ import { api } from '@renderer/lib/api'
 import { noteLink } from '@shared/knowledge'
 
 export function SuggestedLinks({ text }: { text: string }) {
+  if (api.remote) return null
   const pairs = new Map<string, string[]>()
   for (const line of text.split('\n')) {
     const links = line.match(/\[\[[^\[\]\n]{1,300}::[^\[\]\n]{1,80}\]\]/g)

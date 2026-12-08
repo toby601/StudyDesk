@@ -7,13 +7,13 @@
 <p align="center">用自己的讲义学一门课。让你常用的 AI 帮你拆解章节、讲清难点、出题练习。下次打开 StudyDesk，就能接着学，也能看到今天该重做的错题。</p>
 
 <p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/StudyDesk-Setup-x64-0.3.0-rc.8.exe"><strong>下载 RC8 安装版</strong></a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/StudyDesk-Windows-x64-0.3.0-rc.8.zip">免安装版</a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.8">版本说明</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe"><strong>下载 RC9 安装版</strong></a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip">免安装版</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9">版本说明</a> ·
   <a href="README.en.md">English</a>
 </p>
 
-<p align="center"><sub>Windows 11 x64 · RC8 公开测试版 · 暂无 Windows 发布者签名</sub></p>
+<p align="center"><sub>Windows 11 x64 · RC9 公开测试版 · 暂无 Windows 发布者签名</sub></p>
 
 第一次打开，可以先用示例课程试学，不用填密钥。想用自己的资料开课，可以接入 ChatGPT（通过 Codex）、Claude、DeepSeek、Gemini 等，也可以用本机运行的模型。
 
@@ -62,13 +62,17 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 界面语言和学习语言可以分开选。学习时可以全用中文或英文。如果上课和考试用英文，想用中文弄懂推导，可以选「中英结合」。这时 StudyDesk 会请 AI 用英文出题、写最终答案，用中文解释每一步的理由。
 
-## RC8 · 给不同学期分开建库
+## RC9 · 跨课程知识库
+
+从侧边栏打开「课程笔记」，搜索笔记、讲义、错题和课程导师记录。用全局图谱浏览引用关系，或让导师推荐跨课链接，逐条预览后采纳。Markdown 文件夹同步会在本机保留明文历史备份。
+
+## 给不同学期分开建库
 
 想试试新的复习安排，又担心弄乱进度？在「设置 → 数据」把资料库复制到空文件夹，重启后切换到副本。也可以把课程摘要、学习目标和术语导出成 Markdown，在 Obsidian 里读。要保留错题和导师对话，请用 ZIP 备份。
 
 打开「设置 → 插件中心」，可以试试页面访问计数，或用「课程学习统计 Plus」查看各门课的练习情况。你可以逐项授权。勾选的字段覆盖当前资料库的所有课程，更新后需要重新授权。
 
-[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [RC8 更新说明](docs/release-notes/0.3.0-rc.8.md)
+[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [RC9 更新说明](docs/release-notes/0.3.0-rc.9.md)
 
 ## 换电脑时，把学过的内容一起带走
 
@@ -78,7 +82,7 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 **安装方式**　安装版和免安装版选一个即可。免安装版需要完整解压，再打开 `StudyDesk/StudyDesk.exe`。两者默认共用同一份资料库，升级前请先备份并退出应用。
 
-**Windows 提示**　RC8 暂无 Windows 发布者签名。请用 `Get-FileHash` 对照[发布页的 SHA-256 清单](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/SHA256SUMS.txt)。如果系统拦截，请停止安装，保留安全防护。
+**Windows 提示**　RC9 暂无 Windows 发布者签名。请用 `Get-FileHash` 对照[发布页的 SHA-256 清单](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt)。如果系统拦截，请停止安装，保留安全防护。
 
 **资料去向**　课程和进度保存在本机。使用云端 AI 时，服务商可能收到讲义片段、作答、附件和对话历史。只上传有权分享的材料。备份 ZIP 含私人内容，请按未加密文件保管。
 

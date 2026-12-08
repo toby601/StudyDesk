@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { api } from '@renderer/lib/api'
+import { toast } from '@renderer/design'
 import { navigate } from '../router'
 import { openHit, useLibrarySearch } from './CommandPalette'
 import { noteLink } from '@shared/knowledge'
@@ -17,6 +19,8 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
   const { t } = useTranslation('settings')
   const library = useLibrarySearch(search, mode === 'search')
   const { t: palette } = useTranslation('palette')
+  const [zoom, setZoom] = useState(1)
+  const [includeText, setIncludeText] = useState(false)
   const [focus, choose] = useState('')
   const [page, go] = useState(0)
   const [limit, show] = useState(20)
@@ -38,6 +42,24 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
   const select = (n: NoteRef) => { choose(key(n)); go(0) }
   const hits = data?.hits ?? []
   const words = search.trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
+  async function suggest() {
+    if (api.remote) return
+    try {
+      const catalog: string[][] = []
+      for (const n of nodes.slice(0, 100)) {
+        const entry = [n.course, noteLink('', n)]
+        if (includeText) {
+          const view = await api.invoke('notes.view', { id: n.id, title: n.title })
+          entry.push(view.text.slice(0, 240))
+        }
+        catalog.push(entry)
+      }
+      const format = 'Copy two links per line: [[id::title]] → [[id::title]]. Use different courses. Explain below in the requested language.'
+      close?.()
+      navigate({ name: 'chat', prompt: [t('plugins.kbPrompt'), format, JSON.stringify(catalog)].join('\n') })
+    } catch (error) { toast.error((error as Error).message) }
+  }
+
   function highlight(value: string) {
     if (!words.length) return value
     return value.split(new RegExp('(' + words.join('|') + ')', 'ig')).map((part, i) =>
@@ -53,17 +75,16 @@ export function KnowledgePanel({ close, mode, setMode, data, current, disabled, 
     </div>
     {!!data?.skipped.length && <p role="alert">{t('plugins.kbSkip')} {data.skipped.join(' · ')}</p>}
     {mode === 'all' && nodes.length > 0 && <>
-      <div className="flex items-center justify-between gap-2 t-footnote">
+      <div className="flex flex-wrap items-center justify-between gap-2 t-footnote">
         <span>{nodes.length} {t('plugins.kbedit')} · {edges.length} {t('plugins.outlinks')}</span>
-        <button className="rounded-full bg-fill2 px-3 py-2" onClick={() => {
-          const catalog = nodes.slice(0, 100).map(n => [n.course, noteLink('', n)])
-          const prompt = t('plugins.kbPrompt') + '\nFor each suggestion copy two exact links on one line: [[id::title]] → [[id::title]]. Use different courses. Explain below in the requested language.\n' + JSON.stringify(catalog)
-          close?.()
-          navigate({ name: 'chat', prompt })
-        }}>{t('plugins.kbAI')}</button>
+        <button onClick={() => setZoom(Math.max(1, zoom - .25))} aria-label="−">−</button>
+        <button onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
+        <button onClick={() => setZoom(Math.min(2, zoom + .25))} aria-label="+">+</button>
+        <label><input type="checkbox" checked={includeText} onChange={e => setIncludeText(e.target.checked)}/> {t('plugins.kbExcerpt')}</label>
+        <button className="rounded-full bg-fill2 px-3 py-2" onClick={() => void suggest()}>{t('plugins.kbAI')}</button>
       </div>
       <div className="overflow-auto" style={{ maxHeight: '52vh' }}>
-        <div style={{ position: 'relative', minWidth: 580, height: Math.max(320, nodes.length * 46) }}>
+        <div style={{ position: 'relative', zoom, minWidth: 580, height: Math.max(320, nodes.length * 46) }}>
           <svg viewBox={`0 0 100 ${Math.max(320, nodes.length * 46)}`} preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" style={{ position: 'absolute' }}>
             {edges.map(([a,b]) => <polyline key={a + '-' + b} fill="none"
               points={[(a % 2 ? 61 : 39) + ',' + (a * 46 + 23), (44 + (a + b) % 13) + ',' + ((a+b)*23+23), (b % 2 ? 61 : 39) + ',' + (b*46+23)].join(' ')}

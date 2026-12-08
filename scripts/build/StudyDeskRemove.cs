@@ -8,7 +8,7 @@ using Microsoft.Win32;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 [assembly: AssemblyTitle("StudyDesk Uninstaller")]
-[assembly: AssemblyVersion("0.3.0.8")]
+[assembly: AssemblyVersion("0.3.0.9")]
 static class Remove {
     static bool test;
     static string testDir;

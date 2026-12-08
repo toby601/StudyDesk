@@ -56,7 +56,7 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
   }, [dirty, id, !!folder])
   useEffect(() => { onLock?.(busy || dirty) }, [busy, dirty, onLock])
   useEffect(() => {
-    if (!id || dirty || busy || failed) return
+    if (api.remote || !id || dirty || busy || failed) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout>
     async function poll() {
@@ -86,6 +86,7 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
   }
   const queryText = mode === 'search' ? search : ''
   useEffect(() => {
+    if (api.remote) return
     let stale = false
     let timer: ReturnType<typeof setTimeout>
     let revision = 0
@@ -168,6 +169,7 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
       toast.success(t(undo ? 'plugins.undone' : 'plugins.savedNote'))
     })
   }
+  if (api.remote) return null
   return <div className="space-y-3">
     <KnowledgePanel close={close} mode={mode} setMode={setMode} data={index} current={current} disabled={busy || dirty}
       pending={pending} search={search} setSearch={setSearch} visit={visit}/>
@@ -218,7 +220,7 @@ export function CourseNote({ plugins, onLock, close }: { close?: () => void; onL
           {refs.map(n => <button type="button" key={JSON.stringify([n.id, n.title])} disabled={busy} className="underline break-all"
             onClick={() => visit(n)}>{n.title}{n.id !== id && ' · ' + n.course + ' (' + n.id + ')'}</button>)}
           {missing.map(m => <button type="button" key={m.label} disabled={busy || !m.local} className="break-all"
-            onClick={() => open(id, m.label)}>{m.local ? '+ ' : '⚠ '}{m.label}</button>)}
+            onClick={() => open(id, m.label)}>{m.local ? '+ ' : '⚠︎ '}{m.label}</button>)}
         </div>
       })}
       {compare && <section className="space-y-2">

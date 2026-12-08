@@ -33,7 +33,7 @@ export function ChatModelControls({ thread, setThread, pending, onPending }: Pro
   if (!thread && !onPending) return null
   const setup = <div className="mb-2 flex flex-wrap items-center gap-3 t-footnote text-text2">
     <button type="button" className="text-accent" onClick={() => navigate({ name: 'settings', section: 'ai' })}>
-      {settings('ai.model')} · {t('chatModel.effort')} ↗
+      {settings('ai.model')} · {t('chatModel.effort')} ↗︎
     </button>
     {loaded && <button type="button" onClick={() => setRevision(n => n + 1)}>{t('retry')}</button>}
   </div>
