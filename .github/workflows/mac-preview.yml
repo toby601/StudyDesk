@@ -6,17 +6,13 @@ permissions:
   contents: read
 concurrency:
   group: studydesk-mac-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   mac:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x64
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[arm-only]') && '[{"runner":"macos-26","arch":"arm64"}]' || '[{"runner":"macos-26","arch":"arm64"},{"runner":"macos-15-intel","arch":"x64"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     steps:
