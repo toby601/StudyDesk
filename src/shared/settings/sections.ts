@@ -3,13 +3,14 @@
 // siempre a una sección que existe. Si cambias un título en settings.json, cámbialo aquí (lo comprueba una prueba).
 import { aiLocale, type AILocale } from '../ai/i18n'
 
-export type SettingsSection = 'ai' | 'platforms' | 'memory' | 'data' | 'about' | 'appearance' | 'general' | 'persistent' | 'devices'
+export type SettingsSection = 'ai' | 'platforms' | 'memory' | 'plugins' | 'data' | 'about' | 'appearance' | 'general' | 'persistent' | 'devices'
 
 export const SETTINGS_TITLE: Record<AILocale, string> = { es: 'Ajustes', en: 'Settings' }
 
 export const SETTINGS_SECTION_NAMES: Record<SettingsSection, Record<AILocale, string>> = {
   ai: { es: 'Tu IA', en: 'Your AI' },
   platforms: { es: 'Tus plataformas', en: 'Your platforms' },
+  plugins: { es: 'Complementos', en: 'Plugins' },
   memory: { es: 'Lo que Aula recuerda', en: 'What Aula remembers' },
   data: { es: 'Privacidad y datos', en: 'Privacy and data' },
   about: { es: 'Acerca de Aula', en: 'About Aula' },

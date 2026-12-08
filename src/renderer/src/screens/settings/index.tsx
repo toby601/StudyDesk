@@ -17,6 +17,7 @@ import { Button, ConfirmDialog, Icon, Rule, Section, SegmentedTabs, Select, Slid
 import { useScreenTitle } from '@renderer/app/title'
 import { navigate, useRoute } from '@renderer/app/router'
 import { useSettings } from '@renderer/lib/settings'
+import { Puzzle } from 'lucide-react'
 import { ExtensionSettings } from '@renderer/app/shell/ExtensionHost'
 import { useRpc } from '@renderer/lib/useRpc'
 import { api } from '@renderer/lib/api'
@@ -37,7 +38,7 @@ type Upd = ReturnType<typeof useSettings.getState>['update']
 
 /** Las secciones, en el orden de la página (y del índice): lo que se configura una vez, cómo se ve y habla, lo que Aula hace
  *  sola, lo que guarda y, al final, la versión. */
-const ORDER: readonly SettingsSection[] = ['ai', 'platforms', 'appearance', 'general', 'persistent', 'devices', 'memory', 'data', 'about']
+const ORDER: readonly SettingsSection[] = ['ai', 'platforms', 'appearance', 'general', 'persistent', 'devices', 'memory', 'plugins', 'data', 'about']
 
 const INDEX_ICONS: Record<SettingsSection, LucideIcon> = {
   ai: Cpu,
@@ -47,6 +48,7 @@ const INDEX_ICONS: Record<SettingsSection, LucideIcon> = {
   persistent: Power,
   devices: MonitorSmartphone,
   memory: Brain,
+  plugins: Puzzle,
   data: Shield,
   about: Info
 }
@@ -78,7 +80,7 @@ export default function SettingsScreen() {
   }, [])
   const remote = api.remote && !owner
   const canManageAI = !api.remote || owner || manageAI
-  const shown = ORDER.filter((id) => !(remote && (id === 'platforms' || id === 'devices' || id === 'data')))
+  const shown = ORDER.filter((id) => !(remote && (id === 'platforms' || id === 'devices' || id === 'plugins' || id === 'data')))
   const active = useActiveSection(scroller, shown, !!settings)
   if (!settings) return null
   const note = owner
@@ -100,6 +102,7 @@ export default function SettingsScreen() {
     persistent: <AutomationsSection />,
     devices: <DevicesSection />,
     memory: <MemorySection />,
+    plugins: <PluginCenter />,
     data: <DataSection s={settings} update={update} />,
     about: <AboutSection />
   }
@@ -383,10 +386,8 @@ function GeneralSection({ s, update }: { s: AppSettings; update: Upd }) {
   )
 }
 
-function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
-  const { t } = useTranslation(['settings', 'common'])
-  const [confirm, setConfirm] = useState(false)
-  const [exporting, setExporting] = useState(false)
+function PluginCenter() {
+  const { t } = useTranslation('settings')
   const [savingVault, setSavingVault] = useState(false)
   const { data: installed, reload: reloadPlugins } = useRpc('data.plugins', undefined, { skip: api.remote })
   const manage = async (action: 'install' | 'enable' | 'disable' | 'remove', id = '') => {
@@ -403,6 +404,37 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
     } catch (e) { toast.error((e as Error).message) }
     finally { setSavingVault(false) }
   }
+  return (
+    <Section title={t('plugins.title')} rule={false}>
+      <div className="flex flex-wrap gap-2">
+        <ExtensionSettings />
+          <div className="basis-full border-y border-fill2 py-3 space-y-2">
+            <Button size="md" onClick={() => void manage('install')}>{t('data.installPlugin')}</Button>
+            {installed?.map(({ manifest, enabled }) => (
+              <div key={manifest.id} className="flex flex-wrap items-center gap-2">
+                <div className="flex-1 min-w-40 break-all">
+                  <div>{manifest.id} · {manifest.format}</div>
+                  <div className="t-footnote text-text3">{manifest.sections.map(k => t(('data.field_' + k) as 'data.field_notes')).join(' · ')}</div>
+                </div>
+                <Button size="md" onClick={() => void manage(enabled ? 'disable' : 'enable', manifest.id)}>
+                  {enabled ? t('data.disablePlugin') : t('data.enablePlugin')}
+                </Button>
+                <Button size="md" disabled={!enabled || savingVault} onClick={() => void saveVault(false, manifest.id)}>{t('data.runPlugin')}</Button>
+                <Button size="md" variant="ghost" onClick={() => void manage('remove', manifest.id)}>{t('data.removePlugin')}</Button>
+              </div>
+            ))}
+          </div>
+          <Button size="md" disabled={savingVault} onClick={() => void saveVault(false)}>{t('data.vaultNotes')}</Button>
+          <Button size="md" disabled={savingVault} onClick={() => void saveVault(true)}>{t('data.vaultPlugin')}</Button>
+      </div>
+    </Section>
+  )
+}
+
+function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
+  const { t } = useTranslation(['settings', 'common'])
+  const [confirm, setConfirm] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [library, setLibrary] = useState<string | null>(null)
   const [restoring, setRestoring] = useState(false)
   const { data: libs, reload: reloadLibs } = useRpc('data.libraries', undefined, { skip: api.remote })
@@ -440,28 +472,9 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
           <Button size="md" icon={<Icon name="folder-open" size={15} />} onClick={() => info && void api.invoke('app.showItemInFolder', { path: info.dataPath + '/settings.json' })}>
             {t('data.openFolder')}
           </Button>
-          <Button size="md" disabled={savingVault} onClick={() => void saveVault(false)}>{t('data.vaultNotes')}</Button>
-          <Button size="md" disabled={savingVault} onClick={() => void saveVault(true)}>{t('data.vaultPlugin')}</Button>
           <Button size="md" loading={exporting} icon={<Icon name="archive" size={15} />} onClick={() => void exportAll()}>
             {t('data.exportAll')}
           </Button>
-          <ExtensionSettings />
-          <div className="basis-full border-y border-fill2 py-3 space-y-2">
-            <Button size="md" onClick={() => void manage('install')}>{t('data.installPlugin')}</Button>
-            {installed?.map(({ manifest, enabled }) => (
-              <div key={manifest.id} className="flex flex-wrap items-center gap-2">
-                <div className="flex-1 min-w-40 break-all">
-                  <div>{manifest.id} · {manifest.format}</div>
-                  <div className="t-footnote text-text3">{manifest.sections.map(k => t(('data.field_' + k) as 'data.field_notes')).join(' · ')}</div>
-                </div>
-                <Button size="md" onClick={() => void manage(enabled ? 'disable' : 'enable', manifest.id)}>
-                  {enabled ? t('data.disablePlugin') : t('data.enablePlugin')}
-                </Button>
-                <Button size="md" disabled={!enabled || savingVault} onClick={() => void saveVault(false, manifest.id)}>{t('data.runPlugin')}</Button>
-                <Button size="md" variant="ghost" onClick={() => void manage('remove', manifest.id)}>{t('data.removePlugin')}</Button>
-              </div>
-            ))}
-          </div>
           <div className="basis-full flex flex-wrap gap-2">
             <Button size="md" disabled={restoring} onClick={() => void restore('create')}>{t('data.newFolder')}</Button>
             <Button size="md" disabled={restoring} onClick={() => void restore('open')}>{t('data.openLibrary')}</Button>

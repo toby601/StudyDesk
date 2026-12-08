@@ -359,6 +359,7 @@
     "mixed": "English questions · Chinese explanations",
     "courseDefault": "Use course language"
   },
+  "plugins": {"title": "Plugins", "configure": "Settings", "theme": "Sidebar theme", "auto": "Use app theme", "pine": "Pine", "indigo": "Indigo", "compact": "Compact view"},
   "data": {
     "title": "Privacy and data",
     "memory": "Memory",

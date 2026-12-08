@@ -13,7 +13,7 @@ const invoke = (id: string, event: 'command' | 'navigation') =>
 export function ExtensionSettings() {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined)
-  async function manage(action: 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string) {
+  async function manage(action: 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string) {
     try {
       await api.invoke('extensions.manage', { action, id, permission })
       await reload()
@@ -21,13 +21,30 @@ export function ExtensionSettings() {
     } catch (error) { toast.error((error as Error).message) }
   }
   return <div className="basis-full space-y-3 border-t border-line pt-4">
-    <strong className="block">{t('data.extensionCenter')}</strong>
+
     <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>
     {data?.map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
       <div className="flex-1 min-w-40 break-all">
         <div>{item.command} · {item.id}</div>
         <div className="t-footnote text-text3">{item.events.length ? t('data.jsNavigation') : t('data.jsStorage')}</div>
       </div>
+      <details className="basis-full">
+        <summary className="cursor-pointer text-text2">{t('plugins.configure')}</summary>
+        <div className="flex flex-wrap gap-4 py-2">
+          <label>{t('plugins.theme')}
+            <select className="ml-2 rounded-lg bg-fill2 p-2" value={item.theme}
+              onChange={e => void manage('theme', item.id, e.target.value)}>
+              <option value="auto">{t('plugins.auto')}</option>
+              <option value="pine">{t('plugins.pine')}</option>
+              <option value="indigo">{t('plugins.indigo')}</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={item.compact} onChange={e => void manage('compact', item.id, String(e.target.checked))} />
+            {t('plugins.compact')}
+          </label>
+        </div>
+      </details>
       {item.permissions.length > 0 && <fieldset className="basis-full flex flex-wrap gap-3 rounded-lg bg-fill2 p-3">
         <legend className="t-footnote text-text3">{t('data.readAccess')}</legend>
         {item.permissions.map(key => <label key={key} className="flex items-center gap-1">
@@ -48,7 +65,7 @@ export function ExtensionSettings() {
 export function ExtensionHost() {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined, { skip: api.remote })
-  const [panel, setPanel] = useState<{ title: string; text: string }>()
+  const [panel, setPanel] = useState<{ title: string; theme: string; compact: boolean; text: string; rows: { label: string; value: string; percent?: number }[] }>()
   useEffect(() => {
     const changed = () => { setPanel(undefined); void reload() }
     window.addEventListener(refresh, changed)
@@ -62,8 +79,8 @@ export function ExtensionHost() {
       const item = enabled.find(x => x.id === id)
       if (!item) return
       try {
-        const text = await invoke(id, 'command')
-        if (active) setPanel({ title: item.command, text })
+        const result = await invoke(id, 'command')
+        if (active) setPanel({ title: item.command, theme: item.theme, compact: item.compact, ...result })
       } catch (error) { toast.error((error as Error).message) }
     }
     const listener = (e: Event) => void run((e as CustomEvent).detail)
@@ -85,12 +102,21 @@ export function ExtensionHost() {
     }
   }, [data])
   if (!panel) return null
-  return <aside style={{ position: 'fixed', right: 12, top: 64, bottom: 12, width: 'min(350px, 92vw)', zIndex: 90, background: 'var(--bg, Canvas)' }}
+  const accent = panel.theme === 'pine' ? '#37866c' : panel.theme === 'indigo' ? '#7264d6' : 'var(--accent)'
+  return <aside style={{ borderTop: '4px solid ' + accent,  position: 'fixed', right: 12, top: 64, bottom: 12, width: 'min(350px, 92vw)', zIndex: 90, background: 'var(--bg, Canvas)' }}
     className="overflow-auto rounded-xl border border-line p-4 shadow-xl">
     <div className="flex items-center justify-between gap-2">
       <strong className="break-all">{panel.title}</strong>
       <Button size="md" onClick={() => setPanel(undefined)}>{t('data.jsClose')}</Button>
     </div>
     <p className="mt-4 whitespace-pre-wrap break-words">{panel.text}</p>
+    <dl className="mt-3">
+      {panel.rows.map((row, i) => <div key={i} className={panel.compact ? 'py-1' : 'py-3'}>
+        <dt className="font-medium break-words">{row.label}</dt>
+        <dd className="text-text2 break-words">{row.value}</dd>
+        {row.percent !== undefined && <progress className="w-full h-2" style={{ accentColor: accent }}
+          aria-label={row.label} value={row.percent} max={100} />}
+      </div>)}
+    </dl>
   </aside>
 }

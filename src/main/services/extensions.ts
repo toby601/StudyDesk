@@ -7,6 +7,8 @@ import { randomUUID } from 'node:crypto'
 interface Extension {
   id: string
   command: string
+  theme?: string
+  compact?: boolean
   permissions?: Field[]
   grants?: Field[]
   events: string[]
@@ -28,7 +30,7 @@ function save(profile: string, items: Extension[]) {
   renameSync(temp, file)
 }
 export function extensionList(profile: string) {
-  return list(profile).map(({ id, command, events, enabled, permissions = [], grants = [] }) => ({ id, command, events, enabled, permissions, grants }))
+  return list(profile).map(({ id, command, events, enabled, theme = 'auto', compact = false, permissions = [], grants = [] }) => ({ id, command, events, enabled, theme, compact, permissions, grants }))
 }
 let revision = 0
 export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string) {
@@ -45,6 +47,10 @@ export function manageExtension(profile: string, action: string, id: string, fil
           m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
         Object.keys(m).some(key => !['api','id','command','events','script','permissions'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
     items.push({ ...m, state: {}, enabled: false })
+  } else if (index >= 0 && action === 'theme' && permission && ['auto', 'pine', 'indigo'].includes(permission)) {
+    items[index].theme = permission
+  } else if (index >= 0 && action === 'compact' && ['true', 'false'].includes(permission ?? '')) {
+    items[index].compact = permission === 'true'
   } else if (index >= 0 && (action === 'grant' || action === 'revoke')) {
     const item = items[index]
     if (!permission || !fields.includes(permission as Field) || !item.permissions?.includes(permission as Field)) throw Error('Unknown permission')
@@ -79,7 +85,7 @@ newQuickJSWASMModuleFromVariant(require(workerData.variant).default).then(mod =>
 })
 `
 function execute(item: Extension, event: string, page: string, courses: unknown[]): Promise<string> {
-  const input = JSON.stringify({ event, page, courses, state: item.state })
+  const input = JSON.stringify({ event, page, courses, state: item.state, settings: { compact: item.compact ?? false } })
   const program = 'JSON.stringify((function(sdk){"use strict";\n' + item.script + '\n})(JSON.parse(' + JSON.stringify(input) + ')))'
   return new Promise((resolve, reject) => {
     const worker = new Worker(bootstrap, { eval: true, workerData: {
@@ -107,11 +113,17 @@ export function runExtension(profile: string, id: string, event: string, page: s
     if (version !== revision || raw.length > 32768) throw Error('Extension changed or output too large')
     const result = JSON.parse(raw)
     if (typeof result?.text !== 'string' || result.text.length > 4096) throw Error('Invalid extension output')
+    const rows: { label: string; value: string; percent?: number }[] = result.rows ?? []
+    if (!Array.isArray(rows) || rows.length > 40 || rows.some(row =>
+      typeof row?.label !== 'string' || row.label.length > 120 ||
+      typeof row.value !== 'string' || row.value.length > 200 ||
+      (row.percent !== undefined && (!Number.isFinite(row.percent) || row.percent < 0 || row.percent > 100))
+    )) throw Error('Invalid sidebar rows')
     if (result.state !== undefined) {
       item.state = result.state
       save(profile, items)
     }
-    return result.text as string
+    return { text: result.text as string, rows }
   })
   queue = task.then(() => {}, () => {})
   return task
