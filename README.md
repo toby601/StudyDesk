@@ -7,13 +7,13 @@
 <p align="center">用自己的讲义学一门课。让你常用的 AI 帮你拆解章节、讲清难点、出题练习。下次打开 StudyDesk，就能接着学，也能看到今天该重做的错题。</p>
 
 <p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Setup-x64-0.3.0-rc.7.exe"><strong>下载 RC7 安装版</strong></a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/StudyDesk-Windows-x64-0.3.0-rc.7.zip">免安装版</a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.7">版本说明</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/StudyDesk-Setup-x64-0.3.0-rc.8.exe"><strong>下载 RC8 安装版</strong></a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/StudyDesk-Windows-x64-0.3.0-rc.8.zip">免安装版</a> ·
+  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.8">版本说明</a> ·
   <a href="README.en.md">English</a>
 </p>
 
-<p align="center"><sub>Windows 11 x64 · RC8 本地候选版 · 公开下载 RC7 · 未签名</sub></p>
+<p align="center"><sub>Windows 11 x64 · RC8 公开测试版 · 暂无 Windows 发布者签名</sub></p>
 
 第一次打开，可以先用示例课程试学，不用填密钥。想用自己的资料开课，可以接入 ChatGPT（通过 Codex）、Claude、DeepSeek、Gemini 等，也可以用本机运行的模型。
 
@@ -22,7 +22,7 @@
   <img src="docs/readme/today.png" width="100%" alt="今日计划列出接下来要学的内容、每项预计用时和本周考试安排。">
 </picture>
 
-*图中是内置示例课程的「今日计划」。截图来自当前源码版，RC7 下载包仍使用旧图标。*
+*图中是内置示例课程的「今日计划」。截图来自当前源码版。*
 
 ## 拿手头的一章试试
 
@@ -62,7 +62,7 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 界面语言和学习语言可以分开选。学习时可以全用中文或英文。如果上课和考试用英文，想用中文弄懂推导，可以选「中英结合」。这时 StudyDesk 会请 AI 用英文出题、写最终答案，用中文解释每一步的理由。
 
-## RC8 预览 · 给不同学期分开建库
+## RC8 · 给不同学期分开建库
 
 想试试新的复习安排，又担心弄乱进度？在「设置 → 数据」把资料库复制到空文件夹，重启后切换到副本。也可以把课程摘要、学习目标和术语导出成 Markdown，在 Obsidian 里读。要保留错题和导师对话，请用 ZIP 备份。
 
@@ -78,7 +78,7 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 **安装方式**　安装版和免安装版选一个即可。免安装版需要完整解压，再打开 `StudyDesk/StudyDesk.exe`。两者默认共用同一份资料库，升级前请先备份并退出应用。
 
-**Windows 提示**　RC7 暂无 Windows 发布者签名。请用 `Get-FileHash` 对照[发布页的 SHA-256 清单](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.7/SHA256SUMS.txt)。如果系统拦截，请停止安装，保留安全防护。
+**Windows 提示**　RC8 暂无 Windows 发布者签名。请用 `Get-FileHash` 对照[发布页的 SHA-256 清单](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.8/SHA256SUMS.txt)。如果系统拦截，请停止安装，保留安全防护。
 
 **资料去向**　课程和进度保存在本机。使用云端 AI 时，服务商可能收到讲义片段、作答、附件和对话历史。只上传有权分享的材料。备份 ZIP 含私人内容，请按未加密文件保管。
 
