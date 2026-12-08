@@ -359,7 +359,7 @@
     "mixed": "English questions · Chinese explanations",
     "courseDefault": "Use course language"
   },
-  "plugins": {"title": "Plugins", "configure": "Settings", "theme": "Sidebar theme", "auto": "Use app theme", "pine": "Pine", "indigo": "Indigo", "compact": "Compact view", "palette": "App palette", "original": "Terracotta", "details": "Details and settings", "back": "Back to plugins", "catalog": "Browse bundled plugins", "install": "Install", "installed": "Installed", "github": "Install or update from GitHub", "url": "Raw URL with 40-character commit hash", "verify": "Download and verify", "update": "Update from file", "rollback": "Roll back to", "online": "Browse online plugins", "refresh": "Refresh catalog", "upgrade": "Update"},
+  "plugins": {"title": "Plugins", "configure": "Settings", "theme": "Sidebar theme", "auto": "Use app theme", "pine": "Pine", "indigo": "Indigo", "compact": "Compact view", "palette": "App palette", "original": "Terracotta", "details": "Details and settings", "back": "Back to plugins", "catalog": "Browse bundled plugins", "install": "Install", "installed": "Installed", "github": "Install or update from GitHub", "url": "Raw URL with 40-character commit hash", "verify": "Download and verify", "update": "Update from file", "rollback": "Roll back to", "online": "Browse online plugins", "refresh": "Refresh catalog", "upgrade": "Update", "discover": "Discover", "tools": "Install and export", "search": "Search by name or purpose", "community": "Online", "bundled": "Built in", "navigation": "Page visits", "granted": "granted", "noResults": "No matching plugins", "empty": "No JavaScript plugins installed"},
   "data": {
     "title": "Privacy and data",
     "memory": "Memory",

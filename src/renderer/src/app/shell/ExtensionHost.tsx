@@ -1,7 +1,9 @@
+import './plugins.css'
 import { extensionCatalog } from '@shared/extensionCatalog'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, toast } from '@renderer/design'
+import { Activity, ChartColumn, Puzzle, Search, Download, Settings2, Cloud, Package, Check, RefreshCw } from 'lucide-react'
+import { Button, Switch, toast } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { useRpc } from '@renderer/lib/useRpc'
 import { useNav } from '../router'
@@ -11,7 +13,21 @@ const refresh = 'studydesk-extensions-changed'
 const invoke = (id: string, event: 'command' | 'navigation') =>
   api.invoke('extensions.run', { id, event, page: useNav.getState().route.name })
 
-export function ExtensionSettings() {
+function PluginArt({ id }: { id: string }) {
+  const visits = id === 'page-visits'
+  const Glyph = visits ? Activity : id.includes('dashboard') ? ChartColumn : Puzzle
+  return <div className={'plugin-art ' + (visits ? 'plugin-mint' : '')} aria-hidden="true">
+    <span><Glyph size={26} strokeWidth={1.8} /></span>
+    {visits ? <div className="plugin-heat">
+      {Array.from({ length: 72 }, (_, i) => <i key={i} style={{ opacity: 0.12 + ((i * 7 + i * i * 3) % 17) / 21 }} />)}
+    </div> : <div className="plugin-bars">
+      {[26, 45, 36, 72, 51, 64, 89, 70, 98].map((height, i) =>
+        <i key={i} style={{ height: height + '%', opacity: .24 + i * .09 }} />)}
+    </div>}
+  </div>
+}
+
+export function ExtensionSettings({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined)
   const [selected, setSelected] = useState('')
@@ -31,51 +47,86 @@ export function ExtensionSettings() {
       if (action === 'online') setFetching(true)
       await api.invoke('extensions.manage', { action, id, permission, key })
       if (action === 'catalog') setSelected(id)
+      if (action === 'online' || action === 'install' || action === 'github') { setTab('installed'); setQuery('') }
       if (action === 'remove') setSelected('')
       await reload()
       window.dispatchEvent(new Event(refresh))
     } catch (error) { toast.error((error as Error).message) }
     finally { if (action === 'online') setFetching(false) }
   }
-  return <div className="basis-full space-y-3 border-t border-line pt-4">
-
-    {!selected && <div className="rounded-xl bg-fill1 p-3">
-      <Button size="md" loading={fetching} onClick={() => void refreshOnline()}>
-        {online ? t('plugins.refresh') : t('plugins.online')}
-      </Button>
-      {online?.map(entry => {
-        const current = data?.find(item => item.id === entry.id)
-        const installed = !!current?.version && current.version.localeCompare(entry.version, 'en', { numeric: true }) >= 0
-        return <div key={entry.id} className="flex flex-wrap items-center gap-3 border-b border-line py-3">
-          <div className="min-w-40 flex-1">
-            <strong>{entry.command}</strong> · v{entry.version}
-            <p className="text-text2">{entry.description}</p>
-            <p className="t-footnote text-text3">{entry.events.length ? t('data.jsNavigation') : t('data.jsStorage')}
-              {entry.permissions.map(key => ' · ' + t(('data.field_' + key) as 'data.field_notes'))}</p>
-          </div>
-          <Button size="md" disabled={!data || fetching || installed} onClick={() => void manage('online', entry.id, undefined, entry.sha256)}>
-            {installed ? t('plugins.installed') : current ? t('plugins.upgrade') : t('plugins.install')}
-          </Button>
+  const [tab, setTab] = useState<'discover' | 'installed' | 'tools'>('discover')
+  const [query, setQuery] = useState('')
+  const matches = (entry: { command: string; id: string; description: string }) =>
+    [entry.command, entry.id, entry.description].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  const entries = [...(online ?? []), ...extensionCatalog.filter(local => !online?.some(e => e.id === local.id))].filter(matches)
+  const installed = data?.filter(matches) ?? []
+  const openDetails = (id: string) => setSelected(id)
+  return <div className="plugin-browser w-full min-w-0 space-y-4">
+    {!selected && <>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
+        <div className="flex flex-wrap gap-4">
+          {(['discover', 'installed', 'tools'] as const).map(key =>
+            <button type="button" key={key} aria-pressed={tab === key} className="plugin-tab"
+              onClick={() => { setTab(key); setQuery('') }}>
+              {t(`plugins.${key}`)}{key === 'installed' && <span className="ml-1.5 tabular-nums">{data?.length ?? 0}</span>}
+            </button>)}
         </div>
-      })}
-    </div>}
-    {!selected && <details className="rounded-xl bg-fill1 p-3">
-      <summary className="cursor-pointer font-medium">{t('plugins.catalog')}</summary>
-      {extensionCatalog.map(entry => {
-        const installed = data?.some(item => item.id === entry.id)
-        return <div key={entry.id} className="flex flex-wrap items-center gap-3 border-b border-line py-3">
-          <div className="min-w-40 flex-1">
-            <strong>{entry.command}</strong> · v{entry.version}
-            <p className="text-text2">{entry.description}</p>
-            <p className="t-footnote text-text3">{entry.events.length ? t('data.jsNavigation') : t('data.jsStorage')}
-              {entry.permissions.map(key => ' · ' + t(('data.field_' + key) as 'data.field_notes'))}</p>
-          </div>
-          <Button size="md" disabled={!data || installed} onClick={() => void manage('catalog', entry.id)}>
-            {installed ? t('plugins.installed') : t('plugins.install')}
-          </Button>
-        </div>
-      })}
-    </details>}
+        {tab === 'discover' && <button className="inline-flex items-center gap-1.5 text-text2 py-2 hover:text-text"
+          disabled={fetching} onClick={() => void refreshOnline()}>
+          <RefreshCw size={14} className={fetching ? 'animate-spin' : ''} />
+          {online ? t('plugins.refresh') : t('plugins.online')}
+        </button>}
+      </div>
+      {tab !== 'tools' && <label className="flex items-center gap-2 rounded-xl border border-line bg-field px-3 py-2.5 focus-within:ring-1 focus-within:ring-accent">
+        <Search size={17} className="text-text3" />
+        <input type="search" aria-label={t('plugins.search')} placeholder={t('plugins.search')}
+          value={query} onChange={e => setQuery(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" />
+      </label>}
+      {tab === 'discover' && <div className="plugin-grid">
+        {entries.map(entry => {
+          const current = data?.find(item => item.id === entry.id)
+          const remote = online?.find(e => e.id === entry.id)
+          const upgrade = current && remote && current.version.localeCompare(remote.version, 'en', { numeric: true }) < 0
+          const install = () => remote ? manage('online', entry.id, undefined, remote.sha256) : manage('catalog', entry.id)
+          return <article className="plugin-card" key={entry.id}>
+            <PluginArt id={entry.id} />
+            <div className="flex flex-1 flex-col gap-2 p-4">
+              <div className="flex items-center justify-between gap-2 text-text3 t-footnote">
+                <span className="inline-flex items-center gap-1">{remote ? <Cloud size={14} /> : <Package size={14} />}
+                  {remote ? t('plugins.community') : t('plugins.bundled')}</span>
+                <span>v{entry.version}</span>
+              </div>
+              <h3 className="text-base font-semibold break-words">{entry.command}</h3>
+              <p className="text-text2 leading-relaxed flex-1 break-words">{entry.description}</p>
+              <div className="flex flex-wrap gap-1.5 py-1">
+                {entry.events.length > 0 && <span className="plugin-tag">{t('plugins.navigation')}</span>}
+                {entry.permissions.map(k => <span className="plugin-tag" key={k}>{t(('data.field_' + k) as 'data.field_notes')}</span>)}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                {current && <span className="inline-flex items-center gap-1.5 text-text2"><Check size={15}/>{t('plugins.installed')}</span>}
+                {current && !upgrade ? <Button size="md" onClick={() => openDetails(entry.id)}>{t('plugins.details')}</Button>
+                  : <button className="plugin-install" disabled={!data || fetching} onClick={() => void install()}>
+                    <Download size={15}/>{upgrade ? t('plugins.upgrade') : t('plugins.install')}</button>}
+              </div>
+            </div>
+          </article>
+        })}
+      </div>}
+      {tab === 'installed' && installed.map(item => <div key={item.id} className="flex items-center gap-3 border-b border-line pb-4">
+        <button className="flex items-center gap-3 flex-1 min-w-0 text-left" onClick={() => openDetails(item.id)}>
+          <span className="rounded-xl bg-fill2 p-2.5"><Puzzle size={20}/></span>
+          <span className="min-w-0"><strong className="block break-words">{item.command}</strong>
+            <span className="text-text3 t-footnote">{item.version && 'v' + item.version + ' · '}{item.grants.length}/{item.permissions.length} {t('plugins.granted')}</span>
+          </span>
+        </button>
+        <Switch label={item.command} checked={item.enabled} onChange={v => void manage(v ? 'enable' : 'disable', item.id)} />
+        <button aria-label={t('plugins.details') + ' ' + item.command} className="p-2 rounded-lg hover:bg-fill2" onClick={() => openDetails(item.id)}><Settings2 size={18}/></button>
+      </div>)}
+      {((tab === 'installed' && !installed.length) || (tab === 'discover' && !entries.length)) &&
+        <p role="status" className="text-center py-6 text-text2">{query ? t('plugins.noResults') : t('plugins.empty')}</p>}
+    </>}
+    {!selected && tab === 'tools' && <div className="space-y-3">
+      <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>
     {!selected && <details className="rounded-xl bg-fill1 p-3">
       <summary className="cursor-pointer font-medium">{t('plugins.github')}</summary>
       <form className="space-y-2 pt-3" onSubmit={async e => {
@@ -96,14 +147,15 @@ export function ExtensionSettings() {
         <button className="rounded-lg bg-fill2 px-3 py-2" disabled={fetching}>{t('plugins.verify')}</button>
       </form>
     </details>}
-    {selected ? <Button size="md" onClick={() => setSelected('')}>{t('plugins.back')}</Button>
-      : <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>}
-    {data?.filter(item => !selected || selected === item.id).map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>}
+    {selected && <Button size="md" onClick={() => setSelected('')}>{t('plugins.back')}</Button>}
+    {data?.filter(item => selected === item.id).map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
+      <div className="basis-full overflow-hidden rounded-xl"><PluginArt id={item.id} /></div>
       <div className="flex-1 min-w-40 break-all">
         <div>{item.command} · {item.id}{item.version && ' · v' + item.version}</div>
         <div className="t-footnote text-text3">{item.events.length ? t('data.jsNavigation') : t('data.jsStorage')}</div>
       </div>
-      {!selected && <Button size="md" onClick={() => setSelected(item.id)}>{t('plugins.details')}</Button>}
       {selected && <div className="basis-full rounded-xl bg-fill1 p-3">
         {item.description && <p className="mb-3 break-words">{item.description}</p>}
         <div className="mb-3 flex flex-wrap gap-2">

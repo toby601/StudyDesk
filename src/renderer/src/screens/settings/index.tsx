@@ -119,9 +119,10 @@ export default function SettingsScreen() {
         <SettingsIndex sections={shown} active={active} onPick={go} />
         <Stagger className="min-w-0 max-w-[720px] flex-1">
           {note && <p className="t-callout text-text2 pt-4">{note}</p>}
-          {shown.map((id, i) => (
+          {(section === 'plugins' && shown.includes('plugins') ? shown.filter(id => id === 'plugins') : shown).map((id, i) => (
             <div key={id} data-settings-section={id} className="scroll-mt-2">
               {i > 0 && <Rule />}
+              {id === 'plugins' && section === 'plugins' && <button className="pt-4 text-text2 @4xl:hidden" onClick={() => go('ai')}>← {t('title')}</button>}
               {body[id]}
             </div>
           ))}
@@ -421,7 +422,7 @@ function PluginCenter() {
   return (
     <Section title={t('plugins.title')} rule={false}>
       <div className="flex flex-wrap gap-2">
-        <ExtensionSettings />
+        <ExtensionSettings>
           <div className="basis-full border-y border-fill2 py-3 space-y-2">
             <Button size="md" onClick={() => void manage('install')}>{t('data.installPlugin')}</Button>
             {installed?.map(({ manifest, enabled }) => (
@@ -440,6 +441,7 @@ function PluginCenter() {
           </div>
           <Button size="md" disabled={savingVault} onClick={() => void saveVault(false)}>{t('data.vaultNotes')}</Button>
           <Button size="md" disabled={savingVault} onClick={() => void saveVault(true)}>{t('data.vaultPlugin')}</Button>
+        </ExtensionSettings>
       </div>
     </Section>
   )
