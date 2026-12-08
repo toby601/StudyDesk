@@ -1,0 +1,9 @@
+StudyDesk for macOS
+
+将 StudyDesk 拖到“应用程序”，推出磁盘映像，再从“应用程序”打开。
+按 ⌘, 打开设置，⌘K 搜索，⌘Q 退出。默认资料库位于 ~/Library/Application Support/StudyDesk。
+更新前请备份资料库。当前版本需手动更新。使用云端 AI 时，所选资料和问题可能发给服务商。
+
+Drag StudyDesk to Applications, eject the disk image, then open StudyDesk from Applications.
+Use Command-comma for Settings, Command-K for search and Command-Q to quit.
+Back up your library before updating manually. Cloud AI providers may receive selected materials and questions.

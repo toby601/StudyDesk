@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Check signing safeguards with mock credentials
+        run: bash scripts/build/mac-signed.test.sh
       - uses: actions/setup-node@v6
         with:
           node-version: 24
