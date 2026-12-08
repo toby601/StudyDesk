@@ -10,16 +10,16 @@
 
 ## 写第一个插件
 
-把 [术语导出示例](../examples/vault/glossary.json) 保存为 UTF-8 JSON。在「设置 → 数据 → 运行导出插件」选择文件。宿主会显示插件标识、格式和请求的字段，确认后再选择输出位置。插件按次运行，无需安装。当前接口只接受声明式导出规则，不执行脚本。
+把 [术语导出示例](../examples/vault/glossary.json) 保存为 UTF-8 JSON。在「设置 → 数据 → 运行导出插件」选择文件。宿主会显示插件标识、格式和请求的字段，确认后再选择输出位置。也可以选「安装导出插件」，导入后默认停用。检查字段后启用，点击运行并确认导出范围。安装记录和开关按本机资料库保存，卸载会移除该条记录。当前接口只接受声明式导出规则，不执行脚本。
 
 | 字段 | 约定 |
 |---|---|
 | api | 整数 1 |
 | id | 小写英文字母开头，可含小写字母、数字及连字符，最长 48 个字符 |
-| sections | 非空且不可重复。topics 取主题名称和摘要，objectives 取学习目标，glossary 取术语和定义 |
+| sections | 非空且不可重复。topics 取主题名称和摘要，objectives 取学习目标，glossary 取术语和定义，notes 取个人笔记，attempts 取练习记录，reviews 取卡片到期时间 |
 | format | markdown 或 json |
 
-标题始终包含在内。JSON 输出每门课一个对象，title 为字符串，topics 为含 title 和 summary 的对象数组，objectives 为字符串数组，glossary 为含 term 和 definition 的对象数组。未申请的字段不写入。文件编号只在本次导出内有效。清单最大 8192 字节，不接受额外字段。远程客户端不能调用此接口。
+[练习和复习示例](../examples/vault/study-records.json) 请求 attempts 和 reviews。JSON 中 attempts 每项含 exerciseID、date、credit、hints，reviews 每项含 id 和 due，notes 是笔记键到正文的映射。标题始终包含在内。JSON 输出每门课一个对象，title 为字符串，topics 为含 title 和 summary 的对象数组，objectives 为字符串数组，glossary 为含 term 和 definition 的对象数组。未申请的字段不写入。文件编号只在本次导出内有效。清单最大 8192 字节，不接受额外字段。远程客户端不能调用此接口。
 
 ## 后续设计，尚未实现
 

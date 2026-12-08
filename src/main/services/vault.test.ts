@@ -2,7 +2,7 @@ import { it, expect, afterEach } from 'vitest'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { exportVault, recipe, standard } from './vault'
+import { plugins, updatePlugins, exportVault, recipe, standard } from './vault'
 
 const dirs: string[] = []
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }) })
@@ -44,4 +44,28 @@ it('rejects scripts, private fields, traversal and unknown API versions', async 
     writeFileSync(file, JSON.stringify({ ...standard, ...patch }))
     await expect(recipe(file)).rejects.toThrow()
   }
+})
+
+it('isolates installations and exports only authorized progress fields', async () => {
+  const { root, parent } = fixture()
+  const other = fixture().root
+  const plugin: typeof standard = { api: 1, id: 'history', sections: ['attempts', 'reviews'], format: 'json' }
+  updatePlugins(root, 'install', plugin.id, plugin)
+  expect(plugins(root)[0].enabled).toBe(false)
+  updatePlugins(root, 'enable', plugin.id)
+  expect(plugins(root)[0].enabled).toBe(true)
+  expect(plugins(other)).toEqual([])
+  writeFileSync(join(root, 'Packs', 'demo', 'progress.json'), JSON.stringify({
+    notes: { a: 'private' }, attempts: [{ exerciseID: 'q', credit: 1, input: 'private' }],
+    cards: { a: { due: '2026-12-09T00:00:00.000Z' } }
+  }))
+  const out = await exportVault(root, parent, plugin)
+  const data = readFileSync(join(out.path, 'course-1.json'), 'utf8')
+  expect(data).not.toContain('private')
+  expect(JSON.parse(data).attempts[0].credit).toBe(1)
+  expect(JSON.parse(data).reviews[0].id).toBe('a')
+  updatePlugins(root, 'disable', plugin.id)
+  expect(plugins(root)[0].enabled).toBe(false)
+  updatePlugins(root, 'remove', plugin.id)
+  expect(plugins(root)).toEqual([])
 })

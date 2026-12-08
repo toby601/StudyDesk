@@ -1,4 +1,4 @@
-import { exportVault, recipe, standard } from '@main/services/vault'
+import { plugins, updatePlugins, exportVault, recipe, standard } from '@main/services/vault'
 import { app, BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
 import { extname, join } from 'node:path'
 import { handle, emit } from '../rpc'
@@ -33,10 +33,28 @@ export function register(): void {
   handle('settings.systemLanguages', () => systemLanguages())
 
   const base = process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk')
+  const profile = app.getPath('userData')
+  handle('data.plugins', (_, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    return plugins(profile)
+  })
+  handle('data.managePlugin', async (args, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    if (args.action === 'install') {
+      const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk plugin', extensions: ['json'] }] })
+      if (pick.canceled || !pick.filePaths[0]) return
+      const manifest = await recipe(pick.filePaths[0])
+      updatePlugins(profile, 'install', manifest.id, manifest)
+    } else updatePlugins(profile, args.action, args.id)
+  })
   handle('data.vault', async (args, ctx) => {
     if (ctx.remote || typeof args?.custom !== 'boolean') throw invalidArgs('Desktop only')
     let plugin = standard
-    if (args.custom) {
+    if (args.pluginId !== undefined) {
+      const entry = plugins(profile).find(item => item.manifest.id === args.pluginId)
+      if (!entry?.enabled) throw invalidArgs('Plugin disabled')
+      plugin = entry.manifest
+    } else if (args.custom) {
       const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk plugin', extensions: ['json'] }] })
       if (pick.canceled || !pick.filePaths[0]) return null
       plugin = await recipe(pick.filePaths[0])
@@ -46,11 +64,13 @@ export function register(): void {
       type: 'question', defaultId: 0, cancelId: 0,
       buttons: zh ? ['取消', '选择保存位置'] : ['Cancel', 'Choose destination'],
       message: zh ? '导出当前资料库中所有课程的标题和以下内容？' : 'Export all course titles and the following fields?',
-      detail: [plugin.id, plugin.format, ...plugin.sections.map(k => zh ? { topics: '主题与摘要', objectives: '学习目标', glossary: '术语表' }[k] : k)].join(' · ')
+      detail: [plugin.id, plugin.format, ...plugin.sections.map(k => zh ? { topics: '主题与摘要', objectives: '学习目标', glossary: '术语表', notes: '个人笔记', attempts: '练习记录', reviews: '卡片到期时间' }[k] : k)].join(' · ')
     })
     if (answer.response !== 1) return null
     const target = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
     if (target.canceled || !target.filePaths[0]) return null
+    if (args.pluginId !== undefined && !plugins(profile).some(item => item.enabled &&
+      JSON.stringify(item.manifest) === JSON.stringify(plugin))) throw invalidArgs('Plugin changed')
     return exportVault(paths.root(), target.filePaths[0], plugin)
   })
   handle('data.libraries', () => {

@@ -387,10 +387,17 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
   const [confirm, setConfirm] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [savingVault, setSavingVault] = useState(false)
-  const saveVault = async (custom: boolean) => {
+  const { data: installed, reload: reloadPlugins } = useRpc('data.plugins', undefined, { skip: api.remote })
+  const manage = async (action: 'install' | 'enable' | 'disable' | 'remove', id = '') => {
+    try {
+      await api.invoke('data.managePlugin', { action, id })
+      await reloadPlugins()
+    } catch (e) { toast.error((e as Error).message) }
+  }
+  const saveVault = async (custom: boolean, pluginId?: string) => {
     setSavingVault(true)
     try {
-      const result = await api.invoke('data.vault', { custom })
+      const result = await api.invoke('data.vault', { custom, pluginId })
       if (result) toast.success(t('data.exported'), result.path)
     } catch (e) { toast.error((e as Error).message) }
     finally { setSavingVault(false) }
@@ -437,6 +444,22 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
           <Button size="md" loading={exporting} icon={<Icon name="archive" size={15} />} onClick={() => void exportAll()}>
             {t('data.exportAll')}
           </Button>
+          <div className="basis-full border-y border-fill2 py-3 space-y-2">
+            <Button size="md" onClick={() => void manage('install')}>{t('data.installPlugin')}</Button>
+            {installed?.map(({ manifest, enabled }) => (
+              <div key={manifest.id} className="flex flex-wrap items-center gap-2">
+                <div className="flex-1 min-w-40 break-all">
+                  <div>{manifest.id} · {manifest.format}</div>
+                  <div className="t-footnote text-text3">{manifest.sections.map(k => t(('data.field_' + k) as 'data.field_notes')).join(' · ')}</div>
+                </div>
+                <Button size="md" onClick={() => void manage(enabled ? 'disable' : 'enable', manifest.id)}>
+                  {enabled ? t('data.disablePlugin') : t('data.enablePlugin')}
+                </Button>
+                <Button size="md" disabled={!enabled || savingVault} onClick={() => void saveVault(false, manifest.id)}>{t('data.runPlugin')}</Button>
+                <Button size="md" variant="ghost" onClick={() => void manage('remove', manifest.id)}>{t('data.removePlugin')}</Button>
+              </div>
+            ))}
+          </div>
           <div className="basis-full flex flex-wrap gap-2">
             <Button size="md" disabled={restoring} onClick={() => void restore('create')}>{t('data.newFolder')}</Button>
             <Button size="md" disabled={restoring} onClick={() => void restore('open')}>{t('data.openLibrary')}</Button>

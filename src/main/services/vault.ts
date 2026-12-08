@@ -1,7 +1,11 @@
 import { lstat, readFile, readdir, mkdtemp, writeFile, realpath } from 'node:fs/promises'
 import { join, relative, isAbsolute } from 'node:path'
 
-const fields = ['topics', 'objectives', 'glossary'] as const
+import { decodeProgress } from '@shared/schema/progress'
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+
+const fields = ['topics', 'objectives', 'glossary', 'notes', 'attempts', 'reviews'] as const
 type Field = typeof fields[number]
 export interface Recipe {
   api: 1
@@ -9,7 +13,7 @@ export interface Recipe {
   sections: Field[]
   format: 'markdown' | 'json'
 }
-export const standard: Recipe = { api: 1, id: 'course-notes', sections: [...fields], format: 'markdown' }
+export const standard: Recipe = { api: 1, id: 'course-notes', sections: ['topics', 'objectives', 'glossary'], format: 'markdown' }
 
 async function read(file: string, limit: number) {
   const stat = await lstat(file)
@@ -17,7 +21,9 @@ async function read(file: string, limit: number) {
   return JSON.parse(await readFile(file, 'utf8'))
 }
 export async function recipe(file: string): Promise<Recipe> {
-  const r = await read(file, 8192)
+  return validate(await read(file, 8192))
+}
+function validate(r: Recipe): Recipe {
   if (r?.api !== 1 || typeof r.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(r.id)
     || !['markdown', 'json'].includes(r.format) || !Array.isArray(r.sections)
     || !r.sections.length || r.sections.some((s: Field) => !fields.includes(s))
@@ -25,18 +31,58 @@ export async function recipe(file: string): Promise<Recipe> {
     throw Error('Invalid StudyDesk plugin manifest (v1)')
   return r
 }
+export type Installed = { manifest: Recipe; enabled: boolean }
+
+export function plugins(profile: string): Installed[] {
+  try {
+    const saved = JSON.parse(readFileSync(join(profile, 'export-plugins.json'), 'utf8'))
+    return saved.map((item: Installed) => ({ manifest: validate(item.manifest), enabled: item.enabled === true }))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw error
+  }
+}
+
+export function updatePlugins(profile: string, action: string, id: string, manifest?: Recipe) {
+  const items = plugins(profile)
+  const index = items.findIndex(item => item.manifest.id === id)
+  if (action === 'install' && manifest && index < 0) {
+    items.push({ manifest: validate(manifest), enabled: false })
+  } else if (action === 'remove' && index >= 0) {
+    items.splice(index, 1)
+  } else if ((action === 'enable' || action === 'disable') && index >= 0) {
+    items[index].enabled = action === 'enable'
+  } else throw Error('Duplicate or unknown plugin')
+  const file = join(profile, 'export-plugins.json')
+  const temp = file + '.' + randomUUID()
+  writeFileSync(temp, JSON.stringify(items), { flag: 'wx', mode: 0o600 })
+  renameSync(temp, file)
+}
+
 const str = (v: unknown) => typeof v === 'string' ? v : ''
 const list = (v: unknown) => Array.isArray(v) ? v : []
 // Quote Markdown syntax, HTML, embeds and wikilinks from untrusted course text.
 const md = (v: string) => v.replace(/\s+/g, ' ').trim().replace(/[!-/:-@[-`{-~]/g, '\\$&')
 
-function project(p: Record<string, unknown>, r: Recipe) {
+function project(p: Record<string, unknown>, r: Recipe, raw: unknown) {
   const title = str(p.title)
   if (!title) throw Error('Missing course title')
   const data: Record<string, unknown> = { title }
   const lines = ['# ' + md(title)]
+  const progress = decodeProgress(raw ?? {})
   for (const field of r.sections) {
-    if (field === 'glossary') {
+    if (field === 'notes') {
+      data.notes = progress.notes
+      for (const note of Object.values(progress.notes)) lines.push(md(note))
+    } else if (field === 'attempts') {
+      const attempts = progress.attempts.map(({ exerciseID, date, credit, hints }) => ({ exerciseID, date, credit, hints }))
+      data.attempts = attempts
+      for (const a of attempts) lines.push(md([a.exerciseID, a.date, a.credit, a.hints].join(' · ')))
+    } else if (field === 'reviews') {
+      const reviews = Object.entries(progress.cards).map(([id, card]) => ({ id, due: card.due }))
+      data.reviews = reviews
+      for (const card of reviews) lines.push(md(card.id + ' · ' + card.due))
+    } else if (field === 'glossary') {
       const terms = list(p.glossary).map(g => ({ term: str(g?.term), definition: str(g?.definition) }))
       data.glossary = terms
       for (const g of terms) lines.push('**' + md(g.term) + '**  ' + md(g.definition))
@@ -65,8 +111,16 @@ export async function exportVault(root: string, parent: string, r: Recipe) {
   const index = ['# StudyDesk']
   for (const [i, dir] of dirs.entries()) {
     const p = await read(join(packs, dir.name, 'pack.json'), 16 * 1024 * 1024)
+    let progress: unknown
+    if (r.sections.some(k => ['notes', 'attempts', 'reviews'].includes(k))) {
+      try {
+        progress = await read(join(packs, dir.name, 'progress.json'), 64 * 1024 * 1024)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+      }
+    }
     const name = 'course-' + (i + 1) + (r.format === 'json' ? '.json' : '.md')
-    await writeFile(join(output, name), project(p, r), { flag: 'wx', mode: 0o600 })
+    await writeFile(join(output, name), project(p, r, progress), { flag: 'wx', mode: 0o600 })
     index.push('- [' + md(str(p.title)) + '](' + name + ')')
   }
   await writeFile(join(output, 'Index.md'), index.join('\n'), { flag: 'wx', mode: 0o600 })
