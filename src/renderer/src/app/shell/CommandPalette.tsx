@@ -14,6 +14,7 @@ import { openCourseSource } from '@renderer/screens/documents/lib'
 import { navigate } from '../router'
 import { ASK_VALUE, filterCommands, focusSnippet, paletteValues, splitGroups, type ScoredGroup } from './paletteOrder'
 import { usePalette, registerCommands, type PaletteCommand } from './paletteStore'
+import { sampleLabel } from '@renderer/lib/sample'
 import { useCourses } from '@renderer/lib/courses'
 
 export { usePalette, registerCommands, type PaletteCommand }
@@ -92,9 +93,9 @@ export function CommandPalette() {
     const list: PaletteCommand[] = []
     for (const p of providers.values()) list.push(...p())
     for (const c of courses)
-      list.push({ id: `course:${c.id}`, group: 'courses', label: c.title, hint: c.subject, keywords: [c.subject], icon: <CourseIcon icon={c.icon} hue={c.hue} size={24} title={c.title} radius={7} />, run: () => navigate({ name: 'course', id: c.id }) })
+      list.push({ id: `course:${c.id}`, group: 'courses', label: sampleLabel(c.id, c.title), hint: sampleLabel(c.id, c.subject), keywords: [c.title, c.subject], icon: <CourseIcon icon={c.icon} hue={c.hue} size={24} title={c.title} radius={7} />, run: () => navigate({ name: 'course', id: c.id }) })
     return list
-  }, [isOpen, providers, courses])
+  }, [isOpen, providers, courses, t])
 
   const q = query.trim()
   const { strong, weak } = useMemo(() => splitGroups(filterCommands(commands, query), query), [commands, query])
@@ -204,7 +205,7 @@ function Item({ value, icon, label, hint, onSelect }: { value: string; icon?: Re
 /** Un resultado de dentro de los cursos: qué es y dónde está, y el trozo de texto con lo buscado resaltado. */
 function HitItem({ hit, onSelect }: { hit: LibraryHit; onSelect: () => void }) {
   const { t } = useTranslation('palette')
-  const where = [t(`kinds.${hit.kind}`), hit.page ? t('page', { page: hit.page }) : null, hit.courseTitle].filter(Boolean).join(' · ')
+  const where = [t(`kinds.${hit.kind}`), hit.page ? t('page', { page: hit.page }) : null, hit.courseTitle && sampleLabel(hit.courseID, hit.courseTitle)].filter(Boolean).join(' · ')
   return (
     <Command.Item value={`hit:${hit.id}`} onSelect={onSelect} className="group flex items-start gap-3 rounded-[10px] px-2.5 py-2 cursor-default data-[selected=true]:bg-selected">
       <span className="w-6 h-5 grid place-items-center text-text2 shrink-0">

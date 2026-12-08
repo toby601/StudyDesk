@@ -8,7 +8,7 @@ import i18next from '@renderer/i18n'
 import { TOOLS } from '@renderer/tools/registry'
 import { useCourses } from '@renderer/lib/courses'
 import { daysUntil } from '@renderer/lib/format'
-import { showsAsSample } from '@renderer/lib/sample'
+import { sampleLabel, showsAsSample } from '@renderer/lib/sample'
 import { registerCommands } from './paletteStore'
 import { toolCommandSpecs } from './toolCommands'
 import { studyCommandSpecs, studyCourse, type StudyCommandId } from './studyCommands'
@@ -59,7 +59,7 @@ export function useBuiltinCommands(): void {
         studyCommandSpecs(target).map((c) => ({
           id: `study-${c.id}`,
           group: 'study' as const,
-          label: t(`palette:study.${c.id}`, { course: target?.title ?? '' }),
+          label: t(`palette:study.${c.id}`, { course: target ? sampleLabel(target.id, target.title) : '' }),
           keywords: STUDY[c.id].keywords,
           icon: STUDY[c.id].icon(),
           run: () => navigate(c.route)
