@@ -17,6 +17,7 @@ import { Button, ConfirmDialog, Icon, Rule, Section, SegmentedTabs, Select, Slid
 import { useScreenTitle } from '@renderer/app/title'
 import { navigate, useRoute } from '@renderer/app/router'
 import { useSettings } from '@renderer/lib/settings'
+import { ExtensionSettings } from '@renderer/app/shell/ExtensionHost'
 import { useRpc } from '@renderer/lib/useRpc'
 import { api } from '@renderer/lib/api'
 import { SUPPORT_AGAIN_EVENT } from '@renderer/lib/supportLink'
@@ -444,6 +445,7 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
           <Button size="md" loading={exporting} icon={<Icon name="archive" size={15} />} onClick={() => void exportAll()}>
             {t('data.exportAll')}
           </Button>
+          <ExtensionSettings />
           <div className="basis-full border-y border-fill2 py-3 space-y-2">
             <Button size="md" onClick={() => void manage('install')}>{t('data.installPlugin')}</Button>
             {installed?.map(({ manifest, enabled }) => (

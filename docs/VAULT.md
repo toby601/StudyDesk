@@ -10,7 +10,7 @@
 
 ## 写第一个插件
 
-把 [术语导出示例](../examples/vault/glossary.json) 保存为 UTF-8 JSON。在「设置 → 数据 → 运行导出插件」选择文件。宿主会显示插件标识、格式和请求的字段，确认后再选择输出位置。也可以选「安装导出插件」，导入后默认停用。检查字段后启用，点击运行并确认导出范围。安装记录和开关按本机资料库保存，卸载会移除该条记录。当前接口只接受声明式导出规则，不执行脚本。
+把 [术语导出示例](../examples/vault/glossary.json) 保存为 UTF-8 JSON。在「设置 → 数据 → 运行导出插件」选择文件。宿主会显示插件标识、格式和请求的字段，确认后再选择输出位置。也可以选「安装导出插件」，导入后默认停用。检查字段后启用，点击运行并确认导出范围。安装记录和开关按本机资料库保存，卸载会移除该条记录。导出插件只接受声明式规则。
 
 | 字段 | 约定 |
 |---|---|
@@ -20,6 +20,14 @@
 | format | markdown 或 json |
 
 [练习和复习示例](../examples/vault/study-records.json) 请求 attempts 和 reviews。JSON 中 attempts 每项含 exerciseID、date、credit、hints，reviews 每项含 id 和 due，notes 是笔记键到正文的映射。标题始终包含在内。JSON 输出每门课一个对象，title 为字符串，topics 为含 title 和 summary 的对象数组，objectives 为字符串数组，glossary 为含 term 和 definition 的对象数组。未申请的字段不写入。文件编号只在本次导出内有效。清单最大 8192 字节，不接受额外字段。远程客户端不能调用此接口。
+
+## JavaScript 插件预览
+
+在设置的数据页选择「安装 JavaScript 插件」，打开[页面计数示例](../examples/vault/page-visits.json)，启用后切换页面。按 Ctrl+K 搜索「查看学习页面访问次数」，回车打开文字侧栏。
+
+清单含 api（1）、id、command（命令名称）、events（空数组或只含 navigation）和 script（同步函数体）。脚本读取 sdk.event、sdk.page 和 sdk.state，返回含 text 和可选 state 的对象。只有申请 navigation 的插件能获取页面名。command 事件打开文字侧栏，navigation 事件只更新状态。状态按资料库和插件保存，卸载时清除。
+
+QuickJS 每次调用使用新线程，脚本内存限制 8 MiB，执行时间预算 120 毫秒，线程超时 3 秒。返回 JSON 限 32768 个 UTF-16 代码单元，文字限 4096。仅供本地预览，使用自己信任的插件。
 
 ## 后续设计，尚未实现
 

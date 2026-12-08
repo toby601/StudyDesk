@@ -21,6 +21,8 @@
     "e2e": "npm run build && playwright test -c tests/e2e/playwright.config.ts"
   },
   "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
+    "quickjs-emscripten-core": "0.32.0",
     "@mozilla/readability": "0.6.0",
     "docx": "9.14.0",
     "electron-log": "5.4.4",

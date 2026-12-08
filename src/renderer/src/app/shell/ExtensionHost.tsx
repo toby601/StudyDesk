@@ -1,0 +1,87 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button, toast } from '@renderer/design'
+import { api } from '@renderer/lib/api'
+import { useRpc } from '@renderer/lib/useRpc'
+import { useNav } from '../router'
+import { registerCommands } from './paletteStore'
+
+const refresh = 'studydesk-extensions-changed'
+const invoke = (id: string, event: 'command' | 'navigation') =>
+  api.invoke('extensions.run', { id, event, page: useNav.getState().route.name })
+
+export function ExtensionSettings() {
+  const { t } = useTranslation('settings')
+  const { data, reload } = useRpc('extensions.list', undefined)
+  async function manage(action: 'install' | 'enable' | 'disable' | 'remove', id = '') {
+    try {
+      await api.invoke('extensions.manage', { action, id })
+      await reload()
+      window.dispatchEvent(new Event(refresh))
+    } catch (error) { toast.error((error as Error).message) }
+  }
+  return <div className="basis-full space-y-2">
+    <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>
+    {data?.map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
+      <div className="flex-1 min-w-40 break-all">
+        <div>{item.command} · {item.id}</div>
+        <div className="t-footnote text-text3">{item.events.length ? t('data.jsNavigation') : t('data.jsStorage')}</div>
+      </div>
+      <Button size="md" onClick={() => void manage(item.enabled ? 'disable' : 'enable', item.id)}>
+        {item.enabled ? t('data.disablePlugin') : t('data.enablePlugin')}
+      </Button>
+      <Button size="md" disabled={!item.enabled} onClick={() => window.dispatchEvent(new CustomEvent('studydesk-command', { detail: item.id }))}>{t('data.runPlugin')}</Button>
+      <Button size="md" variant="ghost" onClick={() => void manage('remove', item.id)}>{t('data.removePlugin')}</Button>
+    </div>)}
+  </div>
+}
+
+export function ExtensionHost() {
+  const { t } = useTranslation('settings')
+  const { data, reload } = useRpc('extensions.list', undefined, { skip: api.remote })
+  const [panel, setPanel] = useState<{ title: string; text: string }>()
+  useEffect(() => {
+    const changed = () => { setPanel(undefined); void reload() }
+    window.addEventListener(refresh, changed)
+    return () => window.removeEventListener(refresh, changed)
+  }, [reload])
+  useEffect(() => {
+    if (!data || api.remote) return
+    let active = true
+    const enabled = data.filter(x => x.enabled)
+    const run = async (id: string) => {
+      const item = enabled.find(x => x.id === id)
+      if (!item) return
+      try {
+        const text = await invoke(id, 'command')
+        if (active) setPanel({ title: item.command, text })
+      } catch (error) { toast.error((error as Error).message) }
+    }
+    const listener = (e: Event) => void run((e as CustomEvent).detail)
+    window.addEventListener('studydesk-command', listener)
+    const unregister = registerCommands('extensions', () => enabled.map(item => ({
+      id: 'extension-' + item.id, group: 'actions', label: item.command, run: () => void run(item.id)
+    })))
+    const stop = useNav.subscribe((next, last) => {
+      if (next.route.name === last.route.name) return
+      for (const item of enabled) {
+        if (item.events.includes('navigation')) void invoke(item.id, 'navigation').catch(() => {})
+      }
+    })
+    return () => {
+      active = false
+      unregister()
+      stop()
+      window.removeEventListener('studydesk-command', listener)
+    }
+  }, [data])
+  if (!panel) return null
+  return <aside style={{ position: 'fixed', right: 12, top: 64, bottom: 12, width: 'min(350px, 92vw)', zIndex: 90, background: 'var(--bg, Canvas)' }}
+    className="overflow-auto rounded-xl border border-line p-4 shadow-xl">
+    <div className="flex items-center justify-between gap-2">
+      <strong className="break-all">{panel.title}</strong>
+      <Button size="md" onClick={() => setPanel(undefined)}>{t('data.jsClose')}</Button>
+    </div>
+    <p className="mt-4 whitespace-pre-wrap break-words">{panel.text}</p>
+  </aside>
+}

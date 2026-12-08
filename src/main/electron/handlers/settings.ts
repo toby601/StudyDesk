@@ -1,3 +1,4 @@
+import { extensionList, manageExtension, runExtension } from '@main/services/extensions'
 import { plugins, updatePlugins, exportVault, recipe, standard } from '@main/services/vault'
 import { app, BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
 import { extname, join } from 'node:path'
@@ -34,6 +35,22 @@ export function register(): void {
 
   const base = process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk')
   const profile = app.getPath('userData')
+  handle('extensions.list', (_, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    return extensionList(profile)
+  })
+  handle('extensions.manage', async ({ action, id }, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    if (action === 'install') {
+      const pick = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'StudyDesk JS', extensions: ['json'] }] })
+      if (pick.canceled || !pick.filePaths[0]) return
+      manageExtension(profile, action, id, pick.filePaths[0])
+    } else manageExtension(profile, action, id)
+  })
+  handle('extensions.run', ({ id, event, page }, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    return runExtension(profile, id, event, page)
+  })
   handle('data.plugins', (_, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
     return plugins(profile)

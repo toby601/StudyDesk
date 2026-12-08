@@ -27,6 +27,7 @@ import { SCREENS, prepareScreen, preloadScreensWhenIdle } from './screens'
 import './screens.css'
 import { useDev, installDevHooks } from './dev'
 import { useBuiltinCommands } from './shell/commands'
+import { ExtensionHost } from './shell/ExtensionHost'
 import { AppCommands } from './shell/AppCommands'
 import { ReleaseReminder } from '../screens/settings/ReleasePanel'
 import { AchievementToast } from './shell/AchievementToast'
@@ -129,6 +130,7 @@ export function App() {
   return (
     <ThemeProvider mode={mode} motion={settings?.general.motion ?? 'system'} textScale={settings?.general.textScale ?? 1}>
       <AppCommands />
+      <ExtensionHost />
       <Backdrop compact={compact} />
       {/* en la tableta el hueco de la hora queda sobre el lienzo, como la barra lateral; en el teléfono lo pinta la hoja */}
       <div className={cx('relative flex h-full', compact && 'flex-col')} style={remote && !compact ? { paddingTop: 'var(--safe-top)' } : undefined}>
