@@ -82,3 +82,5 @@ QuickJS 每次调用使用新线程，脚本内存限制 8 MiB，执行时间预
 ## 兼容范围
 
 RC8 的插件接口为 API 1。脚本只能通过宿主提供的数据读取课程，不能直接改写课程或复习计划。插件中心使用 [StudyDesk 在线目录](https://github.com/toby601/StudyDesk/tree/plugins)，打包成功不会自动上架。Obsidian 可以打开 Markdown 快照，StudyDesk 不能直接加载 Obsidian 或 Joplin 插件。
+
+[社区插件提交与审核](PLUGIN-REVIEW.md)

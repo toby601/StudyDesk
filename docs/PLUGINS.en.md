@@ -40,3 +40,5 @@ The input can also be a directory containing `manifest.json` and `main.js`. Writ
 Try running with no grants and with one grant, then restart. Disabling preserves grants and state. Revoking a field clears stored state. Updates require the same ID and a higher version. Updating or rolling back disables the plugin and clears its grants and state. Only one previous version is retained.
 
 Manual GitHub installs require a raw URL pinned to a 40-character commit and a matching SHA-256 digest. Verify the source independently. Packaging does not publish a plugin to the [catalog](https://github.com/toby601/StudyDesk/tree/plugins).
+
+[Community submissions and review](PLUGIN-REVIEW.md)

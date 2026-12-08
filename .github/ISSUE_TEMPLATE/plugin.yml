@@ -1,0 +1,38 @@
+name: "提交插件 / Submit a plugin"
+description: "申请加入 StudyDesk 在线目录或更新已收录插件 / Request a catalog review"
+title: "[Plugin] "
+body:
+  - type: markdown
+    attributes:
+      value: "请只提交可公开的信息。不要附上个人资料库、密钥或日志。Submissions are public. Never include private data."
+  - type: input
+    id: plugin
+    attributes:
+      label: "插件 ID 和版本 / Plugin ID and version"
+      placeholder: "practice-summary 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "作者、许可证、固定提交的源码链接 / Author, license and source commit URL"
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: "插件包链接及 SHA-256 / Package URL and SHA-256"
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: "用途、更新记录及每项权限的理由 / Purpose, changes and reasons for access"
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: "构建步骤和无授权、部分授权下的测试结果 / Build steps and results with no or partial grants"
+    validations:
+      required: true

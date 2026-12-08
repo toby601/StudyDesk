@@ -1,3 +1,4 @@
+import { hasUpdate } from '@shared/pluginListing'
 import { extensionCatalog } from '@shared/extensionCatalog'
 import { extensionCourses, fields, type Field } from './vault'
 import { executePlugin, maxPackageBytes, parsePluginResult, validatePlugin } from './plugin-api.mjs'
@@ -52,12 +53,6 @@ function readPackage(file: string) {
 }
 
 type ConfirmChange = (before: Extension | undefined, after: Extension) => boolean
-function newer(version: string, installed: string) {
-  const old = installed.split('.').map(Number)
-  const parts = version.split('.').map(Number)
-  const first = parts.findIndex((value, i) => value !== old[i])
-  return first >= 0 && parts[first] > old[first]
-}
 let revision = 0
 export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string, key?: string, confirm?: ConfirmChange, downloaded?: string) {
   const items = list(profile)
@@ -76,7 +71,7 @@ export function manageExtension(profile: string, action: string, id: string, fil
     if (action === 'update' && (!before || id !== m.id)) throw Error('Plugin ID mismatch')
     const next: Extension = { ...m, values, state: {}, enabled: false, grants: [] }
     if (before) {
-      if (!['update', 'github'].includes(action) || (before.version && !newer(m.version, before.version)))
+      if (!['update', 'github'].includes(action) || (before.version && !hasUpdate(m.version, before.version)))
         throw Error('Duplicate plugin or version is not newer')
       for (const option of next.options ?? []) {
         const value = before.values?.[option.key]
