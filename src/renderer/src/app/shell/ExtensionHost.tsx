@@ -18,17 +18,47 @@ export function ExtensionSettings() {
   const [url, setUrl] = useState('')
   const [digest, setDigest] = useState('')
   const [fetching, setFetching] = useState(false)
-  async function manage(action: 'update' | 'rollback' | 'github' | 'catalog' | 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
+  const loadOnline = () => api.invoke('extensions.online')
+  const [online, setOnline] = useState<Awaited<ReturnType<typeof loadOnline>>>()
+  async function refreshOnline() {
+    setFetching(true)
+    try { setOnline(await loadOnline()) }
+    catch (error) { toast.error((error as Error).message) }
+    finally { setFetching(false) }
+  }
+  async function manage(action: 'online' | 'update' | 'rollback' | 'github' | 'catalog' | 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
     try {
+      if (action === 'online') setFetching(true)
       await api.invoke('extensions.manage', { action, id, permission, key })
       if (action === 'catalog') setSelected(id)
       if (action === 'remove') setSelected('')
       await reload()
       window.dispatchEvent(new Event(refresh))
     } catch (error) { toast.error((error as Error).message) }
+    finally { if (action === 'online') setFetching(false) }
   }
   return <div className="basis-full space-y-3 border-t border-line pt-4">
 
+    {!selected && <div className="rounded-xl bg-fill1 p-3">
+      <Button size="md" loading={fetching} onClick={() => void refreshOnline()}>
+        {online ? t('plugins.refresh') : t('plugins.online')}
+      </Button>
+      {online?.map(entry => {
+        const current = data?.find(item => item.id === entry.id)
+        const installed = !!current?.version && current.version.localeCompare(entry.version, 'en', { numeric: true }) >= 0
+        return <div key={entry.id} className="flex flex-wrap items-center gap-3 border-b border-line py-3">
+          <div className="min-w-40 flex-1">
+            <strong>{entry.command}</strong> · v{entry.version}
+            <p className="text-text2">{entry.description}</p>
+            <p className="t-footnote text-text3">{entry.events.length ? t('data.jsNavigation') : t('data.jsStorage')}
+              {entry.permissions.map(key => ' · ' + t(('data.field_' + key) as 'data.field_notes'))}</p>
+          </div>
+          <Button size="md" disabled={!data || fetching || installed} onClick={() => void manage('online', entry.id, undefined, entry.sha256)}>
+            {installed ? t('plugins.installed') : current ? t('plugins.upgrade') : t('plugins.install')}
+          </Button>
+        </div>
+      })}
+    </div>}
     {!selected && <details className="rounded-xl bg-fill1 p-3">
       <summary className="cursor-pointer font-medium">{t('plugins.catalog')}</summary>
       {extensionCatalog.map(entry => {

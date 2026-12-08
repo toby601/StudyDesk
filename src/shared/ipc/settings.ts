@@ -7,8 +7,9 @@ declare module './contract' {
     /** Los idiomas preferidos del sistema («de-DE», «en-US»…): con «Idioma de los cursos nuevos» en «auto» manda el primero que Aula escribe. */
     'settings.systemLanguages': { args: void; result: string[] }
     /** «Exportar todo»: elige dónde y guarda un .zip de la carpeta de datos (sin claves ni cookies). null = cancelado. */
+    'extensions.online': { args: void; result: { id: string; version: string; command: string; description: string; permissions: string[]; events: string[]; url: string; sha256: string }[] }
     'extensions.list': { args: void; result: { id: string; command: string; rollback: string; version: string; description: string; options: { key: string; label: string; choices: string[] }[]; values: Record<string, string>; theme: string; compact: boolean; permissions: string[]; grants: string[]; events: string[]; enabled: boolean }[] }
-    'extensions.manage': { args: { permission?: string; key?: string; action: 'update' | 'rollback' | 'github' | 'catalog' | 'option' | 'theme' | 'compact' | 'grant' | 'revoke' | 'install' | 'enable' | 'disable' | 'remove'; id: string }; result: void }
+    'extensions.manage': { args: { permission?: string; key?: string; action: 'online' | 'update' | 'rollback' | 'github' | 'catalog' | 'option' | 'theme' | 'compact' | 'grant' | 'revoke' | 'install' | 'enable' | 'disable' | 'remove'; id: string }; result: void }
     'extensions.run': { args: { id: string; event: 'command' | 'navigation'; page: string }; result: { text: string; rows: { label: string; value: string; percent?: number }[] } }
     'data.plugins': { args: void; result: { manifest: { id: string; sections: string[]; format: string }; enabled: boolean }[] }
     'data.managePlugin': { args: { action: 'install' | 'enable' | 'disable' | 'remove'; id: string }; result: void }

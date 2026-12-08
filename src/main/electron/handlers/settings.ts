@@ -1,4 +1,4 @@
-import { downloadPackage } from '@main/services/pluginDownload'
+import { downloadPackage, onlineCatalog } from '@main/services/pluginDownload'
 import { extensionList, manageExtension, runExtension } from '@main/services/extensions'
 import { plugins, updatePlugins, exportVault, recipe, standard } from '@main/services/vault'
 import { app, BrowserWindow, dialog, type SaveDialogOptions } from 'electron'
@@ -36,6 +36,12 @@ export function register(): void {
 
   const base = process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk')
   const profile = app.getPath('userData')
+  let catalog: Awaited<ReturnType<typeof onlineCatalog>> = []
+  handle('extensions.online', async (_, ctx) => {
+    if (ctx.remote) throw invalidArgs('Desktop only')
+    catalog = await onlineCatalog()
+    return catalog
+  })
   handle('extensions.list', (_, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
     return extensionList(profile)
@@ -50,14 +56,24 @@ export function register(): void {
         type: 'question', buttons: ['取消 / Cancel', '确认 / Confirm'], defaultId: 0, cancelId: 0,
         message: [after.id, before?.version, '→', after.version || 'legacy'].join(' '),
         detail: [
-          action === 'github' ? permission : '',
+          action === 'online' ? 'toby601/StudyDesk · plugins' : action === 'github' ? permission : '',
           '新增权限 / Added access · ' + (added.join(', ') || '—'),
           '全部权限 / All access · ' + (access(after).join(', ') || '—'),
           '安装后默认停用。切换版本将清空插件状态和授权。Disabled after install. Version changes reset state and grants.'
         ].filter(Boolean).join('\n')
       }) === 1
     }
-    if (action === 'github') {
+    if (action === 'online') {
+      const entry = catalog.find(item => item.id === id && item.sha256 === key)
+      if (!entry) throw Error('Refresh catalog')
+      const data = await downloadPackage(entry.url, entry.sha256)
+      const manifest = JSON.parse(data)
+      for (const field of ['id','version','command','description','permissions','events'] as const) {
+        const value = field === 'permissions' ? manifest[field] ?? [] : manifest[field]
+        if (JSON.stringify(value) !== JSON.stringify(entry[field])) throw Error('Catalog mismatch')
+      }
+      manageExtension(profile, 'github', id, undefined, undefined, undefined, confirm, data)
+    } else if (action === 'github') {
       const data = await downloadPackage(permission ?? '', key ?? '')
       manageExtension(profile, action, id, undefined, undefined, undefined, confirm, data)
     } else if (action === 'rollback') {
