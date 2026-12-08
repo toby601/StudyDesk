@@ -31,7 +31,9 @@
 
 ### 配置和侧栏组件
 
-打开插件下的「配置」，可选择跟随应用、松绿或靛蓝，紧凑显示会缩小统计行间距。脚本可读取 sdk.settings.compact。返回对象除 text 外可含 rows 数组，每行提供 label 和 value 字符串，可选 percent 数值（0 到 100）。最多 40 行，标签最长 120 个字符，值最长 200 个字符。参见[课程学习统计](../examples/vault/study-dashboard.json)。
+清单可选填 description 和 options。每个选项包含 key、label 和 choices，首个选项是默认值。脚本通过 sdk.settings.options 读取用户保存的选择。最多 12 项，每项支持 2 到 12 个不同的字符串。参见[课程学习统计 Plus](../examples/vault/study-dashboard-plus.json)。在「设置 → 外观 → 应用配色」选择主色，侧栏选择跟随应用即可同步。
+
+打开插件下的「详情与配置」，可选择跟随应用、松绿或靛蓝，紧凑显示会缩小统计行间距。脚本可读取 sdk.settings.compact。返回对象除 text 外可含 rows 数组，每行提供 label 和 value 字符串，可选 percent 数值（0 到 100）。最多 40 行，标签最长 120 个字符，值最长 200 个字符。参见[课程学习统计](../examples/vault/study-dashboard.json)。
 
 QuickJS 每次调用使用新线程，脚本内存限制 8 MiB，执行时间预算 120 毫秒，线程超时 3 秒。返回 JSON 限 32768 个 UTF-16 代码单元，文字限 4096。仅供本地预览，使用自己信任的插件。
 

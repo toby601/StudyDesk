@@ -13,23 +13,35 @@ const invoke = (id: string, event: 'command' | 'navigation') =>
 export function ExtensionSettings() {
   const { t } = useTranslation('settings')
   const { data, reload } = useRpc('extensions.list', undefined)
-  async function manage(action: 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string) {
+  const [selected, setSelected] = useState('')
+  async function manage(action: 'option' | 'theme' | 'compact' | 'install' | 'enable' | 'disable' | 'remove' | 'grant' | 'revoke', id = '', permission?: string, key?: string) {
     try {
-      await api.invoke('extensions.manage', { action, id, permission })
+      await api.invoke('extensions.manage', { action, id, permission, key })
+      if (action === 'remove') setSelected('')
       await reload()
       window.dispatchEvent(new Event(refresh))
     } catch (error) { toast.error((error as Error).message) }
   }
   return <div className="basis-full space-y-3 border-t border-line pt-4">
 
-    <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>
-    {data?.map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
+    {selected ? <Button size="md" onClick={() => setSelected('')}>{t('plugins.back')}</Button>
+      : <Button size="md" onClick={() => void manage('install')}>{t('data.jsInstall')}</Button>}
+    {data?.filter(item => !selected || selected === item.id).map(item => <div className="flex flex-wrap items-center gap-2" key={item.id}>
       <div className="flex-1 min-w-40 break-all">
         <div>{item.command} · {item.id}</div>
         <div className="t-footnote text-text3">{item.events.length ? t('data.jsNavigation') : t('data.jsStorage')}</div>
       </div>
-      <details className="basis-full">
-        <summary className="cursor-pointer text-text2">{t('plugins.configure')}</summary>
+      {!selected && <Button size="md" onClick={() => setSelected(item.id)}>{t('plugins.details')}</Button>}
+      {selected && <div className="basis-full rounded-xl bg-fill1 p-3">
+        {item.description && <p className="mb-3 break-words">{item.description}</p>}
+        <strong>{t('plugins.configure')}</strong>
+        {item.options.map(option => <label key={option.key} className="flex items-center justify-between gap-3 py-2">
+          {option.label}
+          <select className="max-w-[60%] rounded-lg bg-fill2 p-2" value={item.values[option.key]}
+            onChange={e => void manage('option', item.id, e.target.value, option.key)}>
+            {option.choices.map(value => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </label>)}
         <div className="flex flex-wrap gap-4 py-2">
           <label>{t('plugins.theme')}
             <select className="ml-2 rounded-lg bg-fill2 p-2" value={item.theme}
@@ -44,7 +56,7 @@ export function ExtensionSettings() {
             {t('plugins.compact')}
           </label>
         </div>
-      </details>
+      </div>}
       {item.permissions.length > 0 && <fieldset className="basis-full flex flex-wrap gap-3 rounded-lg bg-fill2 p-3">
         <legend className="t-footnote text-text3">{t('data.readAccess')}</legend>
         {item.permissions.map(key => <label key={key} className="flex items-center gap-1">

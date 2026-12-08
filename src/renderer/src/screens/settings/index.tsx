@@ -276,6 +276,7 @@ function ToggleRow({ title, hint, checked, onChange }: { title: string; hint?: s
 
 function AppearanceSection({ s, update }: { s: AppSettings; update: Upd }) {
   const { t } = useTranslation('settings')
+  const [palette, setPalette] = useState(document.documentElement.dataset.palette ?? 'auto')
   const themes: { id: AppSettings['general']['theme']; label: string; paper: string; ink: string; side: string }[] = [
     { id: 'system', label: t('appearance.system'), paper: 'linear-gradient(90deg,#fcfaf5 50%,#181613 50%)', ink: '#b4502f', side: 'linear-gradient(90deg,#ece8e1 50%,#221f1c 50%)' },
     { id: 'light', label: t('appearance.light'), paper: '#fcfaf5', ink: '#b4502f', side: '#ece8e1' },
@@ -283,6 +284,19 @@ function AppearanceSection({ s, update }: { s: AppSettings; update: Upd }) {
   ]
   return (
     <Section title={t('appearance.title')} rule={false}>
+      <label className="mb-4 flex max-w-[480px] items-center justify-between">
+        {t('plugins.palette')}
+        <select className="rounded-lg bg-fill2 p-2" value={palette} onChange={e => {
+          const value = e.target.value
+          localStorage.setItem('studydesk.palette', value)
+          document.documentElement.dataset.palette = value
+          setPalette(value)
+        }}>
+          <option value="auto">{t('plugins.original')}</option>
+          <option value="pine">{t('plugins.pine')}</option>
+          <option value="indigo">{t('plugins.indigo')}</option>
+        </select>
+      </label>
       {/* los controles, a lo ancho de una mano: en la columna entera quedarían larguísimos */}
       <div className="max-w-[480px]">
         <div className="grid grid-cols-3 gap-3">

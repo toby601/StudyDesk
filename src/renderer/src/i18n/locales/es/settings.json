@@ -359,7 +359,7 @@
     "mixed": "Preguntas en inglés · explicaciones en chino",
     "courseDefault": "Usar el idioma del curso"
   },
-  "plugins": {"title": "Complementos", "configure": "Ajustes", "theme": "Tema del panel", "auto": "Usar tema de la aplicación", "pine": "Pino", "indigo": "Índigo", "compact": "Vista compacta"},
+  "plugins": {"title": "Complementos", "configure": "Ajustes", "theme": "Tema del panel", "auto": "Usar tema de la aplicación", "pine": "Pino", "indigo": "Índigo", "compact": "Vista compacta", "palette": "Paleta", "original": "Terracota", "details": "Detalles y ajustes", "back": "Volver a complementos"},
   "data": {
     "title": "Privacidad y datos",
     "memory": "Memoria",

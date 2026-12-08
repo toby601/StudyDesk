@@ -359,7 +359,7 @@
     "mixed": "英文题目，中文讲解",
     "courseDefault": "使用课程语言"
   },
-  "plugins": {"title": "插件中心", "configure": "配置", "theme": "侧栏主题", "auto": "跟随应用", "pine": "松绿", "indigo": "靛蓝", "compact": "紧凑显示"},
+  "plugins": {"title": "插件中心", "configure": "配置", "theme": "侧栏主题", "auto": "跟随应用", "pine": "松绿", "indigo": "靛蓝", "compact": "紧凑显示", "palette": "应用配色", "original": "陶土", "details": "详情与配置", "back": "返回插件列表"},
   "data": {
     "title": "隐私与数据",
     "memory": "记忆",

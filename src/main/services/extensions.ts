@@ -4,7 +4,24 @@ import { join } from 'node:path'
 import { readFileSync, writeFileSync, renameSync, lstatSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 
+interface Option {
+  key: string
+  label: string
+  choices: string[]
+}
+function validOptions(options: Option[]) {
+  return Array.isArray(options) && options.length <= 12 && options.every(option =>
+    typeof option?.key === 'string' && /^[a-z][a-z0-9_]{0,31}$/.test(option.key) &&
+    typeof option.label === 'string' && option.label.trim() && option.label.length <= 60 &&
+    Array.isArray(option.choices) && option.choices.length >= 2 && option.choices.length <= 12 &&
+    option.choices.every(value => typeof value === 'string' && value.trim() && value.length <= 60) &&
+    new Set(option.choices).size === option.choices.length
+  ) && new Set(options.map(option => option.key)).size === options.length
+}
 interface Extension {
+  description?: string
+  options?: Option[]
+  values?: Record<string, string>
   id: string
   command: string
   theme?: string
@@ -30,10 +47,12 @@ function save(profile: string, items: Extension[]) {
   renameSync(temp, file)
 }
 export function extensionList(profile: string) {
-  return list(profile).map(({ id, command, events, enabled, theme = 'auto', compact = false, permissions = [], grants = [] }) => ({ id, command, events, enabled, theme, compact, permissions, grants }))
+  return list(profile).map(({ id, command, events, enabled, theme = 'auto', compact = false,
+    permissions = [], grants = [], description = '', options = [], values = {} }) =>
+    ({ id, command, events, enabled, theme, compact, permissions, grants, description, options, values }))
 }
 let revision = 0
-export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string) {
+export function manageExtension(profile: string, action: string, id: string, file?: string, permission?: string, key?: string) {
   const items = list(profile)
   const index = items.findIndex(v => v.id === id)
   if (action === 'install' && file) {
@@ -45,8 +64,15 @@ export function manageExtension(profile: string, action: string, id: string, fil
         typeof m.script !== 'string' || !Array.isArray(m.events) || m.events.some((e: unknown) => e !== 'navigation') ||
         (m.permissions !== undefined && (!Array.isArray(m.permissions) ||
           m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
-        Object.keys(m).some(key => !['api','id','command','events','script','permissions'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
-    items.push({ ...m, state: {}, enabled: false })
+        (m.description !== undefined && (typeof m.description !== 'string' || m.description.length > 500)) ||
+        (m.options !== undefined && !validOptions(m.options)) ||
+        Object.keys(m).some(key => !['api','id','command','events','script','permissions','description','options'].includes(key)) || items.some(v => v.id === m.id)) throw Error('Invalid or duplicate extension')
+    const values = Object.fromEntries((m.options ?? []).map((option: Option) => [option.key, option.choices[0]]))
+    items.push({ ...m, values, state: {}, enabled: false })
+  } else if (index >= 0 && action === 'option') {
+    const option = items[index].options?.find(entry => entry.key === key)
+    if (!option || !permission || !option.choices.includes(permission)) throw Error('Invalid plugin option')
+    items[index].values = { ...items[index].values, [option.key]: permission }
   } else if (index >= 0 && action === 'theme' && permission && ['auto', 'pine', 'indigo'].includes(permission)) {
     items[index].theme = permission
   } else if (index >= 0 && action === 'compact' && ['true', 'false'].includes(permission ?? '')) {
@@ -85,7 +111,7 @@ newQuickJSWASMModuleFromVariant(require(workerData.variant).default).then(mod =>
 })
 `
 function execute(item: Extension, event: string, page: string, courses: unknown[]): Promise<string> {
-  const input = JSON.stringify({ event, page, courses, state: item.state, settings: { compact: item.compact ?? false } })
+  const input = JSON.stringify({ event, page, courses, state: item.state, settings: { compact: item.compact ?? false, options: item.values ?? {} } })
   const program = 'JSON.stringify((function(sdk){"use strict";\n' + item.script + '\n})(JSON.parse(' + JSON.stringify(input) + ')))'
   return new Promise((resolve, reject) => {
     const worker = new Worker(bootstrap, { eval: true, workerData: {

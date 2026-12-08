@@ -676,3 +676,15 @@ input[type='time']::-webkit-datetime-edit-text {
     text-align: left;
   }
 }
+
+:root[data-palette="pine"] { --accent: #22694f; --accent-text: #205b46; }
+:root[data-palette="indigo"] { --accent: #5345b5; --accent-text: #493ba6; }
+:root.dark[data-palette="pine"] { --accent: #84d5b0; --accent-text: #a0e3c5; }
+:root.dark[data-palette="indigo"] { --accent: #b5aaff; --accent-text: #cbc2ff; }
+:root:is([data-palette="pine"], [data-palette="indigo"]) {
+  --accent-hover: color-mix(in srgb, var(--accent) 91%, black);
+  --accent-pressed: color-mix(in srgb, var(--accent) 82%, black);
+  --accent-wash: color-mix(in srgb, var(--accent) 13%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
+  --focus: var(--accent-text);
+}
