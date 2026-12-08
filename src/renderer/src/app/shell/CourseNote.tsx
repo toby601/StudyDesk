@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NotebookPen, ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
+import { FolderSync, RefreshCw, NotebookPen, ArrowDownToLine, ArrowUpFromLine, Undo2 } from 'lucide-react'
 import { Button, Dialog, toast } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { useRpc } from '@renderer/lib/useRpc'
@@ -30,6 +30,8 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
   const [query, setQuery] = useState('')
   const [titles, setTitles] = useState<string[]>([])
   const [backlinks, setBacklinks] = useState<string[]>([])
+  const [folder, setFolder] = useState<{ path: string; conflicts: string[] } | null>(null)
+  const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState<{ text: string; undo: boolean }>()
   const [draft, setDraft] = useState('')
@@ -38,6 +40,35 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
   const [compare, setCompare] = useState(false)
   const dirty = !!saved && draft !== saved.text
   useEffect(() => { onLock?.(busy || dirty) }, [busy, dirty, onLock])
+  useEffect(() => {
+    if (!id || dirty || busy || failed) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout>
+    async function poll() {
+      try {
+        const result = await api.invoke('notes.folder', { id, action: 'sync' })
+        if (cancelled) return
+        setFolder(result)
+        if (!result) return
+        const view = await api.invoke('notes.view', { id, title })
+        if (cancelled) return
+        setTitles(view.titles)
+        setBacklinks(view.backlinks)
+        reset(view)
+        timer = setTimeout(poll, 2500)
+      } catch (e) {
+        if (!cancelled) { setFailed(true); toast.error((e as Error).message) }
+      }
+    }
+    void poll()
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [id, title, dirty, busy, failed])
+  function connect(action: 'connect' | 'disconnect') {
+    void perform(async () => {
+      setFolder(await api.invoke('notes.folder', { id, action }))
+      setFailed(false)
+    })
+  }
   const links = [...new Set(Array.from(draft.matchAll(/\[\[([^\[\]\n\r]{1,80})\]\]/g), m => m[1]).filter(s => s === s.trim() && s !== title))]
   const active = plugins.find(p => p.id === plugin)
   const select = 'w-full min-w-0 rounded-lg border border-line bg-field p-2'
@@ -59,6 +90,7 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
       setBacklinks(view.backlinks)
       setTitle(name)
       setQuery('')
+      if (course !== id) { setFolder(null); setFailed(false) }
       setId(course)
       reset(view)
     })
@@ -128,19 +160,29 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
         </div>
         <p className="t-footnote text-text2">{t('plugins.reviewNote')}</p>
       </section>}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="note-actions">
         {dirty ? <>
           <Button size="md" disabled={busy} onClick={() => compare ? change(false) : preview(draft, t('plugins.noteBody'))}>
             {t(compare ? 'plugins.applyNote' : 'plugins.previewNote')}</Button>
           {compare && <Button size="md" disabled={busy} onClick={() => setCompare(false)}>{t('plugins.editNote')}</Button>}
           <Button size="md" variant="ghost" disabled={busy} onClick={() => reset(saved)}>{t('plugins.cancelNote')}</Button>
         </> : <>
-          <Button size="md" disabled={busy} onClick={() => file('import')}><ArrowDownToLine size={15}/>{t('plugins.importNote')}</Button>
-          <Button size="md" disabled={busy} onClick={() => file('export')}><ArrowUpFromLine size={15}/>{t('plugins.exportNote')}</Button>
-          {saved.undo && <Button size="md" disabled={busy} onClick={() => change(true)}><Undo2 size={15}/>{t('plugins.undoNote')}</Button>}
-          <Button size="md" variant="ghost" disabled={busy} onClick={() => open(id, title)}>{t('plugins.reloadNote')}</Button>
+          <Button size="md" icon={<ArrowDownToLine size={16} />} disabled={busy} onClick={() => file('import')}>{t('plugins.importNote')}</Button>
+          <Button size="md" icon={<ArrowUpFromLine size={16} />} disabled={busy} onClick={() => file('export')}>{t('plugins.exportNote')}</Button>
+          {saved.undo && <Button size="md" icon={<Undo2 size={16} />} disabled={busy} onClick={() => change(true)}>{t('plugins.undoNote')}</Button>}
+          <Button size="md" variant="ghost" icon={<RefreshCw size={15} />} disabled={busy} onClick={() => open(id, title)}>{t('plugins.reloadNote')}</Button>
         </>}
       </div>
+      {!dirty && <section className="note-sync">
+        <div className="min-w-0">
+          <h4 className="font-medium">{t(failed ? 'plugins.syncFailed' : folder ? 'plugins.syncActive' : 'plugins.syncTitle')}</h4>
+          <p className="text-text2 t-footnote">{folder?.path || t('plugins.syncHint')}</p>
+          {!!folder?.conflicts.length && <p role="alert" className="font-medium t-footnote">{t('plugins.syncConflict')} {folder.conflicts.join(' · ')}</p>}
+        </div>
+        <Button size="md" icon={<FolderSync size={16} />} disabled={busy} onClick={() => connect(folder || failed ? 'disconnect' : 'connect')}>
+          {t(folder || failed ? 'plugins.disconnect' : 'plugins.connect')}
+        </Button>
+      </section>}
       {!dirty && plugins.length > 0 && <div className="space-y-2 rounded-xl bg-fill1 p-3">
         <select className={select} aria-label={t('plugins.chooseTransform')} disabled={busy} value={active?.id ?? ''}
           onChange={e => setPlugin(e.target.value)}>

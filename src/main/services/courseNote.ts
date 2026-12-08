@@ -37,9 +37,9 @@ export function exportNote(file: string, id: string, text: string) {
   writeFileSync(file, header + text, { flag: 'wx', mode: 0o600 })
 }
 
-export function readNote(file: string, id: string, current: string) {
+export function readNote(file: string, id: string, current: string, backup = false) {
   const before = lstatSync(file)
-  if (!/\.md$/i.test(file) || !before.isFile() || before.nlink !== 1) throw Error('Invalid Markdown file')
+  if (!(backup ? /\.bak$/ : /\.md$/i).test(file) || !before.isFile() || before.nlink !== 1) throw Error('Invalid Markdown file')
   const fd = openSync(file, 'r')
   try {
     const stat = fstatSync(fd)

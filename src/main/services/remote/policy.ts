@@ -48,7 +48,7 @@ const OWNER_DENIED: ReadonlySet<string> = new Set([
   'courses.export', 'courses.import', 'courses.transcripts', 'courses.versions', 'courses.openVersion',
   'documents.pick', 'documents.reveal', 'documents.save', 'documents.revealSaved',
   'figures.save', 'figures.revealSaved', 'figures.renderDrawingPng', 'figures.renderDiagramPng', 'figures.renderChartPng', 'figures.cancelRender',
-  'notes.view', 'notes.file', 'notes.suggest', 'notes.change',
+  'notes.folder', 'notes.view', 'notes.file', 'notes.suggest', 'notes.change',
   'study.readWork', 'data.folderLibrary', 'data.copyLibrary', 'extensions.online', 'extensions.list', 'extensions.manage', 'extensions.run', 'data.plugins', 'data.managePlugin', 'data.vault', 'data.libraries', 'data.restoreLibrary', 'data.selectLibrary', 'data.draftImport', 'data.exportAll', 'data.deleteAll', 'memory.export',
   'updates.check', 'updates.install', 'updates.openDownloadPage',
   'remote.setEnabled', 'remote.tailnetLogin', 'remote.tailnetLogout'

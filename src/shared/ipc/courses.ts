@@ -75,6 +75,7 @@ declare module './contract' {
     'courses.export': { args: CourseExportArgs; result: CourseExportResult | null }
     /** Importa un `.aulapack` (con diálogo si no se da la ruta). null = cancelado. */
     'courses.import': { args: CourseImportArgs | void; result: CourseImportResult | null }
+    'notes.folder': { args: { id: string; action: 'connect' | 'sync' | 'disconnect' }; result: { path: string; conflicts: string[]; changed: boolean } | null }
     'notes.view': { args: { title?: string; id: string }; result: { titles: string[]; backlinks: string[]; text: string; undo: boolean } }
     'notes.file': { args: { title?: string; id: string; action: 'export' | 'import'; expected: string }; result: { text: string; tracked: boolean } | null }
     'notes.suggest': { args: { title?: string; id: string; plugin: string; expected: string }; result: string }

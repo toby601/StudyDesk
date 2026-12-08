@@ -1,3 +1,4 @@
+import { NoteFolder } from '@main/services/noteFolder'
 import { CourseNotes, exportNote, preserveNote, readNote } from '@main/services/courseNote'
 import { suggestNote } from '@main/services/extensions'
 import { uiTemplate } from '@shared/ai/translatedUI'
@@ -171,6 +172,18 @@ export function register(): void {
     if ('expected' in args && args.expected !== view.text) throw invalidArgs('笔记已变化 / Note changed')
     return { store, view }
   }
+  const mirrors = new Map<string, NoteFolder>()
+  handle('notes.folder', async (args, ctx) => {
+    const { store } = desktopNote(args, ctx)
+    const key = store.directory
+    if (args.action === 'disconnect') { mirrors.delete(key); return null }
+    if (args.action === 'connect') {
+      const pick = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+      if (pick.canceled || !pick.filePaths[0]) return null
+      mirrors.set(key, new NoteFolder(pick.filePaths[0], app.getPath('userData')))
+    } else if (args.action !== 'sync') throw invalidArgs('Invalid action')
+    return mirrors.get(key)?.sync(store, notes) ?? null
+  })
   handle('notes.view', (args, ctx) => notes.workspace(desktopNote(args, ctx).store, args.title))
   handle('notes.file', async (args, ctx) => {
     const { store, view } = desktopNote(args, ctx)
