@@ -25,6 +25,14 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
+      - name: Restore Windows library and export Mac changes
+        run: STUDYDESK_TRANSFER_TEST=mac npx --no-install vitest run src/main/services/settings/portableMac.test.ts
+      - uses: actions/upload-artifact@v6
+        with:
+          name: transfer-${{ matrix.arch }}
+          path: sd-mac.zip
+          if-no-files-found: error
+          retention-days: 7
       - run: npm run build
       - name: Check Mac window and settings
         run: node scripts/build/mac-ui.cjs

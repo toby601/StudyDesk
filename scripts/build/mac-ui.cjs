@@ -25,6 +25,29 @@ const assert = require('node:assert/strict')
       await page.screenshot({path:'mac-ui/'+theme+'.png'})
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     }
+    const trigger = accelerator => instance.evaluate(({Menu}, key) => {
+      const find = items => {
+        for (const item of items) {
+          if (item.accelerator === key) return item
+          const match = item.submenu && find(item.submenu.items)
+          if (match) return match
+        }
+      }
+      const item = find(Menu.getApplicationMenu().items)
+      if (!item?.enabled) throw Error('Missing native command: ' + key)
+      item.click()
+    }, accelerator)
+    await page.keyboard.press('Meta+k')
+    await page.waitForFunction(() => document.activeElement?.hasAttribute('cmdk-input'))
+    await page.screenshot({path:'mac-ui/search.png'})
+    await page.keyboard.press('Escape')
+    await page.locator('[cmdk-input]').waitFor({state:'hidden'})
+    await trigger('CmdOrCtrl+,')
+    await page.locator('[data-settings-section]').first().waitFor({state:'attached'})
+    await trigger('CmdOrCtrl+K')
+    await page.waitForFunction(() => document.activeElement?.hasAttribute('cmdk-input'))
+    await page.keyboard.press('Escape')
+    await page.locator('[cmdk-input]').waitFor({state:'hidden'})
     await page.evaluate(()=>window.__aula.navigate({name:'settings',section:'about'}))
     const panel=page.locator('[data-release-panel]')
     await panel.waitFor()
