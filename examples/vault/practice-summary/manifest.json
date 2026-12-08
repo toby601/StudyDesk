@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "practice-summary",
+  "version": "1.0.0",
+  "command": "查看练习小结",
+  "description": "显示每门课的作答次数和平均得分率。可选用课程标题。",
+  "events": [],
+  "permissions": ["attempts", "topics"]
+}

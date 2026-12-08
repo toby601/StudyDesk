@@ -1,6 +1,6 @@
 import { extensionCatalog } from '@shared/extensionCatalog'
 import { extensionCourses, fields, type Field } from './vault'
-import { Worker } from 'node:worker_threads'
+import { executePlugin, maxPackageBytes, parsePluginResult, validatePlugin } from './plugin-api.mjs'
 import { join } from 'node:path'
 import { readFileSync, writeFileSync, renameSync, lstatSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -9,15 +9,6 @@ interface Option {
   key: string
   label: string
   choices: string[]
-}
-function validOptions(options: Option[]) {
-  return Array.isArray(options) && options.length <= 12 && options.every(option =>
-    typeof option?.key === 'string' && /^[a-z][a-z0-9_]{0,31}$/.test(option.key) &&
-    typeof option.label === 'string' && option.label.trim() && option.label.length <= 60 &&
-    Array.isArray(option.choices) && option.choices.length >= 2 && option.choices.length <= 12 &&
-    option.choices.every(value => typeof value === 'string' && value.trim() && value.length <= 60) &&
-    new Set(option.choices).size === option.choices.length
-  ) && new Set(options.map(option => option.key)).size === options.length
 }
 interface Extension {
   previous?: Extension
@@ -56,7 +47,7 @@ export function extensionList(profile: string) {
 }
 function readPackage(file: string) {
   const stat = lstatSync(file)
-  if (!stat.isFile() || stat.size > 65536) throw Error('Plugin limit exceeded')
+  if (!stat.isFile() || stat.size > maxPackageBytes) throw Error('Plugin limit exceeded')
   return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
 }
 
@@ -78,18 +69,7 @@ export function manageExtension(profile: string, action: string, id: string, fil
   } else if (action === 'catalog' || action === 'github' || (file && ['install', 'update'].includes(action))) {
     const source = action === 'catalog' ? extensionCatalog.find(entry => entry.id === id) : undefined
     const m = source ?? (downloaded ? JSON.parse(downloaded) : file ? readPackage(file) : undefined)
-    if (m?.api !== 1) throw Error('插件接口版本不兼容 / Requires StudyDesk plugin API 1')
-    if ((action === 'github' || action === 'update' || m.version !== undefined || file?.toLowerCase().endsWith('.sdplugin')) &&
-        (typeof m.version !== 'string' || !/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(m.version)))
-      throw Error('Invalid plugin version')
-    if (typeof m.id !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(m.id) ||
-        typeof m.command !== 'string' || !m.command.trim() || m.command.length > 80 ||
-        typeof m.script !== 'string' || !m.script.trim() || !Array.isArray(m.events) || m.events.length > 1 || m.events.some((e: unknown) => e !== 'navigation') ||
-        (m.permissions !== undefined && (!Array.isArray(m.permissions) ||
-          m.permissions.some((key: Field) => !fields.includes(key)) || new Set(m.permissions).size !== m.permissions.length)) ||
-        (m.description !== undefined && (typeof m.description !== 'string' || m.description.length > 500)) ||
-        (m.options !== undefined && !validOptions(m.options)) ||
-        Object.keys(m).some(key => !['api','id','command','events','script','permissions','description','options','version'].includes(key))) throw Error('Invalid extension')
+    validatePlugin(m, action === 'github' || action === 'update' || !!file?.toLowerCase().endsWith('.sdplugin'))
     const values = Object.fromEntries((m.options ?? []).map((option: Option) => [option.key, option.choices[0]]))
     const target = items.findIndex(item => item.id === m.id)
     const before = items[target]
@@ -137,36 +117,6 @@ export function manageExtension(profile: string, action: string, id: string, fil
   revision++
 }
 
-// Only this host bootstrap runs in Node. Guest code is evaluated inside QuickJS.
-const bootstrap = `
-const { parentPort, workerData } = require('node:worker_threads')
-const { newQuickJSWASMModuleFromVariant } = require(workerData.core)
-newQuickJSWASMModuleFromVariant(require(workerData.variant).default).then(mod => {
-  const vm = mod.newContext()
-  vm.runtime.setMemoryLimit(8 * 1024 * 1024)
-  vm.runtime.setMaxStackSize(256 * 1024)
-  const deadline = Date.now() + 120
-  vm.runtime.setInterruptHandler(() => Date.now() > deadline)
-  const result = vm.evalCode(workerData.program)
-  if (result.error) throw Error('Plugin failed or timed out')
-  if (vm.typeof(result.value) !== 'string') throw Error('Invalid plugin result')
-  parentPort.postMessage(vm.getString(result.value))
-})
-`
-function execute(item: Extension, event: string, page: string, courses: unknown[]): Promise<string> {
-  const input = JSON.stringify({ event, page, courses, state: item.state, settings: { compact: item.compact ?? false, options: item.values ?? {} } })
-  const program = 'JSON.stringify((function(sdk){"use strict";\n' + item.script + '\n})(JSON.parse(' + JSON.stringify(input) + ')))'
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(bootstrap, { eval: true, workerData: {
-      core: require.resolve('quickjs-emscripten-core'),
-      variant: require.resolve('@jitl/quickjs-singlefile-cjs-release-sync'), program
-    } })
-    const timer = setTimeout(() => { void worker.terminate(); reject(Error('Plugin timeout')) }, 3000)
-    worker.once('message', result => { clearTimeout(timer); void worker.terminate(); resolve(result) })
-    worker.once('error', err => { clearTimeout(timer); reject(err) })
-    worker.once('exit', () => { clearTimeout(timer); reject(Error('Plugin stopped')) })
-  })
-}
 let pending = 0
 let queue = Promise.resolve()
 export function runExtension(profile: string, id: string, event: string, page: string, root = profile) {
@@ -181,21 +131,17 @@ export function runExtension(profile: string, id: string, event: string, page: s
     const allowed = fields.filter(field => item.permissions?.includes(field) && item.grants?.includes(field))
     const courses = event === 'command' && allowed.length ? await extensionCourses(root, allowed) : []
     if (version !== revision) throw Error('Extension changed')
-    const raw = await execute(item, event, item.events.includes('navigation') ? page : '', courses)
-    if (version !== revision || raw.length > 32768) throw Error('Extension changed or output too large')
-    const result = JSON.parse(raw)
-    if (typeof result?.text !== 'string' || result.text.length > 4096) throw Error('Invalid extension output')
-    const rows: { label: string; value: string; percent?: number }[] = result.rows ?? []
-    if (!Array.isArray(rows) || rows.length > 40 || rows.some(row =>
-      typeof row?.label !== 'string' || row.label.length > 120 ||
-      typeof row.value !== 'string' || row.value.length > 200 ||
-      (row.percent !== undefined && (!Number.isFinite(row.percent) || row.percent < 0 || row.percent > 100))
-    )) throw Error('Invalid sidebar rows')
+    const raw = await executePlugin(item, event, item.events.includes('navigation') ? page : '', courses, {
+      core: require.resolve('quickjs-emscripten-core'),
+      variant: require.resolve('@jitl/quickjs-singlefile-cjs-release-sync')
+    })
+    if (version !== revision) throw Error('Extension changed')
+    const result = parsePluginResult(raw)
     if (result.state !== undefined) {
       item.state = result.state
       save(profile, items)
     }
-    return { text: result.text as string, rows }
+    return { text: result.text, rows: result.rows }
   })
   queue = task.then(() => {}, () => {}).finally(() => { pending-- })
   return task

@@ -5,7 +5,8 @@ import { decodeProgress } from '@shared/schema/progress'
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 
-export const fields = ['topics', 'objectives', 'glossary', 'notes', 'attempts', 'reviews'] as const
+import { fields } from './plugin-api.mjs'
+export { fields }
 export type Field = typeof fields[number]
 export interface Recipe {
   api: 1

@@ -1,5 +1,7 @@
 # StudyDesk plugins · RC8
 
+[RC9 developer preview · scaffold, validate and simulate a plugin](PLUGIN-SDK.md)
+
 [中文](VAULT.md) · [Windows setup](WINDOWS.md#english) · [Example files](../examples/vault/)
 
 ## Try a plugin

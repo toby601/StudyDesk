@@ -1,5 +1,7 @@
 # StudyDesk 资料库和插件 · RC8
 
+[RC9 开发工具预览 · 新建插件、检查和模拟运行](PLUGIN-SDK.md)
+
 [English](PLUGINS.en.md) · [Windows 安装与升级](WINDOWS.md) · [示例源码](../examples/vault/)
 
 ## 先在副本里试用
