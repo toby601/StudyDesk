@@ -5,7 +5,7 @@
 // La conversación en sí (pensando, pasos, texto que fluye, desplazamiento) está en Conversation.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { studentTextOf } from '@engine/assistant/trust'
-import type { TutorContext } from '@shared/assistant/types'
+import type { ChatPreference, TutorContext } from '@shared/assistant/types'
 import { Trans, useTranslation } from 'react-i18next'
 import { LayoutGroup, motion } from 'motion/react'
 import { AulaMark, Button, Drawer, Icon, InkSpot, cx, toast, useMarkPhase } from '@renderer/design'
@@ -31,6 +31,7 @@ export default function ChatScreen() {
   const route = useRoute()
   const { threads, reload } = useThreads()
   const [activeId, setActiveId] = useState<string | null>(route.name === 'chat' ? route.conversation ?? null : null)
+  const [pendingPreference, setPendingPreference] = useState<ChatPreference>()
   const conv = useConversation(activeId)
   const { thread, setThread, busy } = conv
   const [listOpen, setListOpen] = useState(false)
@@ -74,6 +75,11 @@ export default function ChatScreen() {
       let id = activeId
       if (!id || missing) {
         const th = await api.invoke('chat.newThread', undefined)
+        if (pendingPreference) {
+          await api.invoke('chat.setPreference', { id: th.id, preference: pendingPreference })
+          th.preference = pendingPreference
+          setPendingPreference(undefined)
+        }
         id = th.id
         target = id
         setActiveId(id)
@@ -88,7 +94,7 @@ export default function ChatScreen() {
     }
   }
   const ask = (text: string, context?: TutorContext) => void send({ text, files: [], mentions: [], ...(context ? { context } : {}) })
-  const actions = useMemo<ChatActions>(() => ({ ask }), [activeId, conv.send])
+  const actions = useMemo<ChatActions>(() => ({ ask }), [activeId, conv.send, pendingPreference])
   const cancel = async (id: string) => {
     const m = await conv.cancel(id)
     if (m) composer.current?.restore(studentTextOf(m), m.mentions)
@@ -98,6 +104,7 @@ export default function ChatScreen() {
     setListOpen(false)
   }
   const startNew = () => {
+    setPendingPreference(undefined)
     setActiveId(null)
     setThread(null)
     setListOpen(false)
@@ -134,7 +141,7 @@ export default function ChatScreen() {
             jumpClassName="max-w-[780px] px-2"
           />
           <div className="mx-auto w-full max-w-[780px] px-2">
-            <Composer controls={<ChatModelControls thread={thread} setThread={conv.setThread} onCreate={th => { if (draftId) drafts.move(draftId, th.id); setActiveId(th.id); setThread(th) }} />} ref={composer} key={draftId ?? prompt} draftId={draftId} initial={activeId ? '' : prompt ?? ''} busy={busy.busy} awaiting={conv.awaiting} autoFocus onSend={(d) => void send(d)} onStop={conv.stop} />
+            <Composer controls={<ChatModelControls thread={activeId && thread?.id === activeId ? thread : null} setThread={conv.setThread} pending={pendingPreference} onPending={activeId ? undefined : setPendingPreference} />} ref={composer} key={draftId ?? prompt} draftId={draftId} initial={activeId ? '' : prompt ?? ''} busy={busy.busy} awaiting={conv.awaiting} autoFocus onSend={(d) => void send(d)} onStop={conv.stop} />
             <div className={cx('t-caption text-center mt-2', !spoken && 'invisible')} aria-hidden={!spoken || undefined}>{t('disclaimer')}</div>
           </div>
         </div>

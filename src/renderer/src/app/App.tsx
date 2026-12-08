@@ -56,8 +56,8 @@ export function App() {
   // desde un dispositivo (iPad, iPhone, Android): sin ventana que arrastrar; en el teléfono, pestañas abajo en vez de barra lateral
   const remote = api.remote
   const compact = useCompact()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const sidebarOpenRef = useRef(false)
+  const [sidebarOpen, setSidebarOpen] = useState(!remote)
+  const sidebarOpenRef = useRef(!remote)
   useEffect(() => {
     const toggle = () => {
       const next = !sidebarOpenRef.current
