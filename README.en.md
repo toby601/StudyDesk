@@ -20,6 +20,8 @@ Choose one download, about 218 MiB each. Windows binaries are unsigned. [SHA-256
 
 **Just looking around?** Try a sample course without a key. To build your own, connect ChatGPT, Claude, DeepSeek, Gemini or a local model.
 
+[Linked notes](#find-the-same-idea-in-another-course) · [Markdown sync](#keep-your-notes-in-your-own-folder) · [Plugins and SDK](#add-tools-with-plugins)
+
 <picture>
   <source media="(max-width: 620px)" srcset="docs/readme/today-narrow.png">
   <img src="docs/readme/today.png" width="100%" alt="The Today view shows what to study next, time estimates and the exam calendar.">
@@ -53,6 +55,8 @@ Choose the topics, question types and marks. If you have a past paper, AI can us
 
 When a gas pushes a piston, how does that relate to the work you studied in mechanics? Search for “piston” across notes, course materials, past mistakes and tutor chats. Link your thermodynamics note to the one on work. A backlink lets you follow the connection in either direction.
 
+*Preview of the new graph layout. The RC9 download uses the earlier design.*
+
 ![Notes from two physics lectures connected through work](docs/readme/knowledge-graph.png)
 
 Use the local graph to see one note’s neighbors or zoom out to the whole library. For AI suggestions, preview the first 100 note titles before sending. You can include the first 240 characters of each note. You decide which links to save.
@@ -69,11 +73,25 @@ StudyDesk is free and comes without AI credits. API use may cost extra. These ar
 
 You can set the interface and study languages separately. Choose Chinese, English or bilingual study. Bilingual mode asks AI to write questions and final answers in English and explain the reasoning in Chinese.
 
-## Libraries and plugins
+## Keep your notes in your own folder
 
-Keep a semester in its own folder, or copy a library before trying a new study plan. Switching libraries restarts StudyDesk. A Markdown export gives you a readable snapshot for Obsidian, while a ZIP backup also preserves progress and tutor conversations.
+Already using Obsidian? Sync course notes to a local Markdown folder and keep writing in your editor. If both copies change, compare them before merging. Folder history is stored in plain text. Back it up separately.
 
-Open **Settings → Plugins** to try a page counter or a course dashboard. Choose which fields a plugin can read across the active library. Updates turn the plugin off and clear its grants and stored state.
+Keep a semester in its own library, or copy a library before trying a new study plan. Switching libraries restarts StudyDesk. Use a ZIP backup to keep your progress, mistakes and tutor chats alongside your notes.
+
+## Add tools with plugins
+
+Open **Settings → Plugins → Discover** to browse built-in examples or the online catalog. You can also install a local package.
+
+| What you want to do | Try this example |
+| --- | --- |
+| Compare practice across courses | [Course dashboard](examples/vault/study-dashboard-plus.json) |
+| See which pages you visit most | [Page counter](examples/vault/page-visits.json) |
+| Use your data elsewhere | [Export terms](examples/vault/glossary.json) or [export attempts and review dates](examples/vault/study-records.json) |
+
+Each field you grant covers **every course in the active library**. Compare permissions before updating, grant access again after an update, or roll back to a previous version.
+
+**Building a plugin?** The [SDK preview](docs/PLUGIN-SDK.md) lets you scaffold a sidebar, check permissions, simulate it with sample data and package it as a `.sdplugin` without an AI account. StudyDesk has its own plugin format. Obsidian plugins cannot be installed directly.
 
 [Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC9 changes](docs/release-notes/0.3.0-rc.9.md)
 
