@@ -1,21 +1,24 @@
 <p align="center">
-  <img src="resources/icon.png" alt="" width="88" height="88">
+  <img src="resources/icon.png" alt="" width="64" height="64">
 </p>
 
 <h1 align="center">StudyDesk</h1>
 
-<p align="center">Study at your own pace with your own materials and your choice of AI. StudyDesk keeps your lessons, questions and review schedule together on your PC.</p>
+[简体中文](README.md) · [All releases](https://github.com/toby601/StudyDesk/releases/)
 
-<p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe"><strong>RC9 Windows installer</strong></a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip">Portable ZIP</a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9">Release notes</a> ·
-  <a href="README.md">简体中文</a>
-</p>
+**Turn your own lecture notes into a course. A few days later, see what you can still solve on your own.**
 
-<p align="center"><sub>Windows 11 x64 · RC9 public preview · No Windows publisher signature</sub></p>
+StudyDesk is a free, open-source Windows app for students and independent learners. Bring this week’s slides or a textbook you’re working through. Each day you’ll see where to pick up and which problems to try again.
 
-You can start with the sample course without a key. For your own course, connect ChatGPT via Codex, Claude, DeepSeek, Gemini or a local model.
+## [Download StudyDesk RC9](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9) · Windows 11 x64 preview
+
+| [**Download installer · EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe) | [**Download portable build · ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip) |
+| --- | --- |
+| For everyday use. Run the installer. | To try it first, extract the entire ZIP and run `StudyDesk/StudyDesk.exe`. |
+
+Choose one download, about 218 MiB each. Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
+
+**Just looking around?** Try a sample course without a key. To build your own, connect ChatGPT, Claude, DeepSeek, Gemini or a local model.
 
 <picture>
   <source media="(max-width: 620px)" srcset="docs/readme/today-narrow.png">
@@ -46,6 +49,14 @@ For flashcards, rate how well you remembered each answer. StudyDesk uses FSRS to
 
 Choose the topics, question types and marks. If you have a past paper, AI can use it as a guide to write new questions at a similar difficulty. A separate AI review checks the answers, explanations and your instructions. You can replace one question and keep the rest. Check disputed answers against your sources. Difficulty and grading are estimates.
 
+## Find the same idea in another course
+
+When a gas pushes a piston, how does that relate to the work you studied in mechanics? Search for “piston” across notes, course materials, past mistakes and tutor chats. Link your thermodynamics note to the one on work. A backlink lets you follow the connection in either direction.
+
+![Notes from two physics lectures connected through work](docs/readme/knowledge-graph.png)
+
+Use the local graph to see one note’s neighbors or zoom out to the whole library. For AI suggestions, preview the first 100 note titles before sending. You can include the first 240 characters of each note. You decide which links to save.
+
 ## Choose your AI in Settings
 
 | What you already use | How to connect |
@@ -58,7 +69,7 @@ StudyDesk is free and comes without AI credits. API use may cost extra. These ar
 
 You can set the interface and study languages separately. Choose Chinese, English or bilingual study. Bilingual mode asks AI to write questions and final answers in English and explain the reasoning in Chinese.
 
-## RC9 · Libraries and plugins
+## Libraries and plugins
 
 Keep a semester in its own folder, or copy a library before trying a new study plan. Switching libraries restarts StudyDesk. A Markdown export gives you a readable snapshot for Obsidian, while a ZIP backup also preserves progress and tutor conversations.
 

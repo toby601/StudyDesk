@@ -1,54 +1,61 @@
 <p align="center">
-  <img src="resources/icon.png" alt="" width="88" height="88">
+  <img src="resources/icon.png" alt="" width="64" height="64">
 </p>
 
 <h1 align="center">StudyDesk</h1>
 
-<p align="center">用自己的讲义学一门课。让你常用的 AI 帮你拆解章节、讲清难点、出题练习。下次打开 StudyDesk，就能接着学，也能看到今天该重做的错题。</p>
+[English](README.en.md) · [更新说明与全部版本](https://github.com/toby601/StudyDesk/releases/)
 
-<p align="center">
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe"><strong>下载 RC9 安装版</strong></a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip">免安装版</a> ·
-  <a href="https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9">版本说明</a> ·
-  <a href="README.en.md">English</a>
-</p>
+**用自己的讲义学一门课，隔几天再看看自己到底学会了多少。**
 
-<p align="center"><sub>Windows 11 x64 · RC9 公开测试版 · 暂无 Windows 发布者签名</sub></p>
+StudyDesk 是一款免费开源的 Windows 学习软件。跟课时，把老师这周的课件变成短课和练习。自学时，给自己定个截止日期，每天打开就知道接着学哪一节、哪些错题该重做了。
 
-第一次打开，可以先用示例课程试学，不用填密钥。想用自己的资料开课，可以接入 ChatGPT（通过 Codex）、Claude、DeepSeek、Gemini 等，也可以用本机运行的模型。
+## [下载 StudyDesk RC9](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.9) · Windows 11 x64 公开测试版
+
+| [**下载安装版 EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Setup-x64-0.3.0-rc.9.exe) | [**下载免安装版 ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/StudyDesk-Windows-x64-0.3.0-rc.9.zip) |
+| --- | --- |
+| 推荐日常使用。下载后运行安装程序。 | 想先试试？完整解压，打开 `StudyDesk/StudyDesk.exe`。 |
+
+两个版本都约 218 MiB，选一个即可。程序尚无 Windows 发布者签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.9/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
+
+**第一次用？** 打开示例课程就能试，不用填密钥。用自己的教材生成课程时，可以接入 ChatGPT、Claude、DeepSeek、Gemini 或本地模型。
+
+## 如果下周就要考热力学
+
+先导入讲义，选出这次要考的几页，填上考试日期。AI 会按这几页的内容生成[课程](docs/readme/course.png)、练习和复习卡片。「今日计划」会列出当天的任务和预计用时。
 
 <picture>
   <source media="(max-width: 620px)" srcset="docs/readme/today-narrow.png">
   <img src="docs/readme/today.png" width="100%" alt="今日计划列出接下来要学的内容、每项预计用时和本周考试安排。">
 </picture>
 
-*图中是内置示例课程的「今日计划」。截图来自当前源码版。*
+支持 PDF、Word（DOCX）、PowerPoint（PPTX）、EPUB、图片和纯文本。扫描件里的公式和图表可能识别错，记得对照原文。
 
-## 拿手头的一章试试
+### 看不懂推导，选中那一步就能问
 
-跟着老师上课，可以只选这周讲过的几页。自己学，也可以从一本一直想读的教材开始。除了 PDF，StudyDesk 还能读 Word 文档（.docx）、PowerPoint 课件（.pptx）、EPUB 电子书、图片和纯文本。扫描件里的公式和图表容易识别错，记得和原文对照。
+> 这里为什么能把压强当成常量？先给我一点提示，我想自己往下算。
 
-选好范围，AI 会把资料整理成一节节课，配上练习和复习卡片。打开[课程总览](docs/readme/course.png)，就能看到这门课要学哪些内容。如果已经定了考试日期，填进去，StudyDesk 会把任务分到考前的日子里。每天打开「今日计划」，就知道今天要学什么，大概要花多久。
+选中原文，右键打开[侧栏导师](docs/readme/lesson.png)，讲义还在眼前。想试另一种解法，可以新开对话。每段对话分别保存上下文、草稿和附件。第一句发出前就能选模型，聊到一半也能换。模型支持时，还能单独调思考强度。
 
-### 读到哪儿，就在哪儿问
+### 去掉章节提示，还知道用哪个公式吗？
 
-图上明明标着 150°，下一行怎么就换成了 30°？选中那一步，右键问[旁边的 AI 导师](docs/readme/lesson.png)。
+刚学完等压过程，很容易猜到下一题要用什么公式。隔几天，把这道错题和其他章节的题混在一起重做，看看自己能不能先判断哪些量不变。
 
-> 这个 30° 是怎么算出来的？给我一点提示就行，后面我想自己试试。
+练习有选择、填空、配对、排序和问答。背概念可以用卡片，翻面后按回忆情况自评，StudyDesk 用 FSRS 安排下次复习。学习统计里能看到哪些主题还需要多练。
 
-想换个解法，可以另开一段对话。每段对话都保留各自的记录、草稿和附件。聊到一半也可以换模型，接着刚才的问题往下问。模型支持的话，还能单独调整这段对话的思考强度。
+### 往年卷已经背熟了？按原卷再出一套
 
-### 隔几天，把做错的题混在一起再做
+导入参考卷，让 AI 模仿题型和难度。你也可以改范围、题型和分值，比如多出两道等压过程的计算题。出卷后，AI 会另做一次审题，核对答案、解析和你的要求，哪道不合格就单独重出。难度和评分只是参考，拿不准时请对照教材或老师的评分标准。
 
-刚学完一章，光看章节名就能猜到该用哪个公式。把几章的错题混在一起，先不看提示，自己判断该怎么下手。平时练习也有选择、填空、配对、排序和问答等题型。
+## 上学期学过的「功」，这学期又用上了
 
-背概念时，可以用复习卡片。翻看答案后，给自己这次的回忆情况打个分，StudyDesk 会用 FSRS 算出下次复习的时间。想知道最近哪几天学过、哪些主题还不熟，可以去看学习统计。
+热力学讲到气体推动活塞做功，你还记得力学里是怎么讲的吗？在「课程笔记」搜“活塞”，可以一起找出讲义里的例子、做错的题和当时问过导师的问题。
 
-### 考前，用往年卷出一套新题
+把这页笔记链接到力学课的「功」，以后从力学那边也能沿反向链接找回来。局部图谱只看这篇笔记的邻居，全局图谱能看到哪些课讲到了同一个概念。
 
-你可以自己定考试范围、题型和分值，也可以导入往年卷，让 AI 参照原卷的题型和难度出新题，再按自己的需要调整。
+![第 8 讲和第 22 讲的笔记如何通过「功」连起来](docs/readme/knowledge-graph.png)
 
-出完卷，AI 会单独再审一遍，核对答案、解析和你的要求。哪道题不合适，就单独重出那一道。难度和评分都可能有偏差，有疑问时请对照教材或老师的评分标准。
+也可以让导师帮你找关联。发送前能检查内容，默认只列前 100 篇笔记的标题，可选附上每篇前 240 个字符。建议逐条确认后才会写入。
 
 ## 在设置里选你常用的 AI
 
@@ -62,11 +69,7 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 界面语言和学习语言可以分开选。学习时可以全用中文或英文。如果上课和考试用英文，想用中文弄懂推导，可以选「中英结合」。这时 StudyDesk 会请 AI 用英文出题、写最终答案，用中文解释每一步的理由。
 
-## RC9 · 跨课程知识库
-
-从侧边栏打开「课程笔记」，搜索笔记、讲义、错题和课程导师记录。用全局图谱浏览引用关系，或让导师推荐跨课链接，逐条预览后采纳。Markdown 文件夹同步会在本机保留明文历史备份。
-
-## 给不同学期分开建库
+## 资料库和插件
 
 想试试新的复习安排，又担心弄乱进度？在「设置 → 数据」把资料库复制到空文件夹，重启后切换到副本。也可以把课程摘要、学习目标和术语导出成 Markdown，在 Obsidian 里读。要保留错题和导师对话，请用 ZIP 备份。
 
