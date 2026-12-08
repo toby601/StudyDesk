@@ -373,6 +373,8 @@
     "switchLibrary": "¿Cambiar biblioteca?",
     "switchHint": "Se conserva la biblioteca actual. Puedes volver aquí tras reiniciar.",
     "restartLibrary": "Reiniciar y cambiar",
+    "newFolder": "Crear biblioteca en carpeta vacía",
+    "openLibrary": "Abrir biblioteca existente",
     "copyLibrary": "Copiar biblioteca a otra carpeta",
     "vaultNotes": "Exportar notas en Markdown",
     "vaultPlugin": "Ejecutar complemento de exportación (JSON)",

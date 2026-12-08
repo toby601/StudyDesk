@@ -398,10 +398,12 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
   const [library, setLibrary] = useState<string | null>(null)
   const [restoring, setRestoring] = useState(false)
   const { data: libs, reload: reloadLibs } = useRpc('data.libraries', undefined, { skip: api.remote })
-  const restore = async (copy = false) => {
+  const restore = async (action: 'restore' | 'copy' | 'create' | 'open' = 'restore') => {
     setRestoring(true)
     try {
-      const id = copy ? await api.invoke('data.copyLibrary') : await api.invoke('data.restoreLibrary')
+      const id = action === 'open' || action === 'create'
+        ? await api.invoke('data.folderLibrary', { create: action === 'create' })
+        : await api.invoke(action === 'copy' ? 'data.copyLibrary' : 'data.restoreLibrary')
       if (id) { void reloadLibs(); setLibrary(id) }
     } catch (err) { toast.error((err as Error).message) }
     finally { setRestoring(false) }
@@ -435,11 +437,15 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
           <Button size="md" loading={exporting} icon={<Icon name="archive" size={15} />} onClick={() => void exportAll()}>
             {t('data.exportAll')}
           </Button>
+          <div className="basis-full flex flex-wrap gap-2">
+            <Button size="md" disabled={restoring} onClick={() => void restore('create')}>{t('data.newFolder')}</Button>
+            <Button size="md" disabled={restoring} onClick={() => void restore('open')}>{t('data.openLibrary')}</Button>
+          </div>
           <Button size="md" loading={restoring} onClick={() => void restore()}>{t('data.restoreZip')}</Button>
-          <Button size="md" loading={restoring} onClick={() => void restore(true)}>{t('data.copyLibrary')}</Button>
+          <Button size="md" loading={restoring} onClick={() => void restore('copy')}>{t('data.copyLibrary')}</Button>
           <p className="basis-full t-footnote text-text3 break-all">{info?.dataPath}</p>
           <p className="basis-full t-footnote text-text3">{t('data.backupHint')}</p>
-          {!!libs?.ids.length && <select className="rounded-lg bg-fill2 p-2" aria-label={t('data.library')} value={libs.current} onChange={e => setLibrary(e.target.value)}>
+          {!!libs?.ids.length && <select className="max-w-full rounded-lg bg-fill2 p-2" aria-label={t('data.library')} value={libs.current} onChange={e => setLibrary(e.target.value)}>
             <option value="">{t('data.originalLibrary')}</option>
             {libs.ids.map(id => <option key={id} value={id}>{t('data.library')} · {libs.locations[id]}</option>)}
           </select>}

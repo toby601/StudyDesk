@@ -21,6 +21,40 @@ export function location(base: string, id: string) {
   return path
 }
 
+export function registerLibrary(base: string, path: string, create: boolean) {
+  const folder = resolve(path)
+  if (!lstatSync(folder).isDirectory()) throw Error('Invalid folder')
+  const tag = join(folder, '.studydesk-id')
+  const settings = join(folder, 'settings.json')
+  if (create) {
+    if (readdirSync(folder).length) throw Error('请选择空文件夹 / Choose an empty folder')
+    const id = Date.now() + '-' + randomBytes(6).toString('hex')
+    writeFileSync(settings, JSON.stringify(defaultSettings()), { flag: 'wx' })
+    try {
+      writeFileSync(tag, id, { flag: 'wx' })
+    } catch (error) {
+      rmSync(settings)
+      throw error
+    }
+  }
+  if (!existsSync(tag) || !lstatSync(tag).isFile() || lstatSync(tag).size > 40 ||
+      !existsSync(settings) || !lstatSync(settings).isFile()) throw Error('请选择 StudyDesk 资料库 / Select a StudyDesk library')
+  const id = readFileSync(tag, 'utf8')
+  if (!valid(id) || JSON.parse(readFileSync(settings, 'utf8'))?.version !== 2) throw Error('Invalid StudyDesk library')
+  mkdirSync(shelf(base), { recursive: true })
+  const ref = join(shelf(base), id + '.location')
+  if (existsSync(join(shelf(base), id))) throw Error('Duplicate library ID')
+  if (existsSync(ref)) {
+    const previous = readFileSync(ref, 'utf8')
+    if (previous === folder) return id
+    if (existsSync(previous)) throw Error('同一资料库已在其他位置打开 / Duplicate library ID')
+  }
+  const temp = ref + '.' + randomBytes(6).toString('hex')
+  writeFileSync(temp, folder, { flag: 'wx' })
+  renameSync(temp, ref)
+  return id
+}
+
 export function libraries(base: string) {
   const folder = shelf(base)
   if (!existsSync(folder) || lstatSync(folder).isSymbolicLink()) return []
@@ -36,11 +70,18 @@ export function libraries(base: string) {
   return [...ids].sort().reverse()
 }
 export function libraryRoot(base: string) {
+  return activeLibrary(base).root
+}
+export function activeLibrary(base: string) {
   try {
     const id = readFileSync(marker(base), 'utf8')
-    if (libraries(base).includes(id)) return location(base, id)
+    if (libraries(base).includes(id)) {
+      const root = location(base, id)
+      const profile = root === join(shelf(base), id) ? root : join(base + '-profiles', id)
+      return { root, profile }
+    }
   } catch { /* original library */ }
-  return base
+  return { root: base, profile: base }
 }
 export function chooseLibrary(base: string, id: string) {
   if (id && !libraries(base).includes(id)) throw Error('资料库不存在')

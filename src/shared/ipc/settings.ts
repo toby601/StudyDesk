@@ -8,6 +8,7 @@ declare module './contract' {
     'settings.systemLanguages': { args: void; result: string[] }
     /** «Exportar todo»: elige dónde y guarda un .zip de la carpeta de datos (sin claves ni cookies). null = cancelado. */
     'data.vault': { args: { custom: boolean }; result: { path: string; count: number } | null }
+    'data.folderLibrary': { args: { create: boolean }; result: string | null }
     'data.copyLibrary': { args: void; result: string | null }
     'data.libraries': { args: void; result: { current: string; ids: string[]; locations: Record<string, string> } }
     'data.restoreLibrary': { args: void; result: string | null }

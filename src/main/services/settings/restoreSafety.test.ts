@@ -1,8 +1,8 @@
 import { it, expect } from 'vitest'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { renameSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { backupLibrary, restoreLibrary, chooseLibrary, libraryRoot } from './libraryBackup'
+import { activeLibrary, registerLibrary, backupLibrary, restoreLibrary, chooseLibrary, libraryRoot } from './libraryBackup'
 it('restored jobs stay paused, including fallback copies, without changing the original', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'restore-check-'))
   try {
@@ -20,6 +20,25 @@ it('restored jobs stay paused, including fallback copies, without changing the o
     expect(get('proactive.json').enabled).toBe(false)
     expect(existsSync(join(dest, 'automations.json.bak'))).toBe(false)
     expect(readFileSync(join(jobs, 'automations.json'), 'utf8')).toBe(data)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+it('keeps the device profile when a library moves and rejects unrelated folders', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'desk-folder-'))
+  try {
+    const base = join(dir, 'local')
+    const folder = join(dir, 'notes')
+    const moved = join(dir, 'renamed')
+    mkdirSync(folder)
+    expect(() => registerLibrary(base, folder, false)).toThrow()
+    const id = registerLibrary(base, folder, true)
+    chooseLibrary(base, id)
+    const { profile } = activeLibrary(base)
+    expect(() => registerLibrary(base, folder, true)).toThrow()
+    renameSync(folder, moved)
+    expect(libraryRoot(base)).toBe(base)
+    expect(registerLibrary(base, moved, false)).toBe(id)
+    expect(activeLibrary(base)).toEqual({ root: moved, profile })
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 

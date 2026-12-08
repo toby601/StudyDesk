@@ -1,6 +1,6 @@
 // Proceso principal de Aula.
 import { app, BrowserWindow, protocol, session } from 'electron'
-import { join, basename, sep } from 'node:path'
+import { join } from 'node:path'
 import electronLog from 'electron-log/main'
 import { emit, installRpc, setTrustedPage } from './electron/rpc'
 import { createMainWindow, getMainWindow, isAppURL } from './electron/window'
@@ -9,7 +9,7 @@ import { registerAllHandlers } from './electron/handlers'
 import { remoteInitPromise } from './electron/handlers/remote'
 import { installShutdownCoordinator } from './electron/shutdown'
 import { mkdirSync } from 'node:fs'
-import { libraryRoot } from './services/settings/libraryBackup'
+import { activeLibrary } from './services/settings/libraryBackup'
 import { setDataRoot, paths } from './services/paths'
 import { setPackaged } from './services/runtime'
 import { log } from './services/log'
@@ -58,9 +58,7 @@ if (serverMode) {
 setPackaged(app.isPackaged)
 // Carpeta de datos: la misma que la app Swift (~/Library/Application Support/Aula) o $AULA_HOME.
 const baseProfile = process.env.STUDYDESK_HOME || join(app.getPath('appData'), 'StudyDesk')
-const dataRoot = libraryRoot(baseProfile)
-const profile = dataRoot === baseProfile || dataRoot.startsWith(baseProfile + '-libraries' + sep)
-  ? dataRoot : join(baseProfile + '-profiles', basename(dataRoot))
+const { root: dataRoot, profile } = activeLibrary(baseProfile)
 mkdirSync(profile, { recursive: true })
 app.setPath('userData', profile)
 setDataRoot(dataRoot, profile)

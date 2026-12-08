@@ -5,7 +5,7 @@ import { handle, emit } from '../rpc'
 import { paths } from '@main/services/paths'
 import { log } from '@main/services/log'
 import { mkdtempSync, rmSync, realpathSync, existsSync, readFileSync, unlinkSync } from 'node:fs'
-import { location, backupLibrary, chooseLibrary, libraries, restoreLibrary } from '@main/services/settings/libraryBackup'
+import { registerLibrary, location, backupLibrary, chooseLibrary, libraries, restoreLibrary } from '@main/services/settings/libraryBackup'
 import { scheduleDataWipe } from '@main/services/settings/data'
 import { getSettings, updateSettings, onSettingsChange } from '@main/services/settings'
 import { invalidArgs } from '@main/services/errors'
@@ -57,6 +57,16 @@ export function register(): void {
     const ids = libraries(base)
     const locations = Object.fromEntries(ids.map(id => [id, location(base, id)]))
     return { current: ids.find(id => locations[id] === paths.root()) ?? '', ids, locations }
+  })
+  handle('data.folderLibrary', async (args, ctx) => {
+    if (ctx.remote || typeof args?.create !== 'boolean') throw invalidArgs('Desktop only')
+    const pick = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+    if (pick.canceled || !pick.filePaths[0]) return null
+    const folder = realpathSync(pick.filePaths[0])
+    for (const root of [base, paths.root(), base + '-libraries', base + '-profiles']) {
+      if (folder === root || folder.startsWith(join(root, '/'))) throw Error('Choose a separate folder')
+    }
+    return registerLibrary(base, folder, args.create)
   })
   handle('data.copyLibrary', async (_, ctx) => {
     if (ctx.remote) throw invalidArgs('Desktop only')
