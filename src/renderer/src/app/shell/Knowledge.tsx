@@ -1,16 +1,22 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Network, Search, BookOpen } from 'lucide-react'
+import { navigate } from '../router'
+import { openHit, useLibrarySearch } from './CommandPalette'
+import { noteLink } from '@shared/knowledge'
+import { Globe, Network, Search, BookOpen } from 'lucide-react'
 import type { Knowledge, NoteRef } from '@shared/knowledge'
 
-type Mode = 'edit' | 'search' | 'graph'
+type Mode = 'all' | 'edit' | 'search' | 'graph'
 type Props = {
+  close?: () => void
   mode: Mode; setMode: (mode: Mode) => void
   data?: Knowledge; current: number; disabled: boolean; pending: boolean
   search: string; setSearch: (value: string) => void; visit: (note: NoteRef) => void
 }
-export function KnowledgePanel({ mode, setMode, data, current, disabled, pending, search, setSearch, visit }: Props) {
+export function KnowledgePanel({ close, mode, setMode, data, current, disabled, pending, search, setSearch, visit }: Props) {
   const { t } = useTranslation('settings')
+  const library = useLibrarySearch(search, mode === 'search')
+  const { t: palette } = useTranslation('palette')
   const [focus, choose] = useState('')
   const [page, go] = useState(0)
   const [limit, show] = useState(20)
@@ -39,13 +45,38 @@ export function KnowledgePanel({ mode, setMode, data, current, disabled, pending
   }
   return <section className="kb">
     <div className="kb-tabs">
-      {([['edit', BookOpen], ['search', Search], ['graph', Network]] as const).map(([name, Icon]) =>
+      {([['edit', BookOpen], ['search', Search], ['graph', Network], ['all', Globe]] as const).map(([name, Icon]) =>
         <button type="button" key={name} disabled={disabled} aria-pressed={mode === name}
           onClick={() => { setMode(name); if (name === 'graph') { choose(''); go(0) } }}>
           <Icon size={15}/>{t('plugins.kb' + name)}
         </button>)}
     </div>
     {!!data?.skipped.length && <p role="alert">{t('plugins.kbSkip')} {data.skipped.join(' · ')}</p>}
+    {mode === 'all' && nodes.length > 0 && <>
+      <div className="flex items-center justify-between gap-2 t-footnote">
+        <span>{nodes.length} {t('plugins.kbedit')} · {edges.length} {t('plugins.outlinks')}</span>
+        <button className="rounded-full bg-fill2 px-3 py-2" onClick={() => {
+          const catalog = nodes.slice(0, 100).map(n => [n.course, noteLink('', n)])
+          const prompt = t('plugins.kbPrompt') + '\n' + JSON.stringify(catalog)
+          close?.()
+          navigate({ name: 'chat', prompt })
+        }}>{t('plugins.kbAI')}</button>
+      </div>
+      <div className="overflow-auto" style={{ maxHeight: '52vh' }}>
+        <div style={{ position: 'relative', minWidth: 580, height: Math.max(320, nodes.length * 46) }}>
+          <svg viewBox={`0 0 100 ${Math.max(320, nodes.length * 46)}`} preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" style={{ position: 'absolute' }}>
+            {edges.map(([a,b]) => <polyline key={a + '-' + b} fill="none"
+              points={[(a % 2 ? 61 : 39) + ',' + (a * 46 + 23), (44 + (a + b) % 13) + ',' + ((a+b)*23+23), (b % 2 ? 61 : 39) + ',' + (b*46+23)].join(' ')}
+              stroke={nodes[a].id === nodes[b].id ? 'var(--text3)' : 'var(--accent)'} vectorEffect="non-scaling-stroke" strokeWidth="2"/>)}
+          </svg>
+          {nodes.map((n,i) => <button key={key(n)} className="absolute truncate rounded-xl border border-line bg-raised px-3 py-2 text-left t-footnote hover:underline"
+            style={{ width: '39%', left: i % 2 ? '60%' : '1%', top: i * 46 + 4 }}
+            title={n.title + ' · ' + n.course} onClick={() => { select(n); setMode('graph') }}>
+            <strong>{n.title}</strong> · {n.course}
+          </button>)}
+        </div>
+      </div>
+    </>}
     {mode === 'search' && <>
       <input autoFocus type="search" maxLength={160} className="w-full rounded-lg border border-line bg-field p-2"
         placeholder={t('plugins.kbHint')} aria-label={t('plugins.kbHint')} value={search}
@@ -55,6 +86,14 @@ export function KnowledgePanel({ mode, setMode, data, current, disabled, pending
         {hits.slice(0, limit).map(n => <button type="button" key={key(n)} disabled={disabled} onClick={() => visit(n)}>
           <strong>{highlight(n.title)}</strong> <small>{n.course} · {n.id}</small>
           <span>{highlight(n.excerpt)}</span>
+        </button>)}
+        {data?.records?.map((record, i) => <details key={i} className="border-b border-line py-3">
+          <summary className="cursor-pointer break-words">{t('plugins.kb' + record.kind)} · {record.course} · {highlight(record.title)}</summary>
+          <p className="whitespace-pre-wrap break-words py-2">{highlight(record.text)}</p>
+        </details>)}
+        {!library.searching && library.hits.map(h => <button type="button" key={h.id} onClick={() => { close?.(); openHit(h) }}>
+          <strong>{palette('kinds.' + h.kind)} · {h.title}</strong> <small>{h.courseTitle}</small>
+          <span>{highlight(h.snippet.replaceAll('**', ''))}</span>
         </button>)}
         {hits.length > limit && <button type="button" onClick={() => show(limit + 20)}>{t('plugins.kbMore')}</button>}
       </div>}

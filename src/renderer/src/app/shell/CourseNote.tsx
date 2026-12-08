@@ -19,19 +19,19 @@ export function NoteWorkspace({ collapsed }: { collapsed: boolean }) {
       <NotebookPen size={17}/>{!collapsed && label}
     </button>
     <Dialog open={visible} title={label} size="xl" onClose={() => locked ? toast.error(t('plugins.finishNote')) : show(false)}>
-      <CourseNote onLock={lock} plugins={data?.filter(item => item.enabled && item.noteTransform) ?? []}/>
+      <CourseNote close={() => show(false)} onLock={lock} plugins={data?.filter(item => item.enabled && item.noteTransform) ?? []}/>
     </Dialog>
   </>
 }
 
-export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => void; plugins: { id: string; command: string }[] }) {
+export function CourseNote({ plugins, onLock, close }: { close?: () => void; onLock?: (locked: boolean) => void; plugins: { id: string; command: string }[] }) {
   const { t } = useTranslation('settings')
   const { data } = useRpc('courses.list', undefined)
   const [id, setId] = useState('')
   const [title, setTitle] = useState('Home')
   const [query, setQuery] = useState('')
   const [titles, setTitles] = useState<string[]>([])
-  const [mode, setMode] = useState<'edit' | 'search' | 'graph'>('edit')
+  const [mode, setMode] = useState<'edit' | 'search' | 'graph' | 'all'>('edit')
   const [search, setSearch] = useState('')
   const [index, setIndex] = useState<Knowledge>()
   const [pending, setPending] = useState(false)
@@ -169,7 +169,7 @@ export function CourseNote({ plugins, onLock }: { onLock?: (locked: boolean) => 
     })
   }
   return <div className="space-y-3">
-    <KnowledgePanel mode={mode} setMode={setMode} data={index} current={current} disabled={busy || dirty}
+    <KnowledgePanel close={close} mode={mode} setMode={setMode} data={index} current={current} disabled={busy || dirty}
       pending={pending} search={search} setSearch={setSearch} visit={visit}/>
     {mode === 'edit' && <>
     <p className="text-text2 t-footnote">{t('plugins.noteHint')}</p>

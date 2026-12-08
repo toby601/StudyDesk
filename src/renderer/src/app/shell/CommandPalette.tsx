@@ -25,7 +25,7 @@ const PALETTE_TOP = 'max(12vh, calc(var(--safe-top, 0px) + 8px))'
 const MAX_HITS = 12
 
 /** Busca en todos los cursos (con espera entre teclas); si aún se están indexando cursos, vuelve a preguntar. */
-function useLibrarySearch(query: string, open: boolean): { hits: LibraryHit[]; searching: boolean } {
+export function useLibrarySearch(query: string, open: boolean): { hits: LibraryHit[]; searching: boolean } {
   const [state, setState] = useState<{ hits: LibraryHit[]; searching: boolean }>({ hits: [], searching: false })
   useEffect(() => {
     const q = query.trim()
@@ -59,7 +59,7 @@ function useLibrarySearch(query: string, open: boolean): { hits: LibraryHit[]; s
 const HIT_ICON: Record<LibraryHit['kind'], IconName> = { lesson: 'learn', exercise: 'practice', glossary: 'reference', formula: 'reference', material: 'file-text' }
 
 /** Abre cada resultado donde se entiende: la lección, la práctica del tema, la referencia o el material en su página. */
-function openHit(h: LibraryHit): void {
+export function openHit(h: LibraryHit): void {
   switch (h.kind) {
     case 'lesson':
       return navigate({ name: 'study', id: h.courseID, mode: 'learn', skill: h.skillID })

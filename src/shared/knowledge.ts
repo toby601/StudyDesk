@@ -5,6 +5,7 @@ export interface Knowledge {
   edges: [number, number][]
   missing: { from: number; label: string; local: boolean }[]
   hits: NoteHit[]
+  records?: { kind: 'tutor' | 'mistake'; course: string; title: string; text: string }[]
   skipped: string[]
 }
 export function noteLink(source: string, target: NoteRef) {

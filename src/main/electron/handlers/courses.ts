@@ -1,3 +1,4 @@
+import { textOf } from '@main/services/search/library'
 import { knowledge } from '@shared/knowledge'
 import { writeFileAtomic } from '@main/services/fs'
 import { createHash } from 'node:crypto'
@@ -256,7 +257,32 @@ export function register(): void {
       try { return notes.entries(requireStore(course.id), course.title) }
       catch { skipped.push(course.title); return [] }
     })
-    return knowledge(rows, args.query, skipped)
+    const result = knowledge(rows, args.query, skipped)
+    const words = args.query.trim().toLowerCase().split(/\s+/)
+    if (!args.query.trim()) return result
+    const records: NonNullable<typeof result.records> = []
+    for (const course of getLibrary().listPacks()) {
+      const add = (kind: 'tutor' | 'mistake', title: string, text: string) => {
+        const haystack = [course.title, title, text].join(' ').toLowerCase()
+        if (words.every(word => haystack.includes(word))) records.push({ kind, title, course: course.title, text })
+      }
+      try {
+        const store = requireStore(course.id)
+        for (const m of store.loadProgress().mistakes) {
+          let question = ''
+          try {
+            const exercise = store.loadSkill(m.skill).exercises.find(e => e.id === m.exerciseID)
+            if (exercise) question = textOf(exercise.prompt)
+          } catch { /* Retain the recorded answer for removed exercises. */ }
+          add('mistake', question || m.exerciseID, [m.lastInput, m.why].filter(Boolean).join('\n'))
+        }
+        for (const thread of courseTranscripts(store.directory)) {
+          for (const message of thread.messages) add('tutor', thread.title, message.text)
+        }
+      } catch { skipped.push(course.title) }
+    }
+    result.records = records.slice(0, 50)
+    return result
   })
   handle('notes.view', (args, ctx) => notes.workspace(desktopNote(args, ctx).store, args.title))
   handle('notes.file', async (args, ctx) => {
