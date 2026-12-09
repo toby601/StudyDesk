@@ -10,6 +10,8 @@
 
 StudyDesk is a free, open-source Windows app for students and independent learners. Bring this week’s slides or a textbook you’re working through. Each day you’ll see where to pick up and which problems to try again.
 
+**macOS download** · [Intel Mac preview (DMG)](https://github.com/toby601/StudyDesk/releases/tag/mac-preview-0.3.0-rc.9.1)
+
 ## [Download StudyDesk RC10](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.10) · Windows 11 x64 preview
 
 | [**Download installer · EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Setup-x64-0.3.0-rc.10.exe) | [**Download portable build · ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Windows-x64-0.3.0-rc.10.zip) |

@@ -8,7 +8,9 @@
 
 **用自己的讲义学一门课，隔几天再看看自己到底学会了多少。**
 
-StudyDesk 是一款免费开源的 Windows 学习软件。跟课时，把老师这周的课件变成短课和练习。自学时，给自己定个截止日期，每天打开就知道接着学哪一节、哪些错题该重做了。
+StudyDesk 是一款免费开源的桌面学习软件。跟课时，把老师这周的课件变成短课和练习。自学时，给自己定个截止日期，每天打开就知道接着学哪一节、哪些错题该重做了。
+
+**macOS 下载** · [Intel Mac 预览版（DMG）](https://github.com/toby601/StudyDesk/releases/tag/mac-preview-0.3.0-rc.9.1)
 
 ## [下载 StudyDesk RC10](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.10) · Windows 11 x64 公开测试版
 
