@@ -1,4 +1,4 @@
-name: Windows RC10 smoke test
+name: Windows 0.3.0 smoke test
 on:
   workflow_dispatch:
 permissions:
@@ -8,20 +8,20 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 12
     steps:
-      - name: Fetch RC10 assets and check pinned hashes
+      - name: Fetch 0.3.0 assets and check pinned hashes
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release download v0.3.0-rc.10 --repo toby601/StudyDesk --pattern 'StudyDesk-*'
+          gh release download v0.3.0 --repo toby601/StudyDesk --pattern 'StudyDesk-*'
           if ($LASTEXITCODE) { throw 'Download failed' }
           $files = @{}
-          $files['StudyDesk-Guide.txt'] = 'b3e574dd08e6775e49f35eeb67f65e12ae3a63b2298b0705c9057d28be5b9f9e'
-          $files['StudyDesk-release.json'] = '822da5e8eecca0ff1c7dcf5ff7580349cdcaedad50ee7557b9e608d7e7cfe054'
-          $files['StudyDesk-Setup-x64-0.3.0-rc.10.exe'] = '0ad6e0b3d081218a75fb01272ea6fecb2d25e02e904e5623a5b36bcd80e03bf5'
-          $files['StudyDesk-source.zip'] = '0c259914d4c90545e9d20eebc2ad717a12dd71dea521dfde3883e08da992e734'
-          $files['StudyDesk-Windows-x64-0.3.0-rc.10.zip'] = 'f4e196f96dd2f4630f9b9817868b9d671923568ffd55c7dc5846dc8edea838f5'
+          $files['StudyDesk-Guide.txt'] = '03acf0e0b15c0d1af08c26d0de2ea10ed72a58ed530b958a6ec36eea86dd4712'
+          $files['StudyDesk-release.json'] = '4193a042faa1581e1c7fc9718ae65f85a67acc95ac8aaef329b6429a9aafaeb7'
+          $files['StudyDesk-Setup-x64-0.3.0.exe'] = '3c67f58611f83ab227a3670f313f24795bfdfd697385378023f45d06df2790e3'
+          $files['StudyDesk-source.zip'] = '519dc419ca9099226170ca892e11f4a89d7a87ff0202fc88aa694a1ea972594e'
+          $files['StudyDesk-Windows-x64-0.3.0.zip'] = 'befca22d415c266bf2dd26264f98e0b0d79dfece6b1ffb7fc08b14ee11f548fd'
           foreach ($name in $files.Keys) {
             if ((Get-FileHash -LiteralPath $name).Hash -ne $files[$name]) { throw "Invalid asset $name" }
           }
@@ -34,16 +34,16 @@ jobs:
           New-Item -ItemType Directory $dir | Out-Null
           New-Item -ItemType File "$dir/.studydesk-test" | Out-Null
           $argsQA = @('--test-root', ('"{0}"' -f $dir))
-          $installer = (Resolve-Path 'StudyDesk-Setup-x64-0.3.0-rc.10.exe').Path
+          $installer = (Resolve-Path 'StudyDesk-Setup-x64-0.3.0.exe').Path
           $setup = Start-Process $installer -ArgumentList $argsQA -Wait -PassThru -WindowStyle Hidden
           if ($setup.ExitCode) { Get-Content "$dir/failure.txt"; throw 'Install failed' }
-          $root = "$dir/Programs/StudyDesk/0.3.0-rc.10"
+          $root = "$dir/Programs/StudyDesk/0.3.0"
           if ((Get-FileHash "$root/resources/StudyDesk-source.zip").Hash -ne (Get-FileHash StudyDesk-source.zip).Hash) { throw 'Source mismatch' }
           $env:STUDYDESK_HOME = "$dir/profile"
           $app = Start-Process "$root/StudyDesk.exe" -PassThru -WindowStyle Hidden
           try {
             Start-Sleep 15
-            if ($app.HasExited -or !(Test-Path "$dir/profile/Packs/welcome-aula") -or !(Test-Path "$dir/Desktop/StudyDesk 0.3.0-rc.10.lnk")) { throw 'Startup or shortcut failed' }
+            if ($app.HasExited -or !(Test-Path "$dir/profile/Packs/welcome-aula") -or !(Test-Path "$dir/Desktop/StudyDesk 0.3.0.lnk")) { throw 'Startup or shortcut failed' }
             Write-Host 'Isolated desktop startup passed'
           } finally {
             if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }

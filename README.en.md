@@ -12,13 +12,13 @@ StudyDesk is a free, open-source Windows app for students and independent learne
 
 **macOS download** · [Intel Mac preview (DMG)](https://github.com/toby601/StudyDesk/releases/tag/mac-preview-0.3.0-rc.9.1)
 
-## [Download StudyDesk RC10](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0-rc.10) · Windows 11 x64 preview
+## [Download StudyDesk 0.3.0](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0) · Windows 11 x64
 
-| [**Download installer · EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Setup-x64-0.3.0-rc.10.exe) | [**Download portable build · ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/StudyDesk-Windows-x64-0.3.0-rc.10.zip) |
+| [**Download installer · EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0/StudyDesk-Setup-x64-0.3.0.exe) | [**Download portable build · ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0/StudyDesk-Windows-x64-0.3.0.zip) |
 | --- | --- |
 | For everyday use. Run the installer. | To try it first, extract the entire ZIP and run `StudyDesk/StudyDesk.exe`. |
 
-Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0-rc.10/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
+Windows binaries are unsigned. [SHA-256 checksums](https://github.com/toby601/StudyDesk/releases/download/v0.3.0/SHA256SUMS.txt) · [Setup and upgrades](docs/WINDOWS.md#english)
 
 **Just looking around?** Try a sample course without a key. To build your own, connect ChatGPT, Claude, DeepSeek, Gemini or a local model.
 
@@ -94,7 +94,7 @@ Each field you grant covers **every course in the active library**. Compare perm
 
 **Building a plugin?** The [SDK preview](docs/PLUGIN-SDK.md) lets you scaffold a sidebar, check permissions, simulate it with sample data and package it as a `.sdplugin` without an AI account. StudyDesk has its own plugin format. Obsidian plugins cannot be installed directly.
 
-[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [RC10 changes](docs/release-notes/0.3.0-rc.10.md)
+[Windows setup and upgrades](docs/WINDOWS.md#english) · [Build a plugin](docs/PLUGINS.en.md) · [0.3.0 changes](docs/release-notes/0.3.0.md)
 
 ## Take your work with you
 

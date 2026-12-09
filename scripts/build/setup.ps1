@@ -2,7 +2,7 @@ param([Parameter(Mandatory=$true)][string]$Work)
 $ErrorActionPreference='Stop'
 $Work=(Resolve-Path -LiteralPath $Work).Path
 $v=(Get-Content -LiteralPath VERSION -Raw).Trim()
-if ($v -notmatch '^\d+\.\d+\.\d+-rc\.\d+$') {throw 'Invalid version'}
+if ($v -notmatch '^\d+\.\d+\.\d+(?:-rc\.\d+)?$') {throw 'Invalid version'}
 $zip=Join-Path $Work "StudyDesk-Windows-x64-$v.zip"
 $out=Join-Path $Work "StudyDesk-Setup-x64-$v.exe"
 $hash=(Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()

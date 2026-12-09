@@ -8,8 +8,8 @@
 
 | 你想做什么 | 选择哪个文件 |
 |---|---|
-| 通过开始菜单启动，日后从系统卸载 | `StudyDesk-Setup-x64-0.3.0-rc.10.exe` |
-| 解压到自己选的文件夹 | `StudyDesk-Windows-x64-0.3.0-rc.10.zip` |
+| 通过开始菜单启动，日后从系统卸载 | `StudyDesk-Setup-x64-0.3.0.exe` |
+| 解压到自己选的文件夹 | `StudyDesk-Windows-x64-0.3.0.zip` |
 | 核对文件完整性 | 同一版本的 `SHA256SUMS.txt` |
 | 查阅对应源码 | `StudyDesk-source.zip` |
 
@@ -20,7 +20,7 @@
 把安装包和校验表放在同一个文件夹，在该目录打开 PowerShell。使用免安装版或其他版本时，把第一行改成实际文件名。
 
 ```powershell
-$file = 'StudyDesk-Setup-x64-0.3.0-rc.10.exe'
+$file = 'StudyDesk-Setup-x64-0.3.0.exe'
 $rows = @(Get-Content -LiteralPath .\SHA256SUMS.txt | Where-Object { ($_ -split '\s+', 2)[1] -eq $file })
 if ($rows.Count -ne 1) { throw 'No unique checksum for this file' }
 $expected = ($rows[0] -split '\s+', 2)[0]

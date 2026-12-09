@@ -1,9 +1,9 @@
-# StudyDesk for Windows x64 · 0.3.0-rc.10
+# StudyDesk for Windows x64 · 0.3.0
 Independent modification of Aula © 2026 Luum Labs, AGPL-3.0-only. Modified 2026-12-09. Changes include separate storage, multilingual study, tutors, backups, mock exams, written grading, disabled upstream updates and paused restored automations. Historical documents may describe Aula. Do not publish with upstream credentials or feeds.
 
 On Windows use Node 24.20+, Python 3.11+, Go per native/tsnet/go.mod and npm ci and npm exec electron -- --version to provision Electron. Run npx electron-vite build. In native/tsnet run go build -mod=readonly -trimpath -ldflags="-s -w -buildid=" -o aula-tsnet.exe . with CGO_ENABLED=0 and GOARCH=amd64. From the project root use a new work directory outside the tree. Copy vendor into WORK/package/node_modules, then copy out, resources and package.json into WORK/package. Run the following with WORK replaced by its absolute path.
 
-    npx asar pack WORK/package WORK/public-rc10.asar --unpack "{aula-mcp.js,ingest-worker.js,json-*.js,protocol-*.js,relay-*.js,seed-*.js}" --unpack-dir resources
+    npx asar pack WORK/package WORK/public.asar --unpack "{aula-mcp.js,ingest-worker.js,json-*.js,protocol-*.js,relay-*.js,seed-*.js}" --unpack-dir resources
     node scripts/build/studydesk.mjs WORK/StudyDesk.exe
     python scripts/build/public_rc.py WORK native/tsnet/aula-tsnet.exe
 
