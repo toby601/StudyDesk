@@ -12,13 +12,13 @@ StudyDesk 是一款免费开源的桌面学习软件。跟课时，把老师这�
 
 **macOS 下载** · [Intel Mac 预览版（DMG）](https://github.com/toby601/StudyDesk/releases/tag/mac-preview-0.3.0-rc.9.1)
 
-## [下载 StudyDesk 0.3.0](https://github.com/toby601/StudyDesk/releases/tag/v0.3.0) · Windows 11 x64 正式版
+## [下载 StudyDesk 0.3.1](https://github.com/toby601/StudyDesk/releases/tag/v0.3.1) · Windows 11 x64 正式版
 
-| [**下载安装版 EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0/StudyDesk-Setup-x64-0.3.0.exe) | [**下载免安装版 ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.0/StudyDesk-Windows-x64-0.3.0.zip) |
+| [**下载安装版 EXE**](https://github.com/toby601/StudyDesk/releases/download/v0.3.1/StudyDesk-Setup-x64-0.3.1.exe) | [**下载免安装版 ZIP**](https://github.com/toby601/StudyDesk/releases/download/v0.3.1/StudyDesk-Windows-x64-0.3.1.zip) |
 | --- | --- |
 | 推荐日常使用。下载后运行安装程序。 | 想先试试？完整解压，打开 `StudyDesk/StudyDesk.exe`。 |
 
-Windows 程序尚未签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.0/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
+Windows 程序尚未签名。[校验下载文件](https://github.com/toby601/StudyDesk/releases/download/v0.3.1/SHA256SUMS.txt) · [安装与升级](docs/WINDOWS.md)
 
 **第一次用？** 打开示例课程就能试，不用填密钥。用自己的教材生成课程时，可以接入 ChatGPT、Claude、DeepSeek、Gemini 或本地模型。
 
@@ -94,7 +94,7 @@ StudyDesk 免费，软件本身不含 AI 额度。使用 API 可能另行计费�
 
 **想自己写插件？** [开发工具包](docs/PLUGIN-SDK.md)可以创建示例项目、检查权限、模拟运行并打包成 `.sdplugin`。用示例数据就能试做一个统计侧栏，无需接入 AI。StudyDesk 使用自己的插件格式，不能直接安装 Obsidian 插件。
 
-[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [0.3.0 更新说明](docs/release-notes/0.3.0.md)
+[安装、升级与回退](docs/WINDOWS.md) · [插件入门与开发](docs/VAULT.md) · [0.3.1 更新说明](docs/release-notes/0.3.1.md)
 
 ## 换电脑时，把学过的内容一起带走
 

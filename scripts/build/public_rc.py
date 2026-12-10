@@ -17,8 +17,8 @@ def check(f):
     if sha(f) in ['98b47f198200fb994a1ed457b3f61f4a7b82b1fc296972c23f434d02c329c1cb', '48238de11d8b8a16578759a47923eed24149fad9abe7f5a59f8cccb08eda8c23']: return  # audited synthetic redaction tests
     if re.search(rb'(?i)(?:[a-z]:[/\\]+users[/\\]+[^/\\\s"]+[/\\]+(?:documents|appdata)[/\\]+|-----BEGIN (?:RSA |OPENSSH )?PRIVATE KEY-----|sk-(?:proj-)?[a-zA-Z0-9_-]{42,})', f.read_bytes()):
         raise ValueError(str(f))
-# Only package the reviewed, reproducible RC2 Windows helper.
-if sha(helper) != 'ea55c54b0e8f2ea1dfbe7114d5b44681bc12a36f09996b33e9e211b0df5c5d56':
+# Only package the reviewed, reproducible Windows helper.
+if sha(helper) != 'cd8fa45489434891c7f53e7019367a0cad4cf8f51b729c547877704b392c96d8':
     raise ValueError('Re-audit native helper before changing the approved digest')
 for f in files(w/'package'):
     check(f)

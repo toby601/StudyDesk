@@ -1,4 +1,4 @@
-# StudyDesk for Windows x64 · 0.3.0
+# StudyDesk for Windows x64 · 0.3.1
 Independent modification of Aula © 2026 Luum Labs, AGPL-3.0-only. Modified 2026-12-09. Changes include separate storage, multilingual study, tutors, backups, mock exams, written grading, disabled upstream updates and paused restored automations. Historical documents may describe Aula. Do not publish with upstream credentials or feeds.
 
 On Windows use Node 24.20+, Python 3.11+, Go per native/tsnet/go.mod and npm ci and npm exec electron -- --version to provision Electron. Run npx electron-vite build. In native/tsnet run go build -mod=readonly -trimpath -ldflags="-s -w -buildid=" -o aula-tsnet.exe . with CGO_ENABLED=0 and GOARCH=amd64. From the project root use a new work directory outside the tree. Copy vendor into WORK/package/node_modules, then copy out, resources and package.json into WORK/package. Run the following with WORK replaced by its absolute path.
@@ -9,7 +9,7 @@ On Windows use Node 24.20+, Python 3.11+, Go per native/tsnet/go.mod and npm ci 
 
 The archive includes the selected runtime dependencies in vendor. This procedure targets functional rebuilding, not byte-identical output. RC2 uses a locally rebuilt native helper. Run python scripts/build/native_notices.py after building the helper, with Go on PATH. Scan the binary and sources with govulncheck before packaging.
 
-The RC2 reviewed digest is for Go 1.27.4 windows/amd64 with CGO_ENABLED=0, no VCS stamp. Use -buildvcs=false when building from a Git checkout. Re-audit any change in binary hash before updating the digest.
+The reviewed Windows helper digest is for Go 1.27.5 windows/amd64 with CGO_ENABLED=0, no VCS stamp. Use -buildvcs=false when building from a Git checkout. Re-audit any change in binary hash before updating the digest.
 
 RC10 Windows installer: from the source root run .\scripts\build\setup.ps1 -Work WORK after public_rc.py finishes. Use Windows x64 with .NET Framework 4.8 and the included Framework64 C# compiler. The executable embeds the verified ZIP and its digest. It installs a separate folder and versioned shortcuts per user. No elevation or update service. For isolated smoke tests only, create an empty directory containing .studydesk-test and launch the installer with --test-root followed by that directory. This redirects files and shortcuts and skips the form.
 
