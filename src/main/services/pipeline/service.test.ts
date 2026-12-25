@@ -50,6 +50,21 @@ function store(packId: string): PackStore {
 }
 
 describe('crear un curso', () => {
+  it('imports nested ZIP lessons separately and reports damaged archives', async () => {
+    const drafts = new DraftStore(() => join(files, 'zip-drafts'))
+    const JSZip = (await import('jszip')).default
+    const zip = new JSZip()
+    zip.file('第八讲/notes.txt', 'Work is the dot product of the force and displacement.'.repeat(5))
+    zip.file('第二十二讲/notes.txt', 'An ideal gas at a fixed temperature obeys Boyle’s law.'.repeat(5))
+    zip.file('ignored.exe', 'ignored')
+    const path = join(files, 'notes.ZIP')
+    writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+    const { draftId } = drafts.addFiles(undefined, [path])
+    await drafts.idle(draftId)
+    expect(drafts.materials(draftId).map(m => m.status)).toEqual(['ready', 'ready'])
+    writeFileSync(path, 'broken')
+    expect(drafts.addFiles(undefined, [path]).materials[0].status).toBe('failed')
+  })
   let packId = ''
   let runId = ''
 

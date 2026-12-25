@@ -16,6 +16,9 @@ import { emit, handle } from '../rpc'
 import { platformBrowser } from '../browser'
 import { electronRasterizer } from '../rasterizer'
 
+import { previewZip, extractZip } from '@main/services/pipeline/courseZip'
+import { rm } from 'node:fs/promises'
+
 type Obj = Record<string, unknown>
 
 function obj(args: unknown): Obj {
@@ -99,7 +102,36 @@ export function register(): void {
   service = s
   try { s.drafts.sweep() } catch { /* nada */ }
 
-  handle('create.addFiles', (args, ctx) => {
+  const jobs = new Map<string, AbortController>()
+  handle('create.previewZip', (args, ctx) => {
+    const [path] = paths(obj(args), ctx.remote?.deviceId)
+    if (!path || ctx.remote) throw invalidArgs('ZIP')
+    return previewZip(path)
+  })
+  handle('create.cancelZip', (args, ctx) => {
+    if (!ctx.remote) jobs.get(str(obj(args), 'job', 64)!)?.abort()
+  })
+  handle('create.addFiles', async (args, ctx) => {
+    const request = obj(args)
+    if (request.zip) {
+      const zip = obj(request.zip)
+      const job = str(zip, 'job', 64)!
+      const [path] = paths(request, ctx.remote?.deviceId)
+      if (ctx.remote || !path || jobs.has(job)) throw invalidArgs('ZIP')
+      const ctl = new AbortController()
+      jobs.set(job, ctl)
+      try {
+        const id = s.drafts.open(str(request, 'draftId', 64, false))
+        const root = s.drafts.directory(id)
+        const result = await extractZip(path, root, str(zip, 'version', 64)!, zip.indices as number[], ctl.signal,
+          bytes => emit('create.zipProgress', { job, bytes }))
+        try {
+          return s.drafts.queueExtracted(id, result.paths)
+        } finally {
+          void s.drafts.idle(id).then(() => rm(result.dir, { recursive: true, force: true, maxRetries: 3 })).catch(() => undefined)
+        }
+      } finally { jobs.delete(job) }
+    }
     const o = obj(args)
     return s.drafts.addFiles(str(o, 'draftId', 64, false), paths(o, ctx.remote?.deviceId))
   })

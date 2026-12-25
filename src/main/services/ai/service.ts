@@ -139,6 +139,8 @@ function modelChoices(s: ProviderState, current: string): { defaultModel: string
 }
 
 /** Rellena el catálogo en caché de los proveedores registrados disponibles (CLIs y motor local) si aún no está, para mostrar modelos y razonamiento desde el primer momento. */
+const catalogSessionStart = Date.now()
+
 async function warmRegisteredCatalogs(states: ProviderState[], opts: ServiceOptions): Promise<ProviderState[]> {
   return Promise.all(
     states.map(async (s) => {
@@ -146,7 +148,8 @@ async function warmRegisteredCatalogs(states: ProviderState[], opts: ServiceOpti
       const lister = registeredModelLister(s.kind)
       if (!lister) return s
       const existing = s.kind === 'aula-local' ? null : freshCachedCatalog(s.provider)
-      if (!existing) {
+      const staleCodex = s.kind === 'codex-cli' && existing && existing.fetchedAt < catalogSessionStart
+      if (!existing || staleCodex) {
         try {
           const models = await lister(s.config, { provider: s.provider, deps: opts.deps ?? {} })
           if (models.length > 0) {

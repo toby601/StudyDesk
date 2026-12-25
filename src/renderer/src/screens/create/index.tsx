@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { Button, Card, Chip, ConfirmDialog, canAutoFocus, DateField, Icon, InkSpot, Select, Spinner, Switch, TextArea, TextField, cx, spring, toast } from '@renderer/design'
+import { Button, Card, Chip, Dialog, ConfirmDialog, canAutoFocus, DateField, Icon, InkSpot, Select, Spinner, Switch, TextArea, TextField, cx, spring, toast } from '@renderer/design'
 import type { CreateRequest, GenerationDepth, MaterialView } from '@shared/generation/types'
 import { CourseLanguages } from '@engine/base/language'
 import { resolveCourseLanguage } from '@shared/settings/courseLanguage'
@@ -115,7 +115,73 @@ export default function CreateScreen() {
     setPending({ mode: 'none', value: '' })
     return r
   }
+  const [archives, setArchives] = useState<string[]>([])
+  const [preview, setPreview] = useState<{ version: string; files: { name: string; bytes: number }[] }>()
+  const [selected, setSelected] = useState(new Set<number>())
+  const [progress, setProgress] = useState<number>()
+  const job = useRef('')
+  const cancelling = useRef(false)
+  const formatSize = (size: number) => {
+    if (size < 1024) return size + ' B'
+    if (size < 1048576) return (size / 1024).toFixed(1) + ' KB'
+    if (size < 1073741824) return (size / 1048576).toFixed(1) + ' MB'
+    return (size / 1073741824).toFixed(2) + ' GB'
+  }
+  const archive = archives[0]
+  const zh = i18n.language.startsWith('zh')
+  const es = i18n.language.startsWith('es')
+  const label = (cn: string, en: string, sp: string) => zh ? cn : es ? sp : en
+  const nextArchive = () => {
+    setPreview(undefined)
+    setProgress(undefined)
+    setArchives(list => list.slice(1))
+  }
+  useEffect(() => {
+    if (!archive) return
+    let active = true
+    api.invoke('create.previewZip', { paths: [archive] }).then(result => {
+      if (!active) return
+      setSelected(new Set(result.files.map((_, i) => i).slice(0, 2000)))
+      setPreview(result)
+    }).catch(error => {
+      if (active) {
+        toast.error(error.message)
+        nextArchive()
+      }
+    })
+    return () => { active = false }
+  }, [archive])
+  useEffect(() => api.on('create.zipProgress', e => {
+    if (e.job === job.current) setProgress(e.bytes)
+  }), [])
+  const bytes = preview?.files.reduce((n, f, i) => n + (selected.has(i) ? f.bytes : 0), 0) ?? 0
+  const cancelZip = () => {
+    if (job.current) {
+      cancelling.current = true
+      void api.invoke('create.cancelZip', { job: job.current })
+    }
+    else nextArchive()
+  }
+  const importZip = async () => {
+    if (!preview || job.current) return
+    cancelling.current = false
+    job.current = crypto.randomUUID()
+    setProgress(0)
+    try {
+      addResult(await api.invoke('create.addFiles', { paths: [archive], draftId, zip: { job: job.current, version: preview.version, indices: [...selected] } }))
+      nextArchive()
+    } catch (error) {
+      setProgress(undefined)
+      if (cancelling.current) nextArchive()
+      else toast.error((error as Error).message)
+    } finally { job.current = '' }
+  }
   const addFiles = async (paths: string[]) => {
+    const zips = paths.filter(p => /\.zip$/i.test(p))
+    if (zips.length) {
+      setArchives([...new Set(zips)])
+      paths = paths.filter(p => !zips.includes(p))
+    }
     if (!paths.length) return
     try {
       addResult(await api.invoke('create.addFiles', { paths, draftId }))
@@ -166,6 +232,41 @@ export default function CreateScreen() {
 
   return (
     <div className="@container flex-1 min-h-0 overflow-y-auto px-6 pt-2 pb-24">
+      <Dialog open={!!archive} onClose={cancelZip} title={label('选择课程资料', 'Select course files', 'Elegir materiales')}
+        description={archive?.split(/[\\/]/).pop()}
+        footer={<>
+          <Button variant="ghost" onClick={cancelZip}>{label('取消', 'Cancel', 'Cancelar')}</Button>
+          <Button variant="primary" disabled={!preview || progress !== undefined || !selected.size || selected.size > 2000 || bytes > 30 * 1024 ** 3} onClick={importZip}>
+            {label('导入', 'Import', 'Importar')} ({selected.size})
+          </Button>
+        </>}>
+        {!preview ? <Spinner /> : progress !== undefined ? (
+          <div className="grid gap-3">
+            <span>{label('正在解压', 'Extracting', 'Extrayendo')} · {Math.floor(100 * progress / Math.max(1, bytes))}%</span>
+            <progress className="w-full accent-accent" value={progress} max={Math.max(1, bytes)} />
+          </div>
+        ) : <>
+          <div className="flex items-center justify-between gap-2 t-ui">
+            <Button variant="ghost" onClick={() => setSelected(selected.size ? new Set() : new Set(preview.files.map((_, i) => i).slice(0, 2000)))}>
+              {selected.size ? label('清空选择', 'Clear selection', 'Desmarcar') : label('全选', 'Select all', 'Seleccionar todo')}
+            </Button>
+            <span>{selected.size} / {preview.files.length} · {formatSize(bytes)}</span>
+          </div>
+          {(bytes > 30 * 1024 ** 3 || preview.files.length > 2000) && <p>{label('最多选择 2000 个文件，共 30 GB', 'Select up to 2000 files, 30 GB total', 'Máximo 2000 archivos, 30 GB')}</p>}
+          <div className="max-h-[45vh] overflow-y-auto divide-y divide-line">
+            {preview.files.map((file, i) => <label key={i} className="flex min-h-11 items-center gap-3 py-2 cursor-pointer t-ui">
+              <input type="checkbox" checked={selected.has(i)} onChange={() => {
+                const next = new Set(selected)
+                if (next.has(i)) next.delete(i)
+                else next.add(i)
+                setSelected(next)
+              }} />
+              <span className="min-w-0 flex-1 break-all">{file.name}</span>
+              <span className="text-text2 t-footnote">{formatSize(file.bytes)}</span>
+            </label>)}
+          </div>
+        </>}
+      </Dialog>
       <div className="mx-auto max-w-[1080px] grid grid-cols-12 gap-4">
         <Card padded="lg" className="col-span-12" enterAnim>
           <div className="flex items-start gap-5">
@@ -386,7 +487,10 @@ function Materials({ materials, official, onToggleOfficial, onFiles, pending, on
               {t('addLink')}
             </Button>
           </div>
-          <input ref={picker} type="file" multiple hidden onChange={(e) => onFiles(filesToPaths(e.target.files))} />
+          <input ref={picker} type="file" multiple hidden onChange={(e) => {
+            onFiles(filesToPaths(e.target.files))
+            e.target.value = ''
+          }} />
         </div>
       </motion.div>
       <AnimatePresence>

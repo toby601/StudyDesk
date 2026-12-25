@@ -187,7 +187,7 @@ Chromium and Node.js carry their own notices: LICENSE and LICENSES.chromium.html
   sax 1.6.1 (BlueOak-1.0.0)
   scheduler 0.27.0 (MIT)
   scheduler 0.28.0 (MIT)
-  semver 7.7.4 (ISC)
+  semver 7.8.6 (ISC)
   setimmediate 1.0.5 (MIT)
   space-separated-tokens 2.0.2 (MIT)
   stats-gl 2.4.2 (MIT)
@@ -6695,7 +6695,7 @@ SOFTWARE.
 
 
 ====================================================================================================
-semver 7.7.4 · ISC · https://github.com/npm/node-semver
+semver 7.8.6 · ISC · https://github.com/npm/node-semver
 ====================================================================================================
 
 The ISC License

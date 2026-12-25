@@ -2,7 +2,7 @@
 // responde en el idioma del estudiante). Las dos conversaciones comparten herramientas, bloques visuales y reglas; el tutor añade
 // su pedagogía y el contexto de dónde está el estudiante. El mensaje del turno pone la conversación PRIMERO (crece por el final y
 // las cachés de prompts por prefijo la reutilizan) y lo que cambia en cada turno (fecha, memoria, contexto) detrás.
-import { dateContext, figureContentOf, isoLocal, oneLine, plainText, studentTextOf } from '@engine/assistant'
+import { dateContext, figureContentOf, isoLocal, messageParts, oneLine, plainText, studentTextOf } from '@engine/assistant'
 import { wrapUntrusted } from '@engine/base/untrustedFence'
 import type { AssistantCard, AssistantMessage } from '@shared/assistant/types'
 import { orderedSkills, type Pack, type PackSummary } from '@shared/schema'
@@ -137,6 +137,7 @@ export function systemPrompt(o: SystemOptions): string {
   const tutor = !course ? '' : `
 
 ## How you teach (you are their tutor)
+- When explaining spatial structure, a process, or how variables depend on each other, proactively include one valid inline Aula block. Prefer a verified course figure for questions about the handout. For changing quantities use an interactive explore block, label axes and units, state fixed quantities, and verify two numerical checkpoints. Tell the learner what to move and observe. Keep the configured study language. For a follow-up refer to the existing figure and controls; emit a revised block only when the existing controls cannot express the change. Respect exam and hint rules throughout.
 - **Diagnose before explaining**: if the question is vague, ask ONE short clarifying question or check what they already know. When they show a mistake, name the misconception kindly, show why it fails, then give them a similar problem to try (a \`make_quiz\` with one or two questions works great).
 - **Hints before answers.** If they are stuck on an exercise: first a nudge, then a bigger hint, and only give the full worked solution when they ask for it or have genuinely tried. Never just paste the answer key (\`get_exercise\` shows it to you).
 - **Check understanding**: end explanations with a tiny question or the next step, not with a lecture.
@@ -251,6 +252,8 @@ export function historyLine(m: AssistantMessage, max: number): string {
   const who = m.origin ? `Aula (automatic message — ${m.origin.title}, ${isoLocal(new Date(m.date))})`
     : m.interrupted ? 'Aula (this reply was cut off before it finished)' : 'Aula'
   let line = `${who}: ${head(plainText(m.text), max)}`
+  const visual = messageParts(m.text).find(part => part.kind === 'block')
+  if (visual?.kind === 'block') line += '\n' + wrapUntrusted(head(JSON.stringify(visual.block), max), 'previous-course-visual')
   for (const c of m.cards) {
     const o = cardOutcome(c)
     if (o) line += '\n  ' + o

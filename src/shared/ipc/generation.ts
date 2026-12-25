@@ -4,7 +4,9 @@ import type { CreateRequest, MaterialView, RunSummary, RunView } from '../genera
 declare module './contract' {
   interface RpcMethods {
     /** Lee archivos (PDF, Word, PowerPoint, imágenes, EPUB…) al área de preparación; el progreso llega por 'create.material'. */
-    'create.addFiles': { args: { paths: string[]; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
+    'create.previewZip': { args: { paths: string[] }; result: { version: string; files: { name: string; bytes: number }[] } }
+    'create.cancelZip': { args: { job: string }; result: void }
+    'create.addFiles': { args: { paths: string[]; draftId?: string; zip?: { job: string; version: string; indices: number[] } }; result: { draftId: string; materials: MaterialView[] } }
     'create.addText': { args: { text: string; title?: string; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
     'create.addURL': { args: { url: string; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
     'create.removeMaterial': { args: { draftId: string; materialId: string }; result: MaterialView[] }
@@ -28,6 +30,7 @@ declare module './contract' {
   }
   interface RpcEvents {
     'generation.update': RunView
+    'create.zipProgress': { job: string; bytes: number }
     'create.material': { draftId: string; material: MaterialView }
   }
 }

@@ -1,8 +1,9 @@
 // Área de preparación de «Crear curso» (y de «Materiales» de un curso): los archivos, textos y páginas se leen y trocean en
 // `<datos>/Drafts/<borrador>/sources/` ANTES de que exista el curso; al empezar, pasan al curso (`moveSourceToPack`).
 // Cada material avisa de su avance ('create.material'): leyendo, OCR, páginas, o el error en el idioma de la interfaz.
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { ZipArchive, zipLimits } from '../ingest/core/zipArchive'
 import { IDs } from '@engine/base/ids'
 import { tr } from '@shared/ai/i18n'
 import type { MaterialView } from '@shared/generation/types'
@@ -101,6 +102,55 @@ export class DraftStore {
     return v
   }
 
+  queueExtracted(id: string, files: string[]) {
+    const jobs: Job[] = []
+    const draft = this.mutate(id, d => {
+      const ids = d.materials.map(m => m.view.id)
+      for (const path of files) {
+        const title = titleFromFileName(path)
+        const source = newSourceID(title, ids)
+        ids.push(source)
+        d.materials.push({ view: { id: source, title, kind: detectKind(path), pages: 0, characters: 0, status: 'processing', official: false, warnings: [], progress: 0 } })
+        jobs.push({ draftId: id, id: source, input: { type: 'file', path }, trust: 'other' })
+      }
+    })
+    for (const job of jobs) this.enqueue(job)
+    return { draftId: id, materials: draft.materials.map(m => m.view) }
+  }
+
+  private addArchive(id: string, path: string): void {
+    const limit = 200 * 1024 * 1024
+    const staged: Array<{ file: string; title: string }> = []
+    const dir = mkdtempSync(join(this.directory(id), 'zip-'))
+    try {
+      if (statSync(path).size > limit) throw new Error()
+      const archive = ZipArchive.open(path, zipLimits(2000, limit))
+      for (const entry of archive.entries) {
+        const parts = entry.name.split(/[\\/]/)
+        const name = parts.at(-1) ?? ''
+        if (entry.isDirectory || parts.some(part => !part || part.startsWith('.') || part === '__MACOSX')) continue
+        if (!/\.(pdf|docx|pptx|xlsx|epub|md|markdown|txt|rtf|png|jpe?g|webp|gif|mp3|wav|m4a|mp4|mov)$/i.test(name)) continue
+        if (staged.length >= 100) throw new Error()
+        const file = join(dir, staged.length + '-' + name.replace(/[<>:"|?*\x00-\x1f]/g, '_'))
+        writeFileSync(file, archive.dataFor(entry), { flag: 'wx' })
+        staged.push({ file, title: titleFromFileName(name) })
+      }
+      if (!staged.length) throw new Error()
+    } catch {
+      rmSync(dir, { recursive: true, force: true })
+      this.mutate(id, d => {
+        const title = basename(path)
+        const error = tr('Comprueba el ZIP sin contraseña (100 archivos, 200 MB).', 'Check ZIP contents, password protection and limits (100 files, 200 MB).')
+        d.materials.push({ view: { id: newSourceID(title, d.materials.map(m => m.view.id)), title, kind: 'unknown', pages: 0, characters: 0, status: 'failed', official: false, warnings: [], error } })
+      })
+      return
+    }
+    for (const item of staged) {
+      this.add(id, item.title, detectKind(item.file), { type: 'file', path: item.file }, 'other')
+    }
+    void this.idle(id).then(() => rmSync(dir, { recursive: true, force: true })).catch(() => { /* draft expiry retries cleanup */ })
+  }
+
   addFiles(draftId: string | undefined, files: string[]): { draftId: string; materials: MaterialView[] } {
     const id = this.open(draftId)
     for (const path of files) {
@@ -111,6 +161,10 @@ export class DraftStore {
         this.mutate(id, (d) => {
           d.materials.push({ view: { id: newSourceID(title, d.materials.map((m) => m.view.id)), title: basename(path) || title, kind: 'unknown', pages: 0, characters: 0, status: 'failed', official: false, warnings: [], error: tr('No encuentro el archivo.', "I can't find the file.") } })
         })
+        continue
+      }
+      if (/\.zip$/i.test(path)) {
+        this.addArchive(id, path)
         continue
       }
       this.add(id, title, detectKind(path), { type: 'file', path }, 'other')

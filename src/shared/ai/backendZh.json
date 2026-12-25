@@ -1,4 +1,6 @@
 {
+  "Check the ZIP and selected files.": "请检查 ZIP 是否损坏、加密、超过 10 GB，或没有可导入的资料。",
+  "Check ZIP contents, password protection and limits (100 files, 200 MB).": "请检查 ZIP 是否含支持的资料、是否加密，最多 100 个文件，解压前后均限 200 MB。",
  "\n\n**A nudge for your next try:** {{0}}": "\n\n**下次尝试的小提示：**{{0}}",
  "\n\n- **Today's classes:** Trigonometry ({{0}})\n- **Due soon:** “English essay” tomorrow at {{1}}\n- **For today:** Trigonometry: review identities (15 min)": "\n\n- **今日课程：**三角学（{{0}}）\n- **即将截止：**“英语作文”明天 {{1}} 截止\n- **今日计划：**复习三角恒等式（15 分钟）",
  " · Thursday at {{0}}": " · 周四 {{0}}",

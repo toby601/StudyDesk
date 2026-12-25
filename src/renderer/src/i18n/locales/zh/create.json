@@ -27,8 +27,8 @@
     "hobby": "兴趣学习"
   },
   "materials": "我的资料",
-  "materialsHint": "拖入 PDF、Word 文档、PowerPoint 演示文稿、笔记或白板照片、历年试卷、课堂录音或录像等",
-  "materialsHint_touch": "添加 PDF、Word 文档、PowerPoint 演示文稿、笔记或白板照片、历年试卷、课堂录音或录像等",
+  "materialsHint": "拖入 ZIP、PDF、Word 文档、PowerPoint 演示文稿、笔记或白板照片、历年试卷、课堂录音或录像等",
+  "materialsHint_touch": "添加 ZIP、PDF、Word 文档、PowerPoint 演示文稿、笔记或白板照片、历年试卷、课堂录音或录像等",
   "drop": "将文件拖到这里",
   "drop_touch": "在这里添加文件",
   "browse": "选择文件",

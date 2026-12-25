@@ -153,6 +153,17 @@ export class ZipArchive {
     if (cdStart + cdSize > n) throw corrupt(L('directorio central fuera de rango'))
     this.base = base
 
+    const list = ZipArchive.directory(data, cdStart, cdSize, totalEntries, limits)
+    this.entries = list
+    list.forEach((e, i) => {
+      if (e.isDirectory) return
+      if (!this.exactIndex.has(e.name)) this.exactIndex.set(e.name, i)
+      const f = e.name.toLowerCase()
+      if (!this.foldedIndex.has(f)) this.foldedIndex.set(f, i)
+    })
+  }
+
+  static directory(data: Uint8Array, cdStart: number, cdSize: number, totalEntries: number, limits: ZipLimits): ZipEntry[] {
     // 3. Entradas del directorio central
     const list: ZipEntry[] = []
     let p = cdStart
@@ -197,13 +208,7 @@ export class ZipArchive {
       list.push({ name, method, flags, crc32: crc, compressedSize: csize, uncompressedSize: usize, localHeaderOffset: offset, isDirectory: name.endsWith('/') })
       p = recordEnd
     }
-    this.entries = list
-    list.forEach((e, i) => {
-      if (e.isDirectory) return
-      if (!this.exactIndex.has(e.name)) this.exactIndex.set(e.name, i)
-      const f = e.name.toLowerCase()
-      if (!this.foldedIndex.has(f)) this.foldedIndex.set(f, i)
-    })
+    return list
   }
 
   // MARK: Consulta
@@ -349,6 +354,10 @@ export class ZipArchive {
  * un ZIP que se pueda mirar así.
  */
 export function zipEntryNames(path: string, maxEntries = 200_000): string[] | null {
+  return zipDirectory(path, maxEntries)?.map(entry => entry.name) ?? null
+}
+
+export function zipDirectory(path: string, maxEntries: number): ZipEntry[] | null {
   let fd: number | null = null
   try {
     fd = openSync(path, 'r')
@@ -385,17 +394,9 @@ export function zipEntryNames(path: string, maxEntries = 200_000): string[] | nu
     const start = cdOffset + (shift > 0 ? shift : 0)
     if (start < 0 || start + cdSize > size) return null
     const cd = read(start, cdSize)
-    const names: string[] = []
-    let p = 0
-    for (let k = 0; k < total && p + 46 <= cd.length; k++) {
-      if (le32(cd, p) !== 0x02014b50) return null
-      const flags = le16(cd, p + 8) ?? 0
-      const nameLen = le16(cd, p + 28) ?? 0, extraLen = le16(cd, p + 30) ?? 0, commentLen = le16(cd, p + 32) ?? 0
-      if (p + 46 + nameLen > cd.length) return null
-      names.push(ZipArchive.decodeName(cd.subarray(p + 46, p + 46 + nameLen), (flags & 0x800) !== 0))
-      p += 46 + nameLen + extraLen + commentLen
-    }
-    return names
+    const entries = ZipArchive.directory(cd, 0, cdSize, total, zipLimits(maxEntries, Number.MAX_SAFE_INTEGER))
+    for (const entry of entries) entry.localHeaderOffset += Math.max(0, shift)
+    return entries
   } catch {
     return null
   } finally {

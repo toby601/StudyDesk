@@ -1,7 +1,7 @@
 {
   "name": "studydesk",
   "productName": "StudyDesk",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "StudyDesk — independent learning desktop based on Aula",
   "author": "StudyDesk contributors",
   "license": "AGPL-3.0-only",
@@ -78,6 +78,7 @@
     "resedit": "1.7.2"
   },
   "overrides": {
+    "electron-updater": { "semver": "7.8.6" },
     "katex": "$katex",
     "cross-spawn": "^7.1.0"
   }
