@@ -67,9 +67,9 @@ export function relationships(part: string, zip: ZipArchive): Relationship[] {
 
 // MARK: Apertura y partes
 
-export function openPackage(path: string, options: IngestOptions): ZipArchive {
+export function withPackage<T>(path: string, options: IngestOptions, parse: (zip: ZipArchive) => T): T {
   const limits = zipLimits(options.maxArchiveEntries, options.maxArchiveBytes)
-  return ZipArchive.open(path, limits)
+  return ZipArchive.withPackage(path, limits, parse)
 }
 
 /** Tamaño máximo de una parte XML que se lee en memoria. */
@@ -195,6 +195,7 @@ export function usableTitle(raw: string | null | undefined): string | null {
   const t = trimWSNL(raw ?? '')
   if (!t) return null
   const lower = t.toLowerCase()
+  if (/^(?:microsoft )?powerpoint\s*演示文稿\d*$/i.test(lower)) return null
   for (const j of JUNK_TITLES) {
     if (lower === j) return null
     if (lower.startsWith(j) && Array.from(lower.slice(j.length)).every((c) => isNumber(c) || c === ' ' || c === '-' || c === '_')) return null

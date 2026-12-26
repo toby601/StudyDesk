@@ -175,6 +175,19 @@ describe('simulacros', () => {
     expect(() => JSON.stringify(result)).not.toThrow()
   })
 
+  it('custom papers prefer unseen exercises then rotate by last attempt',()=>{
+    const pack=makePack({id:'p',title:'P',skills:[makeSkillRef({id:'s',title:'S'})]})
+    const s=makeSkill({id:'s',title:'S',exercises:['a','b','c'].map(id=>ex(id,'s'))})
+    const paper={minutes:30,parts:[{title:'I',kind:'any',level:0,skills:['s'],points:5,count:1}]}
+    const progress=emptyProgress()
+    const pick=()=>ExamBuilder.build(pack,{s},progress,{paper,seed:2,now:NOW})!.run.items[0].exerciseID
+    for(const id of ['a','b','c']) progress.attempts.push({id,exerciseID:id,skill:'s',level:2,mode:'practice',date:NOW.toISOString(),credit:1,hints:0,seconds:5})
+    expect(pick()).toBe('a')
+    progress.attempts.pop()
+    expect(pick()).toBe('c')
+    expect(pick()).toBe('c')
+  })
+
   it('las abiertas y las cortas «con IA» quedan fuera del simulacro en pantalla (no del de papel)', () => {
     const pack = makePack({ id: 'p', title: 'P', skills: [makeSkillRef({ id: 's', title: 'S' })] })
     const openPart: Answer = {

@@ -8,14 +8,14 @@ import { corrupt, IngestError } from '../errors'
 import { L } from '../messages'
 import { trimWS, trimWSNL } from '../text/unicode'
 import { Markers } from './markers'
-import { coreProperties, mainPart, openPackage, PartName, readXmlPart, relationships, usableTitle } from './ooxml'
+import { coreProperties, mainPart, withPackage, PartName, readXmlPart, relationships, usableTitle } from './ooxml'
 
 export const MAX_ROWS = 200
 export const MAX_COLS = 30
 const MAX_SHEET_BYTES = 32 * 1024 * 1024
 
 export async function extractXLSX(path: string, ctx: IngestContext): Promise<SourceDocument> {
-  return extractXLSXFromZip(openPackage(path, ctx.options), ctx)
+  return withPackage(path, ctx.options, zip => extractXLSXFromZip(zip, ctx))
 }
 
 function numericSuffix(path: string): number {

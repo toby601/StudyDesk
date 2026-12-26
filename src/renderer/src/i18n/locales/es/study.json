@@ -110,6 +110,8 @@
       "points": "{{got}} de {{max}}",
       "missing": "Faltó:"
     },
+    "retryGrade": "Volver a corregir",
+    "gradeFailure": {"setup": "Conecta la IA en Ajustes y vuelve a intentarlo.", "timeout": "Tiempo agotado. Conservamos tu respuesta.", "unavailable": "Revisa la conexión y el modelo y vuelve a intentarlo.", "incomplete": "Corrección incompleta. Vuelve a intentarlo."},
     "grading": "StudyDesk está corrigiendo tu respuesta con la rúbrica…",
     "correct": "Correcto",
     "partial": "Casi: {{pct}} bien",

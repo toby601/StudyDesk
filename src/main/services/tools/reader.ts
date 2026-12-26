@@ -20,6 +20,7 @@ export function decodeDigest(raw: unknown): SourceDigest | undefined {
     kind: typeof raw.kind === 'string' ? raw.kind : 'other', summary: raw.summary, topics: strs(raw.topics), formulas: strs(raw.formulas),
     date: typeof raw.date === 'string' ? raw.date : new Date(0).toISOString()
   }
+  if (typeof raw.lectureFingerprint === 'string') d.lectureFingerprint=raw.lectureFingerprint
   if (typeof raw.questionStyles === 'string') d.questionStyles = raw.questionStyles
   if (typeof raw.conventions === 'string') d.conventions = raw.conventions
   return d
@@ -60,7 +61,12 @@ export function saveSourceDigest(ctx: ToolContext, allowed?: ReadonlySet<string>
       const cut = (s: string, n: number): string => Array.from(s).slice(0, n).join('')
       const d: SourceDigest = {
         sourceID: sid, title: meta.title, characters: meta.characters, kind: a.string('kind') ?? 'other', summary: cut(summary, 1200),
-        topics: clean(a.strings('topics')).slice(0, 60), formulas: clean(a.strings('formulas')).slice(0, 60), date: new Date().toISOString()
+        topics: clean(a.strings('topics')).slice(0, ctx.lectureRead ? 500 : 60), formulas: clean(a.strings('formulas')).slice(0, 60), date: new Date().toISOString()
+      }
+      if(ctx.lectureRead?.id===sid){
+        const problem=ctx.lectureRead.issue(d.topics)
+        if(problem) return ToolOut.error(problem)
+        d.lectureFingerprint=ctx.lectureRead.fingerprint
       }
       const qs = a.string('question_styles'); if (qs) d.questionStyles = cut(qs, 1200)
       const conv = a.string('conventions'); if (conv) d.conventions = cut(conv, 800)

@@ -10,12 +10,12 @@ import {
   examPercent, isReviewUsable, makeExamBlueprint, type Answer, type BlueprintSection, type ExamBlueprint, type ExamItemResult, type ExamResult, type ExamRun,
   type ExamRunItem, type Exercise, type ItemID, type Pack, type Skill, type StudyProgress
 } from '@shared/schema'
-import { answerInputIsEmpty, grade, makeGrade, sanitizedGrade, type AnswerInput, type GradeOptions, type GradeResult } from '@engine/grading'
+import { openRubric, answerInputIsEmpty, grade, makeGrade, sanitizedGrade, type AnswerInput, type GradeOptions, type GradeResult } from '@engine/grading'
 import { L } from '@engine/grading/messages'
 import type { BuildExamOptions, ExamGrade, ExamPlan, ExamReport, ExamSectionReport, ExamSkillReport, SkillsInput, StudyLang } from './types'
 import { PracticeQueue } from './practice'
 import { Recorder } from './recorder'
-import { isoOf, seedOf, skillMap, toDate, u64 } from './util'
+import { StudyMix, isoOf, seedOf, skillMap, toDate, u64 } from './util'
 import { ownValue, setOwn } from '@shared/schema'
 
 const GOLDEN = 0x9e3779b97f4a7c15n
@@ -59,13 +59,15 @@ export const ExamBuilder = {
   },
 
   /** El banco como referencias (las plantillas, con 4 variantes). Con `onScreen`, sin lo que necesita otra corrección. */
-  pool(skills: Readonly<Record<ItemID, Skill>>, onScreen = true): { refs: ExerciseRef[]; leftOut: number } {
+  pool(skills: Readonly<Record<ItemID, Skill>>, onScreen = true, written = false): { refs: ExerciseRef[]; leftOut: number } {
     const refs: ExerciseRef[] = []
     let leftOut = 0
     for (const [sid, s] of Object.entries(skills)) {
       for (const e of s.exercises) {
         if (!isReviewUsable(e.review)) continue
-        if (onScreen && ExamBuilder.needsSeparateGrading(e.answer)) { leftOut += 1; continue }
+        const canWrite = written && e.answer.kind === 'open' && (e.answer.rubric.length > 0 || !!e.answer.modelAnswer.trim()) &&
+          e.answer.rubric.every(c => Number.isFinite(c.points) && c.points > 0)
+        if (onScreen && !canWrite && ExamBuilder.needsSeparateGrading(e.answer)) { leftOut += 1; continue }
         refs.push({ id: e.id, skillID: sid, level: e.level, tags: e.tags, isTemplate: false })
       }
       for (const t of s.templates) {
@@ -94,9 +96,13 @@ export const ExamBuilder = {
       return {run:{id,startedAt:isoOf(now),durationMinutes:custom.minutes,items,currentIndex:0,kind:'mock'}, blueprint:bp,totalPoints:items.reduce((n,x)=>n+x.points,0),leftOut:0}
     }
     const sections: PickerSection[] = bp.sections.map((s) => ({ title: s.title, skillIDs: s.skillIDs.length ? s.skillIDs : allIDs, count: s.count, minLevel: s.minLevel, maxLevel: s.maxLevel }))
-    const seen = new Set(progress.exams.flatMap((e) => e.items.map((i) => i.exerciseID)))
-    const bank = ExamBuilder.pool(skills, opts.onScreen ?? true)
-    const picked = custom ? matchPaper(custom, bank.refs.sort((a,b) => Number(seen.has(a.id))-Number(seen.has(b.id))), r => {
+    const history = progress.exams.flatMap(e=>e.items.map(i=>i.exerciseID))
+    const last = new Map<string,number>()
+    history.forEach((id,i)=>last.set(id,i+1))
+    progress.attempts.forEach((a,i)=>last.set(a.exerciseID,history.length + i + 1))
+    const seen = new Set(last.keys())
+    const bank = ExamBuilder.pool(skills, opts.onScreen ?? true, !!custom?.parts.some(p => p.kind === 'short' || p.kind === 'open'))
+    const picked = custom ? matchPaper(custom, new StudyMix(seed).shuffled(bank.refs).sort((a,b) => (last.get(a.id) ?? 0)-(last.get(b.id) ?? 0)), r => {
       const s = skills[r.skillID]
       const e = r.isTemplate ? s.templates.find(t=>t.id === r.id.split('#')[0]) : s.exercises.find(x=>x.id === r.id)
       return e?.answer.kind ?? ''
@@ -124,7 +130,10 @@ export const ExamBuilder = {
           if (found === undefined) continue
           items.push({ exerciseID: `${tid}#${found}`, skill: ref.skillID, templateID: tid, seed: found.toString(), points: pointsEach, sectionTitle: sec.title, flagged: false, seconds: 0 })
         } else {
-          items.push({ exerciseID: ref.id, skill: ref.skillID, points: pointsEach, sectionTitle: sec.title, flagged: false, seconds: 0 })
+          const ex = custom && skills[ref.skillID]?.exercises.find(x => x.id === ref.id)
+          const written = ex && ex.answer.kind === 'open'
+            ? { generated: { ...ex, points: pointsEach, answer: { ...ex.answer, rubric: openRubric(ex.answer) } } } : {}
+          items.push({ ...written, exerciseID: ref.id, skill: ref.skillID, points: pointsEach, sectionTitle: sec.title, flagged: false, seconds: 0 })
         }
       }
     })

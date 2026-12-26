@@ -1,3 +1,4 @@
+import { withChatProxy } from '../network'
 import { uiTemplate } from '@shared/ai/translatedUI'
 // La cuenta de ChatGPT de Codex, SIEMPRE a través del binario oficial (`codex login`, `codex login status`, `codex logout`,
 // `codex debug models`): Aula nunca implementa el OAuth de OpenAI ni toca las credenciales (port de `CodexAccount.swift`).
@@ -41,8 +42,8 @@ export function codexEnvironment(home: string | undefined): Record<string, strin
   return childEnvironment({ NO_COLOR: '1', ...(home ? { CODEX_HOME: home } : {}) }, 'codex')
 }
 
-function capture(executable: string, args: string[], home: string | undefined, timeoutMs: number): Promise<CaptureOutput | null> {
-  return captureCommand(executable, args, { env: codexEnvironment(home), cwd: home ?? tmpdir(), timeoutMs })
+async function capture(executable: string, args: string[], home: string | undefined, timeoutMs: number): Promise<CaptureOutput | null> {
+  return captureCommand(executable, args, { env: await withChatProxy(codexEnvironment(home)), cwd: home ?? tmpdir(), timeoutMs })
 }
 
 /** ¿Hay sesión? `true`/`false` según `codex login status`; `null` si no se pudo saber. */
@@ -125,7 +126,7 @@ export function codexLogin(executable: string, options: CodexLoginOptions = {}):
     const args = [...codexStoreArguments(home), 'login', ...(options.deviceAuth ? ['--device-auth'] : [])]
     let proc: ChildProcessHandle
     try {
-      proc = await ChildProcessHandle.spawn(executable, args, { env: codexEnvironment(home), cwd: home ?? tmpdir() })
+      proc = await ChildProcessHandle.spawn(executable, args, { env: await withChatProxy(codexEnvironment(home)), cwd: home ?? tmpdir() })
     } catch (err) {
       const reason = err instanceof SpawnError || err instanceof Error ? err.message : String(err)
       throw new AgentError('notInstalled', tr(`No pude iniciar Codex: ${reason}`, uiTemplate`I couldn’t start Codex: ${reason}`))

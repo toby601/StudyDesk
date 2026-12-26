@@ -250,6 +250,36 @@ describe('servicio de estudio', () => {
     expect(r.instruction.length).toBeGreaterThan(20)
   })
 
+  it('draws written questions within scope and scores them at the selected section weight', async () => {
+    const before = store.loadProgress()
+    const skill = skills[0]
+    const questions = [1,2].map(n => makeExercise({ id: 'bank-written-'+n, skill: skill.id,
+      prompt: [{id:'unit',type:'text',md:'SI unit of work?'}],
+      answer:{kind:'open',modelAnswer:'joule',rubric: n===1 ? [] : [{text:'unit',points:1}]} }))
+    const part = {title:'Part 2',kind:'short',level:0,points:25,count:2,skills:[skill.id],ids:questions.map(e=>e.id)}
+    try {
+      store.saveSkill({...skill,exercises:[...skill.exercises,...questions]})
+      expect(()=>study.startExam(PACK,now,{minutes:60,parts:[{...part,skills:[skills[1].id]}]})).toThrow()
+      expect(()=>study.startExam(PACK,now,{minutes:60,parts:[{...part,level:3}]})).toThrow()
+      const plan = study.startExam(PACK,now,{minutes:60,parts:[part]})!
+      const run = store.loadProgress().examRun!
+      expect(run.items).toHaveLength(2)
+      expect(new Set(run.items.map(x=>x.exerciseID)).size).toBe(2)
+      const inputs:Record<string,AnswerInput> = {}
+      const marks = Object.fromEntries(run.items.map(it=>{
+        expect(it.generated?.points).toBe(25)
+        inputs[it.exerciseID] = Input.text('joule')
+        return [it.exerciseID,written.markSteps(it.generated!,{marks:[{index:0,credit:1,comment:'ok'}]})]
+      }))
+      const args={packId:PACK,runId:plan.run.id,inputs}
+      expect(()=>study.submitExam(args,now)).toThrow()
+      expect(study.submitExam(args,now,marks).result.scorePoints).toBe(50)
+    } finally {
+      store.saveSkill(skill)
+      store.saveProgress(before)
+    }
+  })
+
   it('retains a submitted written attempt after grading failure and accepts a retry',async()=>{
     const before=store.loadProgress()
     const skill=skills[0].id

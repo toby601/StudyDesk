@@ -17,8 +17,8 @@ export function NoteWorkspace({ collapsed }: { collapsed: boolean }) {
   const label = t('plugins.notes')
   return <>
     <button type="button" aria-label={label} title={label} onClick={() => show(true)}
-      className="flex items-center gap-2 rounded-lg px-3 py-2 text-text2 hover:bg-fill1 t-ui">
-      <NotebookPen size={17}/>{!collapsed && label}
+      className={`no-drag flex h-8 w-full items-center gap-2.5 rounded-[10px] text-text2 hover:bg-fill1 hover:text-text t-ui ${collapsed ? 'justify-center px-0' : 'px-2.5'}`}>
+      <span className="grid w-[18px] place-items-center"><NotebookPen size={15}/></span>{!collapsed && label}
     </button>
     <Dialog open={visible} title={label} size="xl" onClose={() => locked ? toast.error(t('plugins.finishNote')) : show(false)}>
       <CourseNote close={() => show(false)} onLock={lock} plugins={data?.filter(item => item.enabled && item.noteTransform) ?? []}/>

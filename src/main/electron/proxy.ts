@@ -6,7 +6,7 @@
 // debe ir guardando y reenviando las cookies de las páginas que se leen). Solo http(s) en los dos caminos.
 import { net, session } from 'electron'
 import { log } from '@main/services/log'
-import { setSystemProxyActive } from '@main/services/network'
+import { setSystemProxyActive, setChatProxyResolver } from '@main/services/network'
 import type { HttpFetch, HttpRequestInit } from '@main/services/platforms/http'
 import { sessionFetch } from './browser/fetch'
 
@@ -59,6 +59,7 @@ export function chromiumFetch(manual: HttpFetch, netFetch: (input: string | Requ
 
 /** Si hay un proxy del sistema, `fetch` va por la red de Chromium. Devuelve la regla del proxy (o null si no hay). */
 export async function useSystemProxy(): Promise<string | null> {
+  setChatProxyResolver(() => session.defaultSession.resolveProxy('https://chatgpt.com/'))
   let rule = 'DIRECT'
   try {
     rule = (await session.defaultSession.resolveProxy('https://www.wikipedia.org/')).trim()

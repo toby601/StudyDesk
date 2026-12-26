@@ -163,6 +163,7 @@ export function ExerciseView({ controller: c, ctx, skillTitle, continueLabel, ac
       </div>
       {!exam && (
         <>
+          {c.run.gradeFailure && <p role="alert" className="t-callout text-text2">{t(`ex.gradeFailure.${c.run.gradeFailure}`)}</p>}
           {c.run.grading && (
             <div className="flex items-center gap-2 t-callout text-text2">
               <Icon name="tutor" size={16} />
@@ -269,7 +270,7 @@ export function ExerciseActions({ controller: c, continueLabel, variant = 'inlin
       )}
       {c.canSayDontKnow && (
         <Tooltip label={t('ex.dontKnowHelp')}>
-          <Button variant="ghost" size={variant === 'bar' ? 'md' : 'lg'} onClick={c.reveal}>{t('ex.dontKnow')}</Button>
+          <Button variant="ghost" size={variant === 'bar' ? 'md' : 'lg'} disabled={c.run.grading} onClick={c.reveal}>{t('ex.dontKnow')}</Button>
         </Tooltip>
       )}
       {c.checkedWrong && (
@@ -303,7 +304,7 @@ export function ExerciseActions({ controller: c, continueLabel, variant = 'inlin
   } else {
     primary = (
       <Button variant="primary" size={variant === 'bar' ? 'md' : 'lg'} disabled={!c.canCheck} loading={c.run.grading} onClick={c.submit} iconRight={<KeyCap className="bg-white/20! text-on-accent!">{c.multiline && (mac ? '⌘' : 'Ctrl')}<ReturnKey /></KeyCap>}>
-        {t('ex.check')}
+        {c.run.gradeFailure ? t('ex.retryGrade') : t('ex.check')}
       </Button>
     )
   }

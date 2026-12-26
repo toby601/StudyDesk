@@ -77,6 +77,12 @@ function finished(c: CLIConclusion) {
 }
 
 describe('CodexEventParser', () => {
+  it('displays fallback metadata as a notice without failing the turn', () => {
+    const r = run([JSON.stringify({type:'error',message:'Model metadata for test not found. Defaulting to fallback metadata; this can degrade performance and cause issues.'})])
+    expect(r.events[0]?.type).toBe('notice')
+    expect(JSON.stringify(r.events)).not.toContain('fallback metadata')
+    expect(r.stop).toBe(false)
+  })
   it('ejecución completa', () => {
     const o = run(C.fullRun())
     expect(o.violation).toBeUndefined()

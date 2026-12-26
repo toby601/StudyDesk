@@ -25,3 +25,9 @@ it('preserves generated questions independently of the bank across progress seri
   expect(run.items[2].generated?.answer).toMatchObject({value:false})
   expect(run.items[3].generated?.answer).toMatchObject({accepted:['R']})
 })
+it('guards against labeled duplicates and catch-alls without conflating signed values',()=>{
+  const check=(options:string[])=>verifyQuestions(make([{...q,kind:'choice',answer:0,options}]),['gas'])
+  expect(()=>check(['A. 压强增大','B. 压强增大'])).toThrow()
+  expect(()=>check(['1','2','以上都正确'])).toThrow()
+  expect(()=>check(['-2','2','0'])).not.toThrow()
+})

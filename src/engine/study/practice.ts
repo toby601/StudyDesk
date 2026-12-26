@@ -51,7 +51,8 @@ function adaptive(pool: readonly ExerciseRef[], skills: Readonly<Record<ItemID, 
   const model = LearnBridge.masteryModel
   const mastery: Record<string, SkillMastery> = Object.create(null) as Record<string, SkillMastery>
   for (const [k, v] of Object.entries(progress.skills)) mastery[k] = LearnBridge.mastery(v)
-  const recent = recentRefIDs(progress)
+  // Preserve last-use order across the full course, even when more than 60 items were attempted.
+  const recent = [...new Set(recentRefIDs(progress, progress.attempts.length).reverse())].reverse()
   const used = new Set(exclude)
   const rng = new StudyMix(seed)
   const out: Exercise[] = []

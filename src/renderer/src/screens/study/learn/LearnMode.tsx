@@ -173,7 +173,9 @@ export function LearnMode({ data, skillId }: { data: CourseData; skillId?: strin
   }
 
   if (done) {
-    const lessons = openableLessons(data, phase, writingTopic)
+    const available = openableLessons(data, phase, writingTopic)
+    const plan=data.pack.studyPlans?.find(p=>p.id===data.pack.activePlan && p.skillIDs.includes(skill.id))
+    const lessons=plan ? plan.skillIDs.flatMap(id=>available.filter(s=>s.id===id)) : available
     const nextSkill = lessons[lessons.findIndex((s) => s.id === skill.id) + 1]
     const guided = mode === 'guided'
     return (

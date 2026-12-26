@@ -1,4 +1,5 @@
-import { uiTemplate } from '@shared/ai/translatedUI'
+import { withChatProxy } from '../network'
+import { isChineseUI, uiTemplate } from '@shared/ai/translatedUI'
 // Agente que usa la suscripción de ChatGPT lanzando la CLI oficial (`codex exec --json`)
 // (port de `AgentKit/CLI/{CodexRunner,CodexEventParser}.swift`).
 //
@@ -49,6 +50,14 @@ const isWindows = process.platform === 'win32'
  * `reasoning`, `command_execution`, `file_change`, `mcp_tool_call`, `collab_tool_call`, `web_search`, `todo_list` y `error`.
  * Un evento `error` puede ser un reintento de red (no es fatal).
  */
+function codexNotice(message: string): string {
+  if (/Model metadata for .+ not found.*fallback metadata/i.test(message)) {
+    return isChineseUI() ? 'Codex 未找到模型配置，正在使用默认配置尝试连接。'
+      : tr('Codex usa la configuración predeterminada del modelo.', 'Codex is trying the default model settings.')
+  }
+  return message
+}
+
 export class CodexEventParser implements CLIEventParser {
   private threadID?: string
   private lastAgentMessage?: string
@@ -111,7 +120,7 @@ export class CodexEventParser implements CLIEventParser {
           this.lastError = message
           if (message !== this.lastNotice) {
             this.lastNotice = message
-            s.events.push({ type: 'notice', text: message }) // puede ser un reintento («Reconnecting… 2/5»)
+            s.events.push({ type: 'notice', text: codexNotice(message) }) // puede ser un reintento («Reconnecting… 2/5»)
           }
         }
         break
@@ -157,7 +166,7 @@ export class CodexEventParser implements CLIEventParser {
         break
       case 'error': {
         const message = str(item.message)
-        if (message) s.events.push({ type: 'notice', text: message })
+        if (message) s.events.push({ type: 'notice', text: codexNotice(message) })
         break
       }
     }
@@ -338,7 +347,7 @@ export class CodexRunner implements AgentRunner {
       const dropped = new Set<string>()
       const inlineSystem = Buffer.byteLength(task.system, 'utf8') <= CODEX_MAX_INLINE_SYSTEM_BYTES
       for (let attempt = 0; attempt < 6; attempt++) {
-        const environment = codexTaskEnvironment(task, this.options, sandbox.workingDirectory)
+        const environment = await withChatProxy(codexTaskEnvironment(task, this.options, sandbox.workingDirectory))
         const invocation = {
           executable,
           arguments: codexArguments(task, this.config, this.options, imagePaths, dropped),
@@ -352,6 +361,11 @@ export class CodexRunner implements AgentRunner {
           return
         } catch (err) {
           if (!(err instanceof AgentError)) throw err
+          if (/model_not_in_accessible_catalog|model_not_found|model is not supported when using Codex with a ChatGPT account/i.test(err.message)) {
+            throw new AgentError('unsupported', isChineseUI()
+              ? '当前 Codex 会话无法使用所选模型。请更新并重启 Codex 和 StudyDesk，或在设置中选择其他可用模型后重试。'
+              : tr('Actualiza Codex y reinicia StudyDesk o elige otro modelo.', 'Model unavailable. Update Codex and restart StudyDesk, or choose another model in Settings.'))
+          }
           const flag = droppableFlag(err, CODEX_OPTIONAL_FLAGS, dropped)
           if (flag) {
             dropped.add(flag)

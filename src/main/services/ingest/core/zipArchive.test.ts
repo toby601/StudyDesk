@@ -6,7 +6,7 @@ import { readDocument } from '../pipeline'
 import { tempDir, type TempDir } from '../testing/files'
 import { docx, listP, p, pptx, sp, xlsx } from '../testing/office'
 import { bytes, ZipForge, type ForgeEntry } from '../testing/zipForge'
-import { ZipArchive, zipLimits } from './zipArchive'
+import { ZipArchive, zipLimits, zipDirectory } from './zipArchive'
 
 let tmp: TempDir
 beforeEach(() => { tmp = tempDir() })
@@ -95,6 +95,21 @@ describe('ZipArchive: lectura', () => {
     expect(zip.read('b/c.txt')?.length).toBe(9000)
   })
 
+  it('uses the ZIP64 locator even when ordinary offsets fit in 32 bits', () => {
+    const forge = new ZipForge({ 'slides.pptx': 'lecture' })
+    forge.useZip64 = true
+    const data = Buffer.from(forge.build())
+    const end = data.length - 22
+    const record = end - 76
+    data.fill(0, end + 4, end + 8)
+    data.writeUInt16LE(1, end + 8)
+    data.writeUInt16LE(1, end + 10)
+    data.writeUInt32LE(data.readUInt32LE(record + 40), end + 12)
+    data.writeUInt32LE(data.readUInt32LE(record + 48), end + 16)
+    const file = tmp.write('lectures.zip', data)
+    expect(zipDirectory(file, 10)?.[0].localHeaderOffset).toBe(0)
+    expect(ZipArchive.withPackage(file, limits(), zip => text(zip.read('slides.pptx')))).toBe('lecture')
+  })
   it('lectura de un prefijo', () => {
     const big = 'línea de relleno\n'.repeat(50_000)
     const zip = new ZipArchive(new ZipForge().add('grande.txt', big).add('grande-stored.txt', big, 'stored').build())

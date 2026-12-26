@@ -9,10 +9,14 @@ export function validPaper(p: Paper): boolean {
       paperKinds.some(k => k === x.kind) && numberIn(x.count, 100) && numberIn(x.level, 3, 0) && numberIn(x.points, 1000) &&
       ids(x.skills) && (!x.ids || ids(x.ids))) && p.parts.reduce((n,x) => n+x.count,0) <= 200
 }
+// Written bank answers require an explicit written section (and AI at submission).
+export function paperKindMatches(requested:string, actual:string) {
+  return actual === 'open' ? requested === 'short' || requested === 'open' : requested === 'any' || requested === actual
+}
 export function matchPaper<T extends {id:string;skillID:string;level:number}>(paper: Paper, refs: T[], kind: (r:T)=>string) {
   if (!validPaper(paper)) throw Error('请检查时长、分区标题、题量和分值。最多 30 个分区、200 道题。')
   const groups = paper.parts.map(p => refs.filter(r => (!p.skills.length || p.skills.includes(r.skillID)) &&
-    (!p.ids?.length || p.ids.includes(r.id)) && (!p.level || r.level === p.level) && (p.kind === 'any' || kind(r) === p.kind)))
+    (!p.ids?.length || p.ids.includes(r.id)) && (!p.level || r.level === p.level) && paperKindMatches(p.kind,kind(r))))
   const slots = paper.parts.flatMap((p, i) => Array<number>(p.count).fill(i))
   const used = new Map<string, number>()
   const chosen: T[] = []

@@ -191,6 +191,14 @@ describe('DOCX: errores y límites', () => {
     expect(doc.warnings.some((w) => w.includes('incompleta') || w.includes('dañada')), JSON.stringify(doc.warnings)).toBe(true)
   })
 
+  it('reads text without inflating unused media and still limits document XML', async () => {
+    const forge = new ZipForge({ '[Content_Types].xml': CONTENT_TYPES, 'word/document.xml': xml(`<w:document ${W_NS}><w:body>${p('hola')}</w:body></w:document>`) })
+    forge.add('word/media/movie.mp4', new Uint8Array(65536))
+    const file = tmp.write('media.docx', forge.build())
+    expect((await readDocument(file, { maxArchiveBytes: 8192 })).pages[0].text).toBe('hola')
+    await rejectsKind(readDocument(file, { maxArchiveBytes: 10 }), 'archiveLimit')
+  })
+
   it('bombas zip y demasiadas entradas', async () => {
     const forge = new ZipForge({ '[Content_Types].xml': CONTENT_TYPES, 'word/document.xml': xml(`<w:document ${W_NS}><w:body>${p('hola')}</w:body></w:document>`) })
     forge.add('word/media/bomba.bin', new Uint8Array(30 * 1024 * 1024))

@@ -78,4 +78,37 @@ assert sha(dest/r/'bin/aula-tsnet.exe')==sha(helper)
 assert sha(dest/r/'THIRD_PARTY_GO.txt')==sha(Path('native/tsnet/THIRD_PARTY_GO.txt'))
 digest=sha(out)
 (w/(out.name+'.sha256')).write_text(digest+'  '+out.name+'\n')
+
+def compact_preview_staging(work):
+    """Keep launch files untouched. Compact only matching preview staging copies."""
+    import os
+    import subprocess
+    if sys.platform != 'win32' or not work.name.endswith('-preview'):
+        return
+    tool = Path(os.environ['SystemRoot']) / 'System32' / 'compact.exe'
+    for name, relative in [('StudyDesk.exe', 'StudyDesk.exe'),
+                           ('public.asar', 'resources/app.asar')]:
+        staging = work / name
+        live = work / 'verified' / 'StudyDesk' / relative
+        try:
+            info = staging.lstat()
+            if info.st_nlink != 1 or info.st_file_attributes & 0x400 or not staging.is_file():
+                continue
+            if not live.resolve().is_relative_to(work) or not live.is_file():
+                continue
+            before = sha(staging)
+            if before != sha(live):
+                continue
+            result = subprocess.run([str(tool), '/C', '/EXE:LZX', '/Q', str(staging)],
+                                    capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        except OSError as exc:
+            print(f'Skipped preview compression for {name}: {exc}', file=sys.stderr)
+            continue
+        if sha(staging) != before:
+            raise RuntimeError(f'Preview staging checksum changed: {name}')
+        if result.returncode:
+            print(f'Skipped preview compression for {name}', file=sys.stderr)
+
+compact_preview_staging(w)
+
 print(json.dumps(dict(files=count,archive=digest,helper=sha(helper),source=sha(src),asar=sha(w/'public.asar')),indent=2))

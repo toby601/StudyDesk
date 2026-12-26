@@ -111,6 +111,8 @@
       "points": "{{got}} of {{max}}",
       "missing": "Missing:"
     },
+    "retryGrade": "Retry grading",
+    "gradeFailure": {"setup": "Connect AI in Settings before retrying.", "timeout": "Grading timed out. Your answer is still here.", "unavailable": "Grading unavailable. Check your connection and model settings.", "incomplete": "Incomplete grade. Please retry."},
     "grading": "StudyDesk is grading your answer with the rubric…",
     "correct": "Correct",
     "partial": "Almost: {{pct}} right",

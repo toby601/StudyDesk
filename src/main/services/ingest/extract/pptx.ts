@@ -10,12 +10,12 @@ import { charCount, trimWSNL } from '../text/unicode'
 import { Markers } from './markers'
 import { ommlText } from './mathLinearizer'
 import {
-  coreProperties, drawingScript, mainPart, openPackage, PartName, readAuxiliaryPart, readXmlPart, relationships, renderBlocks,
+  coreProperties, drawingScript, mainPart, withPackage, PartName, readAuxiliaryPart, readXmlPart, relationships, renderBlocks,
   ScriptedText, SLIDE_SKIPPED, tidy, usableTitle, type Block
 } from './ooxml'
 
 export async function extractPPTX(path: string, ctx: IngestContext): Promise<SourceDocument> {
-  return extractPPTXFromZip(openPackage(path, ctx.options), ctx)
+  return withPackage(path, ctx.options, zip => extractPPTXFromZip(zip, ctx))
 }
 
 function numericSuffix(path: string): number {
@@ -67,7 +67,7 @@ export function extractPPTXFromZip(zip: ZipArchive, ctx: IngestContext): SourceD
   const meta = coreProperties(zip)
   meta.slideCount = String(Math.min(totalSlides, slidePaths.length))
   meta.pageCount = String(slidePaths.length)
-  const title = usableTitle(meta.title) ?? firstTitle ?? ctx.fallbackTitle
+  const title = usableTitle(meta.title) ?? (/\p{Script=Han}/u.test(ctx.fallbackTitle) ? ctx.fallbackTitle : firstTitle) ?? ctx.fallbackTitle
   meta.title = title
   return { title, kind: 'pptx', pages, metadata: meta, warnings: ctx.warnings.all }
 }

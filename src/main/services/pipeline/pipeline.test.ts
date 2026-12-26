@@ -46,7 +46,7 @@ const Fixture = {
     for (let k = from; k < from + count; k++) {
       if (k % 3 === 0) items.push({ question: `¿Cuál es el resultado de ${k}+${k}?`, options: [String(k), String(2 * k), String(3 * k)], answer: 'B', level: 2, hints: ['Suma el número consigo mismo'], solution: `${k}+${k}=${2 * k}.`, wrongs: [] })
       else if (k % 3 === 1) items.push({ prompt: `Calcula $${k}+10$.`, answer: { kind: 'numeric', value: String(k + 10) }, level: 1, hints: ['Suma'], solution: `${k}+10=${k + 10}.`, wrongs: [{ input: String(k), why: 'Olvidó sumar 10' }] })
-      else items.push({ prompt: `¿Cómo se llama la operación de combinar cantidades (ej. ${k}) ?`, answer: { kind: 'short', accepted: ['suma', 'adición'] }, level: 3, hints: ['Empieza con s'], solution: 'Es la suma.' })
+      else items.push({ prompt: ['¿Qué operación combina los tamaños de conjuntos disjuntos?', '¿Qué operación invierte la resta?', '¿Qué operación reúne dos cantidades?', '¿Qué operación da el importe conjunto de dos compras?'][k>=20 ? 3 : Math.floor((k-from)/3)], answer: { kind: 'short', accepted: ['suma', 'adición'] }, level: 3, hints: ['Empieza con s'], solution: 'Es la suma.' })
     }
     return { exercises: items }
   },

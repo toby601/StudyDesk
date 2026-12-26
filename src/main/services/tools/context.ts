@@ -126,6 +126,7 @@ export type ToolEvent =
 
 /** Todo lo que una herramienta puede tocar. Los permisos de escritura se limitan con `assignedSkill`. */
 export interface ToolContext {
+  lectureRead?: import('./lectureCoverage').LectureRead
   store: PackStore
   /** Validador ligado al curso (comprueba de verdad las imágenes y las páginas de los materiales). */
   validator(): ContentValidator

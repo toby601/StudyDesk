@@ -10,6 +10,7 @@ import { useInView, useScreenTitle } from '@renderer/app/title'
 import { useCoursePack, useOverview } from './data'
 import { CourseHeader } from './Header'
 import { Overview } from './Overview'
+import { StudyPlans } from './StudyPlans'
 import { LearnTab } from './Learn'
 import { ReviewTab } from './Review'
 import { ExamTab } from './Exam'
@@ -103,10 +104,11 @@ export default function CourseScreen() {
         {/* cambiar de pestaña: la nueva entra al momento (sin esperar a que se vaya la anterior ni pasar por el vacío) */}
         <div key={view} className="tab-enter">
           {view === 'overview' && <Overview pack={pack} ov={ov} phase={phase} writing={writing} />}
+          {view === 'learn' && <StudyPlans key={pack.id} pack={pack}/>}
           {view === 'learn' && <LearnTab pack={pack} ov={ov} phase={phase} writing={writing} />}
           {view === 'review' && <ReviewTab pack={pack} />}
           {view === 'exam' && <ExamTab pack={pack} />}
-          {view === 'materials' && <MaterialsTab pack={pack} />}
+          {view === 'materials' && <MaterialsTab key={pack.id} pack={pack} />}
         </div>
       </div>
     </div>

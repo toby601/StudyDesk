@@ -2,6 +2,7 @@ import { uiTemplate } from '@shared/ai/translatedUI'
 // Herramientas de lectura (port de ResearchTools.swift, OpenResearchTools.swift, PageImages.swift y ChemistryTools.swift):
 // materiales del estudiante (listar, buscar, leer, ver una página), calculadora exacta, química, web, Wikipedia y guardar una
 // página como material del curso. Lo que escribe una página o un archivo ajeno llega con valla (dato, nunca orden).
+import { loadSourcePages } from '../ingest/sourceStore'
 import { timecode } from '@shared/ingest'
 import { readFileSync, statSync } from 'node:fs'
 import { extname } from 'node:path'
@@ -98,6 +99,11 @@ export function readSource(ctx: ToolContext): AgentTool {
     (a) => {
       const sid = a.string('source_id')
       if (!sid) return ToolOut.error("Missing required argument 'source_id'.")
+      const read=ctx.lectureRead
+      if(read && read.id===sid && !a.string('chunk_id') && a.int('page_from')===undefined){
+        const part=read.read(Math.max(0,a.int('offset')??0),Math.min(12000,Math.max(500,a.int('max_chars')??12000)))
+        return ToolOut.json({...part,ok:true,source_id:sid,text:UntrustedFence.wrap(part.text,'material',[['source_id',sid]])})
+      }
       const chunks = ctx.store.loadChunks(sid)
       if (!chunks.length) return ToolOut.error(`Source '${sid}' not found or has no text. Use list_sources.`)
       let sel: SourceChunk[] = chunks
@@ -111,9 +117,13 @@ export function readSource(ctx: ToolContext): AgentTool {
       }
       let text = ''
       let lastPage: number | undefined
-      for (const c of sel) {
+      const stored = !cid && p0!==undefined && ctx.store.loadPack().sources.some(s=>s.id===sid) ? loadSourcePages(ctx.store.directory,sid) : null
+      if(stored?.pages.length && p0!==undefined){
+        const end=a.int('page_to')??p0
+        for(const page of stored.pages) if(page.number>=p0 && page.number<=end) text+='\n[p.'+page.number+'] '+page.text+'\n'
+      } else for (const c of sel) {
         if (c.start !== undefined) text += `\n[${timecode(c.start)}] `
-        else if (c.page !== undefined && c.page !== lastPage) { text += `\n[p.${c.page}] `; lastPage = c.page }
+        else if (c.page !== undefined && c.page !== lastPage) { text += c.pageEnd && c.pageEnd!==c.page ? `\n[pp.${c.page}-${c.pageEnd}] ` : `\n[p.${c.page}] `; lastPage = c.page }
         if (c.heading && !text.endsWith(c.heading)) text += `(${c.heading}) `
         text += c.text + '\n'
       }
@@ -166,6 +176,7 @@ export function viewSourcePage(ctx: ToolContext): AgentTool {
       }
       const text = ctx.store.loadChunks(sid).filter((c) => (c.page === undefined ? pageCount === 1 : c.page <= page && page <= (c.pageEnd ?? c.page))).map((c) => c.text).join('\n')
       const out = { ok: true, source_id: sid, title: meta.title, page, pages: pageCount, ocr_text: ToolOut.clip(text, 4000), note: 'The page image is attached (if your model can see images). Trust the image over the OCR text when they differ.' }
+      if(ctx.lectureRead?.id===sid) ctx.lectureRead.images.add(page)
       return { text: ToolOut.json(out).text, images: [image] }
     })
 }

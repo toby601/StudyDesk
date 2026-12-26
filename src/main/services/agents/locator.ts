@@ -73,6 +73,7 @@ export function findExecutable(name: string, explicitPath?: string): string | un
       return expanded
     }
   }
+  if (name === 'codex' && !locatorOverrides.searchDirectories && desktopCodex && isExecutableFile(desktopCodex)) return desktopCodex
   for (const directory of searchDirectories()) {
     const found = findIn(directory, name)
     if (found) return found
@@ -258,12 +259,30 @@ export function loginShellPATHCached(): string | null {
  * Consulta (una vez, con caché de 10 min y un límite de 8 s) el PATH de un shell de login interactivo (`$SHELL -lic`) y el
  * prefijo global de npm. Los agentes y el cliente MCP lo esperan antes de buscar ejecutables o construir el entorno.
  */
+let desktopCodex: string | undefined
+
+// Only accept the registered OpenAI desktop package. Do not add its directory to other agents' PATH.
+async function windowsDesktopCodex(): Promise<string | undefined> {
+  if (!isWindows || !process.env.SystemRoot || !process.env.ProgramFiles) return
+  const shell = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+  const env = childEnvironment()
+  const script = '(Get-AppxPackage -Name OpenAI.Codex | Where-Object PackageFamilyName -eq "OpenAI.Codex_2p2nqsd0c76g0" | Select-Object -First 1).PackageFullName'
+  const out = await captureCommand(shell, ['-NoProfile','-NonInteractive','-Command',script], {
+    env, cwd: process.env.SystemRoot, timeoutMs: 5000, maxOutputBytes: 1024
+  }).catch(() => null)
+  const pkg = out?.stdout.toString('utf8').trim()
+  if (!pkg || !/^OpenAI\.Codex_\d+(?:\.\d+){3}_(?:x64|arm64)__2p2nqsd0c76g0$/i.test(pkg)) return
+  const exe = join(process.env.ProgramFiles,'WindowsApps',pkg,'app','resources','codex.exe')
+  return isExecutableFile(exe) ? exe : undefined
+}
+
 export async function prepareLocator(): Promise<void> {
   if (locatorOverrides.loginPATH) return
   if (cache && Date.now() - cache.at < LOGIN_PATH_LIFETIME_MS) return
   if (!pending) {
     pending = (async () => {
       const value = isWindows ? null : await queryLoginShellPATH(8000)
+      if (isWindows && !locatorOverrides.searchDirectories) desktopCodex = await windowsDesktopCodex()
       cache = { value, at: Date.now() }
       if (cachedNpmPrefix === undefined) cachedNpmPrefix = await queryNpmPrefix()
       return value
@@ -276,6 +295,7 @@ export async function prepareLocator(): Promise<void> {
 
 /** Olvida el PATH en caché (pruebas, o tras cambiar la configuración del shell). */
 export function resetLocatorCache(): void {
+  desktopCodex = undefined
   cache = undefined
   cachedNpmPrefix = undefined
 }

@@ -250,6 +250,7 @@ export interface RunState {
   errorPulse: number
   /** Corrigiendo con la IA (respuestas abiertas). */
   grading: boolean
+  gradeFailure?: 'setup' | 'timeout' | 'unavailable' | 'incomplete'
 }
 
 export function initialRun(ex: Exercise, snapshot?: unknown, now = Date.now()): RunState {

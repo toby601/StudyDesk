@@ -72,7 +72,9 @@ export function useExercise(exercise: Exercise, opts: ExerciseOptions = {}): Exe
   const last = useRef(0)
 
   // otro ejercicio en la misma vista: estado nuevo
-  const exKey = exercise.id
+  const exKey = JSON.stringify([exercise.skill, exercise.id])
+  const request = useRef(0)
+  useEffect(() => () => { request.current++ }, [exKey])
   const first = useRef(true)
   useEffect(() => {
     if (first.current) {
@@ -108,7 +110,7 @@ export function useExercise(exercise: Exercise, opts: ExerciseOptions = {}): Exe
     const s = ref.current
     if (isFinished(s)) return
     const draft = fn(s.draft)
-    const next = { ...s, draft }
+    const next = { ...s, draft, gradeFailure: undefined }
     commit(next)
     cb.current.onDraft?.(snapshotDraft(exercise.answer, draft), runInput(exercise, next))
   }, [commit, exercise])
@@ -130,15 +132,22 @@ export function useExercise(exercise: Exercise, opts: ExerciseOptions = {}): Exe
     const r = gradeExercise(exercise, input, cb.current.lang ?? i18n.language, cb.current.exactText)
     // respuesta abierta: la IA la corrige (si hay); si no, autoevaluación con la rúbrica
     if (exercise.answer.kind === 'open' && r.needsReview && cb.current.gradeOpen && input.kind === 'text') {
-      commit({ ...s, grading: true })
+      const ticket = ++request.current
+      commit({ ...s, grading: true, gradeFailure: undefined })
       cb.current
         .gradeOpen(exercise, input.text)
         .then((ai) => {
+          if (ticket !== request.current || !ref.current.grading) return
           const base = ref.current
           const next = applyResult(exercise, { ...base, grading: false }, ai ?? r)
           commit(reportFirst(next))
+        }, (err) => {
+          if (ticket !== request.current || !ref.current.grading) return
+          const code = err?.code
+          const gradeFailure = code === 'needs_ai' || code === 'ai_not_logged_in' || code === 'ai_missing_key' ? 'setup'
+            : code === 'ai_timeout' ? 'timeout' : code === 'ai_bad_response' ? 'incomplete' : 'unavailable'
+          commit({ ...ref.current, grading: false, gradeFailure })
         })
-        .catch(() => commit(reportFirst(applyResult(exercise, { ...ref.current, grading: false }, r))))
       return
     }
     commit(reportFirst(applyResult(exercise, s, r)))
@@ -176,9 +185,10 @@ export function useExercise(exercise: Exercise, opts: ExerciseOptions = {}): Exe
   }, [assisted, commit, exercise.answer])
 
   const reveal = useCallback(() => {
+    if (ref.current.grading) return
     mark()
     const s = ref.current
-    let next: RunState = { ...s, revealed: true, finishedAt: s.finishedAt ?? Date.now() }
+    let next: RunState = { ...s, gradeFailure: undefined, revealed: true, finishedAt: s.finishedAt ?? Date.now() }
     if (!next.reportedFirst) {
       // «No lo sé» o «Ver la solución» antes de acertar: cuenta como fallo
       const r = s.result && s.result.status !== 'invalid' ? s.result : makeResult('incorrect', 0)

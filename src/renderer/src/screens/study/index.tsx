@@ -66,7 +66,16 @@ export default function StudyScreen() {
 function modeView(mode: StudyRouteMode, key: string, data: NonNullable<ReturnType<typeof useCourseData>['data']>, skill?: string, mistakeId?: string) {
   switch (mode) {
     case 'learn': return <LearnMode key={key} data={data} skillId={skill} />
-    case 'practice': return <PracticeMode key={key} data={data} skillId={skill} />
+    case 'practice': {
+      const plan=data.pack.studyPlans?.find(p=>skill==='@plan:'+p.id)
+      if (skill?.startsWith('@plan:')) {
+        if (!plan) return <Button onClick={()=>navigate({name:'course',id:data.pack.id,tab:'learn'})}>{data.pack.title}</Button>
+        const included=new Set(plan.skillIDs)
+        const scoped={...data,pack:{...data.pack,units:[plan],skills:data.pack.skills.filter(s=>included.has(s.id))},skills:data.skills.filter(s=>included.has(s.id))}
+        return <PracticeMode key={key} data={scoped} title={plan.title}/>
+      }
+      return <PracticeMode key={key} data={data} skillId={skill} />
+    }
     case 'cards': return <CardsMode key={key} data={data} skillId={skill} />
     case 'exam': return <ExamMode key={key} data={data} />
     case 'mistakes': return <MistakesMode key={key} data={data} skillId={skill} mistakeId={mistakeId} />

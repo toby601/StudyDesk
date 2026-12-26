@@ -38,3 +38,18 @@ it('stops after two failed repairs and preserves the original',async()=>{
   expect(n).toBe(2)
   expect(wrong.parts[0].generated[0].answer).toBe(1)
 })
+
+it('rejects number swaps, then requires distinct plausible mistakes before accepting a replacement',async()=>{
+  const make=(prompt:string)=>({...q(1),kind:'choice',prompt,options:['1 Pa','2 Pa','3 Pa']})
+  const old='What pressure results when a gas at constant temperature is compressed from 10 to 5 litres?'
+  const fresh=['Which result is consistent with a fixed-volume thermometer?', 'Which piston moves when the external pressure falls?']
+  let repairs=0
+  const result=await reviewPaper({minutes:10,parts:[{...paper.parts[0],count:1,kind:'choice',generated:[make(old.replace('10','20'))]}]},
+    {...context,previous:[old]},async(system)=>{
+      if(system.startsWith('Replace')) return json([{id:'1-1',question:make(fresh[repairs++])}])
+      if(system.startsWith('Solve')) return json([{id:'1-1',answer:1,derivation:'reason'}])
+      return json([{...ok,id:'1-1',distractors:[{index:0,misconception:'inverse ratio'},{index:2,misconception:repairs===1?'inverse ratio':'wrong unit'}]}])
+    })
+  expect(repairs).toBe(2)
+  expect(result.parts[0].generated![0].prompt).toBe(fresh[1])
+})

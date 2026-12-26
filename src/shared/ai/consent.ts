@@ -16,7 +16,7 @@ export const AI_CONSENT_DECLINED = 'ai_consent_declined'
 const ALWAYS: ReadonlySet<string> = new Set([
   'chat.send', 'chat.retry', 'chat.continue', 'chat.answerCard',
   'create.addFiles', 'create.addText', 'create.addURL', 'create.start',
-  'generation.extend', 'generation.resume', 'generation.answer',
+  'generation.suggestPlan', 'generation.extend', 'generation.resume', 'generation.answer',
   'study.gradeOpen', 'documents.aiStart', 'documents.import', 'live.give',
   'automations.runNow', 'automations.save',
   'ai.chatStream'

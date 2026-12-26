@@ -111,6 +111,8 @@
       "points": "{{got}} / {{max}}",
       "missing": "遗漏的要点："
     },
+    "retryGrade": "重新批改",
+    "gradeFailure": {"setup": "请先在设置中连接 AI，回来后再批改。", "timeout": "批改超时。已保留你的作答，可以重试。", "unavailable": "暂时无法连接批改服务。请检查网络和模型设置后重试。", "incomplete": "AI 没有给出完整评分，请重试。"},
     "grading": "StudyDesk 正在按评分标准为你的答案打分……",
     "correct": "正确",
     "partial": "差一点，答对了 {{pct}}",

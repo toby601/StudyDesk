@@ -1,3 +1,4 @@
+import { FolderImport } from '../FolderImport'
 // Nuevo curso: una sola página, sin asistente de pasos. Qué quieres estudiar (y cuándo, a qué nivel y en qué idioma), tus
 // materiales (arrastrar, pegar o traerlos de tu plataforma) y, si quieres, más detalles. Un botón y el equipo de Aula se pone
 // a trabajar. El idioma elegido se recuerda para los próximos cursos (Ajustes → `general.courseLanguage`).
@@ -137,7 +138,7 @@ export default function CreateScreen() {
     setArchives(list => list.slice(1))
   }
   useEffect(() => {
-    if (!archive) return
+    if (!archive || api.remote) return
     let active = true
     api.invoke('create.previewZip', { paths: [archive] }).then(result => {
       if (!active) return
@@ -156,7 +157,7 @@ export default function CreateScreen() {
   }), [])
   const bytes = preview?.files.reduce((n, f, i) => n + (selected.has(i) ? f.bytes : 0), 0) ?? 0
   const cancelZip = () => {
-    if (job.current) {
+    if (job.current && !api.remote) {
       cancelling.current = true
       void api.invoke('create.cancelZip', { job: job.current })
     }
@@ -177,7 +178,7 @@ export default function CreateScreen() {
     } finally { job.current = '' }
   }
   const addFiles = async (paths: string[]) => {
-    const zips = paths.filter(p => /\.zip$/i.test(p))
+    const zips = api.remote ? [] : paths.filter(p => /\.zip$/i.test(p))
     if (zips.length) {
       setArchives([...new Set(zips)])
       paths = paths.filter(p => !zips.includes(p))
@@ -480,6 +481,7 @@ function Materials({ materials, official, onToggleOfficial, onFiles, pending, on
             <Button size="md" icon={<Icon name="folder-open" size={15} />} onClick={() => picker.current?.click()}>
               {t('browse')}
             </Button>
+            <FolderImport onFiles={onFiles} />
             <Button size="md" variant="ghost" icon={<Icon name="note" size={15} />} onClick={() => setMode(mode === 'text' ? 'none' : 'text')}>
               {t('pasteText')}
             </Button>

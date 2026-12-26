@@ -110,9 +110,23 @@ function exercises(skill: string, count: number, from: number, en: boolean): Obj
         items.push({ id, prompt: en ? `Work out $${k}+10$.` : `Calcula $${k}+10$.`, answer: { kind: 'numeric', value: String(k + 10) }, level: 1, hints: [en ? 'Add' : 'Suma'],
           solution: `${k}+10=${k + 10}.`, wrongs: [{ input: String(k), why: en ? 'Forgot to add 10' : 'Olvidó sumar 10' }] })
         break
-      default:
-        items.push({ id, prompt: en ? `What is the operation of combining quantities called (e.g. ${k})?` : `¿Cómo se llama la operación de combinar cantidades (ej. ${k})?`,
+      default: {
+        const situations = en ? [
+          'Which operation combines the sizes of two disjoint sets?',
+          'Which operation finds the total cost of several purchases?',
+          'Which operation reverses subtraction?',
+          'Which operation combines the lengths of adjacent segments?',
+          'Which operation gives the total distance for two consecutive trips?', 'What operation combines the scores from two rounds?'
+        ] : [
+          '¿Qué operación combina los tamaños de dos conjuntos disjuntos?',
+          '¿Qué operación permite hallar el coste total de varias compras?',
+          '¿Qué operación invierte una resta?',
+          '¿Qué operación combina las longitudes de segmentos adyacentes?',
+          '¿Qué operación permite hallar la distancia total de dos trayectos?', '¿Qué operación combina las puntuaciones de dos rondas?'
+        ]
+        items.push({ id, prompt: situations[from>=200 ? 5 : Math.floor((k-from)/3)%5],
           answer: { kind: 'short', accepted: en ? ['addition', 'sum'] : ['suma', 'adición'] }, level: 3, hints: [en ? 'It starts with a' : 'Empieza con s'], solution: en ? 'It is addition.' : 'Es la suma.' })
+      }
     }
   }
   return { exercises: items }

@@ -1,3 +1,4 @@
+import { weakOptions, stemShape } from '@shared/questionQuality'
 import { uiTemplate } from '@shared/ai/translatedUI'
 // Herramientas que crean y modifican el curso (port de StudyEngine/Tools/AuthoringTools.swift). Cada una valida lo que recibe y
 // devuelve los problemas para que la IA los corrija; lo válido se guarda dentro del cerrojo del curso (así varios agentes
@@ -474,7 +475,7 @@ export function writeLesson(ctx: ToolContext): AgentTool {
 }
 
 export function addExercises(ctx: ToolContext): AgentTool {
-  return defineTool(ctx, 'add_exercises', 'Add or replace exercises of a skill (upsert by id). Each exercise is validated independently: valid ones are saved, invalid ones are returned with their errors so you can fix and resend only those. Every exercise needs: prompt, answer {kind,…}, level 1–3, hints, solution (worked steps) and 1–3 `wrongs` (typical wrong inputs with the reason). An answer key you are unsure about must be checked with `calculate` first. Exercises without id get a new one; ids must be unique in the whole course (the result tells you the final id of each).',
+  return defineTool(ctx, 'add_exercises', 'Add or replace exercises of a skill (upsert by id). Read existing exercises first. Use new scenarios and different inferences, not number substitutions. For choices, design plausible parallel distractors, one distinct misconception each. Explain why they fail. Avoid wording and length clues. Each exercise is validated independently: valid ones are saved, invalid ones are returned with their errors so you can fix and resend only those. Every exercise needs: prompt, answer {kind,…}, level 1–3, hints, solution (worked steps) and 1–3 `wrongs` (typical wrong inputs with the reason). An answer key you are unsure about must be checked with `calculate` first. Exercises without id get a new one; ids must be unique in the whole course (the result tells you the final id of each).',
     Schema.object([['skill_id', Schema.string()], ['exercises', Schema.array(Schema.freeObject("Exercise object: {id?, level, prompt, answer:{kind:'choice|numeric|expression|equation|set|interval|point|short|cloze|ordering|matching|truefalse|label|locate|draglabel|open|multi|chem', …}, hints:[…], solution, wrongs:[{input,why}], points?, tags?}"))]], { required: ['exercises'] }),
     (a) => {
       const sid = skillIDOf(a, ctx)
@@ -506,6 +507,14 @@ export function addExercises(ctx: ToolContext): AgentTool {
             const ids = new IDAssigner(sid, `${sid}-e`, s.exercises.map((e) => e.id), s.templates.map((t) => t.id), idsElsewhere(ctx.store, sid).exercises)
             const moved = new Map<string, string>()
             for (const g of good) {
+              const answer = g.ex.answer
+              const stem = (e: Exercise) => e.prompt.every(b=>b.type==='text') ? stemShape(e.prompt.map(b=>b.type==='text'?b.md:'').join(' ')) : ''
+              const shape = stem(g.ex)
+              const weak = answer.kind==='choice' && weakOptions(answer.options.map(o=>o.md))
+              if(weak || (shape && s.exercises.some(e=>e.id!==g.ex.id && shape===stem(e)))){
+                report.set(g.index,{index:g.index,saved:false,issues:[{severity:'error',path:weak?'answer.options':'prompt',message:weak?'Replace duplicate or catch-all options with plausible distinct misconceptions.':'Repeated stem. Change the situation and reasoning, not only numbers.'}]})
+                continue
+              }
               const { id, renamedFrom, otherSkill } = ids.assign(g.ex.id)
               // otra habilidad tenía ese id: los «Pruébalo» de esta que lo nombraban (no era suyo) apuntan al nuevo
               if (otherSkill && renamedFrom) moved.set(renamedFrom, id)
@@ -520,14 +529,14 @@ export function addExercises(ctx: ToolContext): AgentTool {
             total = s.exercises.length
             byLevel = countLevels(s.exercises)
           })
-          ctx.notify({ kind: 'skillWritten', skill: sid, what: 'exercises', count: good.length })
+          if (added + replaced) ctx.notify({ kind: 'skillWritten', skill: sid, what: 'exercises', count: added + replaced })
         } else {
           const s = loadSkillOrUndefined(ctx.store, sid)
           total = s?.exercises.length ?? 0
           byLevel = countLevels(s?.exercises ?? [])
         }
         const out: Record<string, unknown> = {
-          ok: good.length > 0 || raw.length === 0, saved: added + replaced, added, replaced, rejected: raw.length - good.length, exercises_total: total,
+          ok: added + replaced > 0 || raw.length === 0, saved: added + replaced, added, replaced, rejected: raw.length - added - replaced, exercises_total: total,
           by_level: { 1: byLevel[1] ?? 0, 2: byLevel[2] ?? 0, 3: byLevel[3] ?? 0 }, results: raw.map((_, i) => report.get(i)).filter((x) => x !== undefined)
         }
         if (renamed) out.hint = RENAMED_HINT

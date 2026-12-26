@@ -49,18 +49,55 @@ export async function gradeOpenAnswer(exercise: Exercise, answer: string, opts: 
   try { open = openPartOf(exercise, answer, opts.lang) } catch (err) {
     throw new AulaError('invalid_args', err instanceof Error ? err.message : String(err))
   }
-  const m = await model()
   const rubric = openRubric(open)
-  const system = openGraderSystem(opts.language)
-  const prompt = openGraderPrompt(exercise, open, answer)
-  const once = async (): Promise<OpenAnswerReview | undefined> => {
-    const r = await withAIUse({ purpose: 'grading', ...(opts.courseID ? { courseID: opts.courseID } : {}) }, () =>
-      runToolLoop({ model: m, system, prompt, tools: [], maxSteps: 2, timeoutSec: opts.timeoutSec ?? 150, temperature: 0.2, signal: opts.signal }))
-    if (r.stopReason === 'cancelled') throw new AulaError('cancelled', opts.lang === 'en' ? 'Cancelled' : 'Cancelado')
-    return parseOpenReview(r.text, rubric)
+  if (open.modelAnswer.trim() && answer.trim() === open.modelAnswer.trim()) {
+    const review: OpenAnswerReview = {
+      criteria: rubric.map(item => ({ text: item.text, points: item.points, max: item.points, comment: '' })),
+      feedback: '', missing: []
+    }
+    return { review, grade: reviewToGrade(review), provider: 'StudyDesk' }
   }
-  // una respuesta que no es JSON (o sin puntuar algún criterio) no cuenta como nota: se pide otra vez
-  const review = (await once()) ?? (await once())
-  if (!review) throw new AulaError('ai_bad_response', opts.lang === 'en' ? 'Aula didn’t return a valid grade. Try again.' : 'La IA no devolvió una corrección válida. Inténtalo de nuevo.')
-  return { review, grade: reviewToGrade(review), provider: [m.providerName, m.model].filter((x) => x).join(' · ') }
+
+  const budget = Math.max(1, Math.min(45_000, (opts.timeoutSec ?? 45) * 1000))
+  const deadline = Date.now() + budget
+  const controller = new AbortController()
+  const timeout = () => new AIError('timeout', 'Grading timed out')
+  const cancelled = () => controller.abort(new AulaError('cancelled', 'Cancelled'))
+  const timer = setTimeout(() => controller.abort(timeout()), budget)
+  const interrupted = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true })
+  })
+  opts.signal?.addEventListener('abort', cancelled, { once: true })
+  if (opts.signal?.aborted) cancelled()
+  try {
+    const m = await Promise.race([interrupted, model()])
+    const system = openGraderSystem(opts.language) + '\nScore every criterion exactly once using its 1-based index. Keep comments short. Omit comments on full-credit items.'
+    const prompt = openGraderPrompt(exercise, open, answer)
+    let malformed = false
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remaining = deadline - Date.now()
+      if (remaining <= 0 || controller.signal.aborted) throw controller.signal.reason ?? timeout()
+      try {
+        const r = await Promise.race([interrupted, withAIUse({ purpose: 'grading', ...(opts.courseID ? { courseID: opts.courseID } : {}) }, () =>
+          runToolLoop({ model: m, system: malformed ? system + '\nReturn JSON only. Include all ' + rubric.length + ' criteria and numeric points.' : system,
+            prompt, tools: [], maxSteps: 2, maxRateLimitRetries: 0, timeoutSec: remaining / 1000, temperature: 0.2,
+            reasoningEffort: m.providerId === 'codex-cli' ? 'low' : undefined, signal: controller.signal }))])
+        if (r.stopReason === 'cancelled') throw new AulaError('cancelled', 'Cancelled')
+        if (r.stopReason === 'timeout') throw timeout()
+        const review = parseOpenReview(r.text, rubric)
+        if (review) return { review, grade: reviewToGrade(review), provider: [m.providerName, m.model].filter(Boolean).join(' · ') }
+        malformed = true
+      } catch (err) {
+        if (attempt || controller.signal.aborted || !(err instanceof AIError) ||
+          !(err.kind === 'network' || (err.kind === 'http' && [502,503,504].includes(err.status ?? 0))) ||
+          err.retryAfter || deadline - Date.now() < 8000) throw err
+      }
+      if (!attempt && deadline - Date.now() >= 8000) await Promise.race([interrupted, new Promise(resolve => setTimeout(resolve, 400))])
+      else break
+    }
+    throw new AulaError('ai_bad_response', 'Incomplete grade')
+  } finally {
+    clearTimeout(timer)
+    opts.signal?.removeEventListener('abort', cancelled)
+  }
 }

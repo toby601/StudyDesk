@@ -8,7 +8,7 @@ const R = (id: string): AIRecipient => ({ id, name: id, uses: ['answers'] })
 describe('sendsToAI', () => {
   it('lo que siempre manda algo a la IA', () => {
     for (const m of ['chat.send', 'chat.retry', 'chat.continue', 'chat.answerCard', 'create.addFiles', 'create.addText', 'create.addURL', 'create.start',
-      'generation.extend', 'generation.resume', 'generation.answer', 'study.gradeOpen', 'documents.aiStart', 'documents.import', 'live.give',
+      'generation.suggestPlan', 'generation.extend', 'generation.resume', 'generation.answer', 'study.gradeOpen', 'documents.aiStart', 'documents.import', 'live.give',
       'automations.runNow', 'automations.save', 'ai.chatStream']) expect(sendsToAI(m, undefined), m).toBe(true)
   })
 

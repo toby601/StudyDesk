@@ -28,6 +28,7 @@ import type { AssistantAppControl, AssistantTarget, CourseTeam, PlatformReader, 
 import { toolLabel } from './labels'
 import { stepDetail } from './stepDetail'
 import { newCard, newMessage } from './models'
+import { walkthrough } from './walkthrough'
 import { budgetForWindow, systemPrompt, turnPrompt, VISION_SYSTEM, type AssistantAppInfo } from './prompts'
 import type { AssistantStore } from './store'
 import type { WebAccess } from '../tools/context'
@@ -429,10 +430,12 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
   const budget = budgetForWindow(model.capabilities.contextWindow)
   // memoria del estudiante: lo que Aula recuerda que viene al caso, delante del contexto del turno
   const memoryBlock = await memoryContext(deps.memory, studentTextOf(message), memoryCourse).catch(() => '')
+  const lecture = course ? walkthrough(course.store.directory, course.pack.sources, studentTextOf(message), budget.compact) : ''
+  if (lecture) trust.noteExternalContent()
   const prompt = turnPrompt({
     message: { ...message, attachments }, history, info, courses: library.listPacks(), runs, mentions, attachments: attachText, earlierFiles: earlier, extra: goalContext, memory: memoryBlock,
     course: course?.pack, budget, platformReader: !!deps.platform?.ready()
-  })
+  }) + lecture
 
   // --- herramientas
   const providerName = [model.providerName, model.model].filter((x) => x).join(' · ')

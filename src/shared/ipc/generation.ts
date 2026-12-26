@@ -15,11 +15,11 @@ declare module './contract' {
     /** «Descartar borrador»: borra lo leído. */
     'create.discardDraft': { args: { draftId: string }; result: void }
     /** «Materiales» de un curso: lo ya leído del borrador pasa al curso al momento. */
-    'create.attachToCourse': { args: { packId: string; draftId: string }; result: { moved: number } }
+    'create.attachToCourse': { args: { packId: string; draftId: string; wait?: boolean }; result: { moved: number; ids?: string[] } }
     /** Empieza a crear el curso: devuelve la ejecución (el monitor la sigue con 'generation.update'). */
-    'create.start': { args: { draftId?: string; request: CreateRequest }; result: { runId: string; packId: string } }
+    'create.start': { args: { draftId?: string; fromPackId?: string; request: CreateRequest }; result: { runId: string; packId: string } }
     /** «Pedir cambios a Aula»: amplía o corrige un curso existente. */
-    'generation.extend': { args: { packId: string; instruction: string; skillId?: string }; result: { runId: string } }
+    'generation.extend': { args: { packId: string; instruction: string; skillId?: string; gapPlanId?:string }; result: { runId: string } }
     'generation.runs': { args: void; result: RunSummary[] }
     'generation.run': { args: { id: string }; result: RunView | null }
     'generation.cancel': { args: { id: string }; result: void }

@@ -32,10 +32,12 @@ export function LearnTab({ pack, ov, phase = 'none', writing }: { pack: Pack; ov
   const tone = toneForHue(pack.hue)
   const ink = dark ? tone.inkDark : tone.inkLight
   const mastery = new Map((ov?.skills ?? []).map((s) => [s.id, s]))
-  const next = courseNextTopic(pack, ov, { phase, writing })
+  const plan=pack.studyPlans?.find(p=>p.id===pack.activePlan)
+  const units=plan?[plan]:pack.units
+  const next = courseNextTopic({...pack,units}, plan && ov ? {...ov,plan:[]} : ov, { phase, writing })
   return (
     <Stagger className="flex flex-col gap-4" gap={0.05}>
-      {pack.units.map((u, ui) => (
+      {units.map((u, ui) => (
         <Card key={u.id} enterAnim padded="lg">
           <h2 className="t-title2 text-text">
             {ui + 1}. {sampleLabel(pack.id, u.title)}

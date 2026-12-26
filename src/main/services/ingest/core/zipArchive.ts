@@ -89,7 +89,8 @@ const MB = 1024 * 1024
 export class ZipArchive {
   readonly entries: ZipEntry[]
   readonly limits: ZipLimits
-  private readonly data: Uint8Array
+  private readonly data: Uint8Array | number
+  private readonly length: number
   private readonly base: number
   private readonly exactIndex = new Map<string, number>()
   private readonly foldedIndex = new Map<string, number>()
@@ -105,11 +106,34 @@ export class ZipArchive {
     return new ZipArchive(data, limits)
   }
 
-  constructor(data: Uint8Array, limits: ZipLimits = zipLimits()) {
-    this.data = data
+  /** Office/EPUB parsers run synchronously while the descriptor is open. */
+  static withPackage<T>(path: string, limits: ZipLimits, parse: (archive: ZipArchive) => T): T {
+    let fd: number
+    try { fd = openSync(path, 'r') } catch (e) { throw unreadable(errorMessage(e)) }
+    try { return parse(new ZipArchive(fd, limits)) } finally { closeSync(fd) }
+  }
+
+  private range(offset: number, size: number): Uint8Array {
+    if (offset < 0 || size < 0 || offset + size > this.length) throw corrupt(L('directorio central fuera de rango'))
+    if (typeof this.data !== 'number') return this.data.subarray(offset, offset + size)
+    const bytes = new Uint8Array(size)
+    let done = 0
+    while (done < size) {
+      const n = readSync(this.data, bytes, done, size - done, offset + done)
+      if (!n) throw corrupt(L('entrada del directorio ZIP truncada'))
+      done += n
+    }
+    return bytes
+  }
+
+  constructor(source: Uint8Array | number, limits: ZipLimits = zipLimits()) {
+    this.data = source
+    this.length = typeof source === 'number' ? fstatSync(source).size : source.length
     this.limits = limits
     this.budget = new ReadBudget(Number.isFinite(limits.maxTotalUncompressed * 2) ? limits.maxTotalUncompressed * 2 : Number.MAX_SAFE_INTEGER)
-    const n = data.length
+    const n = this.length
+    const tailStart = Math.max(0, n - 65577)
+    const data = this.range(tailStart, n - tailStart)
     if (n < 22) throw corrupt(L('no es un archivo ZIP válido'))
 
     // 1. Registro de fin del directorio central (EOCD): se busca desde el final
@@ -123,13 +147,14 @@ export class ZipArchive {
     if ((disk !== 0 && disk !== 0xffff) || (cdDisk !== 0 && cdDisk !== 0xffff)) throw unsupportedType(L('los ZIP en varias partes no están soportados'))
 
     // 2. ZIP64
-    let dirEnd = eocd
-    if (totalEntries === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+    let dirEnd = tailStart + eocd
+    if ((eocd >= 20 && le32(data, eocd - 20) === 0x07064b50) || totalEntries === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
       const z64 = eocd >= 20 && le32(data, eocd - 20) === 0x07064b50 ? le64(data, eocd - 20 + 8) : null
-      const sig = z64 !== null && z64 < n ? le32(data, z64) : null
-      const t = z64 !== null ? le64(data, z64 + 32) : null
-      const s = z64 !== null ? le64(data, z64 + 40) : null
-      const o = z64 !== null ? le64(data, z64 + 48) : null
+      const record = z64 !== null && z64 + 56 <= n ? this.range(z64, 56) : new Uint8Array()
+      const sig = le32(record, 0)
+      const t = le64(record, 32)
+      const s = le64(record, 40)
+      const o = le64(record, 48)
       const big = Number.MAX_SAFE_INTEGER / 2
       if (z64 === null || sig !== 0x06064b50 || t === null || s === null || o === null || t >= big || s >= big || o >= big) {
         throw corrupt(L('directorio ZIP64 dañado'))
@@ -145,15 +170,16 @@ export class ZipArchive {
     if (cdSize < 0 || cdOffset < 0 || cdSize > 64 * MB || cdOffset > n || cdSize > n) throw corrupt(L('directorio central fuera de rango'))
     // Posible prefijo antes del ZIP (autoextraíble)
     let base = 0
-    if (le32(data, cdOffset) !== 0x02014b50 && totalEntries > 0) {
+    if (totalEntries > 0 && le32(this.range(cdOffset, 4), 0) !== 0x02014b50) {
       const shifted = dirEnd - (cdOffset + cdSize)
-      if (shifted > 0 && le32(data, cdOffset + shifted) === 0x02014b50) base = shifted
+      if (shifted > 0 && le32(this.range(cdOffset + shifted, 4), 0) === 0x02014b50) base = shifted
     }
     const cdStart = cdOffset + base
     if (cdStart + cdSize > n) throw corrupt(L('directorio central fuera de rango'))
     this.base = base
 
-    const list = ZipArchive.directory(data, cdStart, cdSize, totalEntries, limits)
+    const directory = this.range(cdStart, cdSize)
+    const list = ZipArchive.directory(directory, 0, cdSize, totalEntries, limits, typeof source === 'number')
     this.entries = list
     list.forEach((e, i) => {
       if (e.isDirectory) return
@@ -163,7 +189,7 @@ export class ZipArchive {
     })
   }
 
-  static directory(data: Uint8Array, cdStart: number, cdSize: number, totalEntries: number, limits: ZipLimits): ZipEntry[] {
+  static directory(data: Uint8Array, cdStart: number, cdSize: number, totalEntries: number, limits: ZipLimits, packageMode = false): ZipEntry[] {
     // 3. Entradas del directorio central
     const list: ZipEntry[] = []
     let p = cdStart
@@ -201,7 +227,9 @@ export class ZipArchive {
       const name = ZipArchive.decodeName(data.subarray(p + 46, p + 46 + nameLen), (flags & 0x800) !== 0)
       const limitBig = Number.MAX_SAFE_INTEGER / 4
       if (usize >= limitBig || csize >= limitBig || offset >= limitBig) throw archiveLimit(L('tamaños declarados absurdos en «%@»', name))
-      totalUncompressed += usize
+      // Unused media stays on disk. Reads still enforce size, CRC and cumulative limits.
+      const media = /\.(?:mp[34]|m4[av]|wav|wm[av]|mov|avi|mpeg|mpg|webm|ogg|aac|flac|woff2?|otf|ttf|fntdata|jpe?g|png|gif|webp|bmp|tiff?|emf|wmf)$/i.test(name)
+      if (!packageMode || !media) totalUncompressed += usize
       if (totalUncompressed > limits.maxTotalUncompressed) {
         throw archiveLimit(L('descomprimido ocuparía más de %lld MB', Math.floor(limits.maxTotalUncompressed / MB)))
       }
@@ -266,24 +294,25 @@ export class ZipArchive {
 
   private extract(entry: ZipEntry, prefix: number | null): { data: Uint8Array; truncated: boolean } {
     if (entry.flags & 0x1) throw passwordProtected(entry.name)
+    if (entry.uncompressedSize > this.limits.maxEntryUncompressed) throw archiveLimit(entry.name)
     if (!this.budget.consume(Math.min(entry.uncompressedSize, prefix ?? Number.MAX_SAFE_INTEGER))) {
       throw archiveLimit(L('se intentó descomprimir más de %lld MB en total (¿partes repetidas?)', Math.floor(this.limits.maxTotalUncompressed / MB) * 2))
     }
-    const d = this.data
-    const header = this.base + entry.localHeaderOffset
-    if (header < 0 || header + 30 > d.length || le32(d, header) !== 0x04034b50) throw corrupt(L('cabecera local dañada en «%@»', entry.name))
-    const nameLen = le16(d, header + 26) ?? 0, extraLen = le16(d, header + 28) ?? 0
-    const start = header + 30 + nameLen + extraLen
-    if (start < 0 || entry.compressedSize < 0 || start + entry.compressedSize > d.length) throw corrupt(L('datos truncados en «%@»', entry.name))
+    const offset = this.base + entry.localHeaderOffset
+    const d = this.range(offset, 30)
+    if (le32(d, 0) !== 0x04034b50) throw corrupt(L('cabecera local dañada en «%@»', entry.name))
+    const start = offset + 30 + (le16(d, 26) ?? 0) + (le16(d, 28) ?? 0)
+    if (entry.compressedSize > this.limits.maxEntryUncompressed + MB) throw archiveLimit(entry.name)
+    if (start + entry.compressedSize > this.length) throw corrupt(L('datos truncados en «%@»', entry.name))
     switch (entry.method) {
       case 0: {
         if (entry.compressedSize !== entry.uncompressedSize) throw corrupt(L('tamaño inconsistente en «%@»', entry.name))
         const n = Math.min(entry.compressedSize, prefix ?? Number.MAX_SAFE_INTEGER)
-        return { data: d.slice(start, start + n), truncated: n < entry.compressedSize }
+        return { data: this.range(start, n), truncated: n < entry.compressedSize }
       }
       case 8:
         if (entry.uncompressedSize === 0) return { data: new Uint8Array(0), truncated: false }
-        return ZipArchive.inflate(d.subarray(start, start + entry.compressedSize), entry.uncompressedSize, prefix, entry.name)
+        return ZipArchive.inflate(this.range(start, entry.compressedSize), entry.uncompressedSize, prefix, entry.name)
       default:
         throw unsupportedType(L('método de compresión %@ en «%@»', String(entry.method), entry.name))
     }
@@ -338,7 +367,14 @@ export class ZipArchive {
   }
 
   static decodeName(raw: Uint8Array, utf8Flag: boolean): string {
-    const s = strictUTF8(raw) ?? (utf8Flag ? utf8(raw) : Buffer.from(raw).toString('latin1'))
+    let s = strictUTF8(raw)
+    if (s == null && !utf8Flag) {
+      try {
+        const legacy = new TextDecoder('gb18030', { fatal: true }).decode(raw)
+        if (/\p{Script=Han}{2}/u.test(legacy)) s = legacy
+      } catch { /* Keep the existing fallback for non-Chinese names. */ }
+    }
+    s ??= utf8Flag ? utf8(raw) : Buffer.from(raw).toString('latin1')
     return normalizeZipName(s)
   }
 
@@ -377,7 +413,7 @@ export function zipDirectory(path: string, maxEntries: number): ZipEntry[] | nul
     let cdSize = le32(tail, at + 12) ?? 0
     let cdOffset = le32(tail, at + 16) ?? 0
     let dirEnd = tailStart + at
-    if (total === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+    if ((at >= 20 && le32(tail, at - 20) === 0x07064b50) || total === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
       if (at < 20 || le32(tail, at - 20) !== 0x07064b50) return null
       const z64 = le64(tail, at - 20 + 8)
       if (z64 === null || z64 + 56 > size) return null

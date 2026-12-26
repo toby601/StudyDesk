@@ -5,15 +5,15 @@ import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import type { AnswerOf } from '@shared/schema/exercises'
 import { RichText } from '@renderer/lib/RichText'
-import { Button, canAutoFocus, cx, Icon, useTouchOnly } from '@renderer/design'
+import { Button, canAutoFocus, cx, Icon } from '@renderer/design'
 import { wordCount } from '../normalize'
 import type { GradeResult } from '../types'
-import { KeyCap, ReturnKey } from '../ui'
+
 import type { InputProps } from './shared'
 import { WrittenTools } from './WrittenTools'
 import { answerField } from './answerField'
 
-export function OpenInput({ answer, draft, set, locked, autoFocus, onSubmit, exam }: InputProps<AnswerOf<'open'>>) {
+export function OpenInput({ answer, draft, set, locked, autoFocus, onSubmit }: InputProps<AnswerOf<'open'>>) {
   const { t } = useTranslation('study')
   const ref = useRef<HTMLTextAreaElement>(null)
   const words = wordCount(draft.text)
@@ -29,8 +29,6 @@ export function OpenInput({ answer, draft, set, locked, autoFocus, onSubmit, exa
     // con el dedo no: sacaría el teclado al llegar a cada pregunta (se escribe al tocar el campo)
     if (autoFocus && !locked && canAutoFocus()) requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }))
   }, [autoFocus, locked])
-  const mac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
-  const touch = useTouchOnly()
   return (
     <div className="flex flex-col gap-1.5">
       <textarea
@@ -61,14 +59,6 @@ export function OpenInput({ answer, draft, set, locked, autoFocus, onSubmit, exa
       <WrittenTools locked={!!locked} value={draft.text} append={s=>set(d=>({...d,text:d.text?d.text+'\n'+s:s}))}/>
       <div className="flex items-center justify-between t-footnote text-text3 px-1">
         <span className={cx('tabular', over && 'text-warning')}>{answer.maxWords ? t('ex.open.wordsOf', { count: words, max: answer.maxWords }) : t('ex.open.words', { count: words })}</span>
-        {/* el atajo, solo con teclado (con el dedo se comprueba con el botón) */}
-        {!locked && !touch && !exam && (
-          <span className="inline-flex items-center gap-1">
-            <KeyCap>{mac ? '⌘' : 'Ctrl'}</KeyCap>
-            <KeyCap><ReturnKey /></KeyCap>
-            <span className="ml-1">{t('ex.open.toCheck')}</span>
-          </span>
-        )}
       </div>
     </div>
   )

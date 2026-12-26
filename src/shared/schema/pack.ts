@@ -40,7 +40,7 @@ export interface ExamInfo {
   location?: string
 }
 
-export interface PackUnit { id: ItemID; title: string; summary?: string; skillIDs: ItemID[] }
+export interface PackUnit { deadline?: string; startDay?: string; daily?: number; gaps?: string[]; id: ItemID; title: string; summary?: string; skillIDs: ItemID[] }
 
 export interface ContentCounts { lessonBlocks: number; exercises: number; templates: number; cards: number; decks: number }
 
@@ -125,6 +125,8 @@ export interface GenerationRecord {
 export interface CanvasLink { host: string; courseID: number; courseName: string }
 
 export interface Pack {
+  studyPlans?: PackUnit[]
+  activePlan?: string
   schema: number
   id: ItemID
   title: string
@@ -207,6 +209,7 @@ export function decodePackUnit(raw: unknown): PackUnit | undefined {
   const seen = new Set<string>()
   return prune({
     id: flexStr(raw, 'id') ?? IDs.short(5), title: flexStr(raw, 'title') ?? '', summary: str(raw, 'summary'),
+    deadline:str(raw,'deadline'),startDay:str(raw,'startDay'),daily:int(raw,'daily'),gaps:Array.isArray(raw.gaps)?strings(raw,'gaps'):undefined,
     skillIDs: strings(raw, 'skillIDs').filter((s) => (seen.has(s) ? false : (seen.add(s), true)))
   })
 }
@@ -318,6 +321,8 @@ export function decodePack(raw: unknown, d = 0): Pack {
     // el icono es un pixel-art del catálogo; los SF Symbols de los cursos anteriores se traducen al más cercano
     icon: CourseIconCatalog.resolve(str(c, 'icon') ?? '', subject, title), hue: num(c, 'hue') ?? 0.6,
     created: date(c, 'created') ?? nowISO(), updated: date(c, 'updated') ?? nowISO(), exam: nested(c, 'exam', decodeExamInfo, d),
+    studyPlans: Array.isArray(c.studyPlans) ? uniquifyIDs(list(c,'studyPlans',decodePackUnit,d)) : undefined,
+    activePlan: str(c,'activePlan'),
     units: uniquifyIDs(list(c, 'units', decodePackUnit, d)), skills,
     blueprint: nested(c, 'blueprint', decodeBlueprint, d), glossary: list(c, 'glossary', decodeGlossaryEntry, d),
     formulaSheet: list(c, 'formulaSheet', decodeFormulaGroup, d), sources: list(c, 'sources', decodeSourceMeta, d),
@@ -361,7 +366,7 @@ export function decodeSkill(raw: unknown, d = 0): Skill {
 // MARK: Escribir
 
 export const encodeExamInfo = (v: ExamInfo): JSONObject => pickKeys(v, ['title', 'date', 'durationMinutes', 'totalPoints', 'aids', 'notes', 'location'])
-export const encodePackUnit = (v: PackUnit): JSONObject => pickKeys(v, ['id', 'title', 'summary', 'skillIDs'])
+export const encodePackUnit = (v: PackUnit): JSONObject => pickKeys(v, ['id', 'title', 'summary', 'skillIDs','deadline','startDay','daily','gaps'])
 export const encodeContentCounts = (v: ContentCounts): JSONObject => pickKeys(v, ['lessonBlocks', 'exercises', 'templates', 'cards', 'decks'])
 
 export function encodeSkillRef(v: SkillRef): JSONObject {
@@ -386,6 +391,8 @@ export const encodeGenerationRecord = (v: GenerationRecord): JSONObject =>
 export function encodePack(p: Pack): JSONObject {
   const out = pickKeys(p, ['schema', 'id', 'title', 'subject', 'courseCode', 'language', 'examLanguage', 'icon', 'hue', 'created', 'updated', 'guidance', 'selfPaced', 'goalKind'])
   if (p.exam) out.exam = encodeExamInfo(p.exam)
+  if (p.studyPlans) out.studyPlans = p.studyPlans.map(encodePackUnit)
+  if (p.activePlan) out.activePlan = p.activePlan
   out.units = p.units.map(encodePackUnit)
   out.skills = p.skills.map(encodeSkillRef)
   if (p.blueprint) out.blueprint = encodeBlueprint(p.blueprint)

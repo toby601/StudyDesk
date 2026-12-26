@@ -32,12 +32,10 @@ function inBank(packId: string, ex: Exercise): boolean {
 /** Corrige con IA una respuesta abierta (null = sin IA: autoevaluación). */
 export async function gradeOpenWithAI(packId: string, exercise: Exercise, answer: string): Promise<GradeResult | null> {
   if (isDemo() && useStudyStore.getState().courses[packId]?.demo) return null
-  try {
-    const base = { packId, exerciseId: exercise.id, answer, skillId: exercise.skill || undefined }
-    return aiResult(await invoke('study.gradeOpen', inBank(packId, exercise) ? base : { ...base, exercise }))
-  } catch {
-    return null
-  }
+  const base = { packId, exerciseId: exercise.id, answer, skillId: exercise.skill || undefined }
+  const result = aiResult(await invoke('study.gradeOpen', inBank(packId, exercise) ? base : { ...base, exercise }))
+  if (!result) throw new Error('Incomplete grade')
+  return result
 }
 
 /**

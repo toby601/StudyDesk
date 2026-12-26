@@ -137,9 +137,9 @@ export function Sidebar({ todayCount = 0 }: { todayCount?: number }) {
         ))}
       </div>
 
-      <div className={cx('px-4 mt-5 mb-1 t-ui font-semibold text-text3', collapsed && 'invisible')}>{t('nav.courses')}</div>
+
       {/* la lista de cursos es lo que se desplaza; «Nuevo curso» es su última fila */}
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 pb-2">
+      <div className="mt-4 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 pb-2">
         <SidebarCourses collapsed={collapsed} />
       </div>
 

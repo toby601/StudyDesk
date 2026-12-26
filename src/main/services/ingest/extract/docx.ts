@@ -10,13 +10,12 @@ import { charCount, trimWS, trimWSNL } from '../text/unicode'
 import { Markers } from './markers'
 import { ommlText } from './mathLinearizer'
 import {
-  coreProperties, mainPart, MAX_PART_BYTES, openPackage, parsePart, PartName, readAuxiliaryPart, relationships, renderBlocks,
+  coreProperties, mainPart, MAX_PART_BYTES, withPackage, parsePart, PartName, readAuxiliaryPart, relationships, renderBlocks,
   ScriptedText, tidy, usableTitle, wordScript, WORD_SKIPPED, type Block, type ScriptPosition
 } from './ooxml'
 
 export async function extractDOCX(path: string, ctx: IngestContext): Promise<SourceDocument> {
-  const zip = openPackage(path, ctx.options)
-  return extractDOCXFromZip(zip, ctx)
+  return withPackage(path, ctx.options, zip => extractDOCXFromZip(zip, ctx))
 }
 
 export function extractDOCXFromZip(zip: ZipArchive, ctx: IngestContext): SourceDocument {

@@ -3,6 +3,8 @@ import type { HomePlanItem } from './home'
 
 declare module './contract' {
   interface RpcMethods {
+    'generation.suggestPlan': {args:{id:string; goal:string; language:string};result:{title:string;skills:string[];reason:string;gaps:string[]}}
+    'course.studyPlan': {args:{id:string; action:'save'|'switch'|'remove'; planId?:string; title?:string; goal?:string; deadline?:string; daily?:number; gaps?:string[]; skills?:string[]};result:void}
     'course.overview': { args: { id: string }; result: CourseOverview }
   }
 }

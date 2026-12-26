@@ -13,16 +13,35 @@ import { useLatestRunsMap } from '@renderer/screens/course/runs'
 import { showsAsSample } from '@renderer/lib/sample'
 
 export function SidebarCourses({ collapsed }: { collapsed: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const l=(zh:string,en:string,es:string)=>i18n.language.startsWith('zh')?zh:i18n.language.startsWith('es')?es:en
   const { courses } = useCourses()
   const runs = useLatestRunsMap()
   const route = useNav((s) => s.route)
   const activeId = route.name === 'course' || route.name === 'study' ? route.id : null
 
+  const prefix=/^期末冲刺\s*[·•]\s*(?=\S)/
+  const finals=courses.filter(c=>prefix.test(c.title))
+  const regular=courses.filter(c=>!prefix.test(c.title))
+  const byDate=(a:typeof courses[number],b:typeof courses[number])=>
+    (a.examDate||'9999').localeCompare(b.examDate||'9999')||a.title.localeCompare(b.title)
+  finals.sort(byDate)
+  const paired=regular.filter(c=>c.subject && c.examDate && finals.some(f=>f.subject===c.subject && f.examDate===c.examDate))
+  if(finals.length) regular.sort(byDate)
+  const groups=finals.length ? [
+    {name:l('期末冲刺','Finals','Exámenes finales'),rows:finals,review:true},
+    {name:l('日常课程','Regular courses','Cursos habituales'),rows:regular,review:false}
+  ] : [{name:t('nav.courses'),rows:regular,review:false}]
+
   return (
     <div className="flex flex-col gap-px">
       {!courses.length && <div className={cx('px-2.5 py-1 t-ui text-text3', collapsed && 'hidden')}>{t('nav.noCourses')}</div>}
-      {courses.map((c, i) => {
+      {groups.map(({name,rows,review},index)=>rows.length>0&&(
+        <div key={name} role="group" aria-label={name} className={cx('flex flex-col gap-px',index>0&&'mt-2 border-t border-line pt-2')}>
+          {!collapsed&&<div className="mb-1 px-2 py-1 t-ui font-semibold text-text2">{name}</div>}
+          {rows.map((c, i) => {
+        const title=sampleLabel(c.id,review?c.title.replace(prefix,''):c.title)
+        const original=!review && paired.includes(c)
         const active = c.id === activeId
         // un curso de ejemplo dice que lo es, no la cuenta atrás de un examen que no es del estudiante (A4-P1-1)
         const sample = showsAsSample(c.id)
@@ -46,27 +65,29 @@ export function SidebarCourses({ collapsed }: { collapsed: boolean }) {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: 0.03 * i }}
             onClick={(e) => goFromSidebar(e, { name: 'course', id: c.id })}
-            aria-label={collapsed ? sampleLabel(c.id, c.title) : undefined}
+            aria-label={collapsed||review ? sampleLabel(c.id,c.title) : undefined}
+            title={collapsed?undefined:sampleLabel(c.id,c.title)}
             aria-current={active ? 'page' : undefined}
             className={cx('no-drag relative flex w-full items-center gap-2.5 rounded-[10px] px-1.5 py-1.5 text-left transition-colors', !active && 'hover:bg-fill1', collapsed && 'justify-center')}
           >
             {active && <motion.span layoutId="sidebar-selection" transition={spring.snappy} className="absolute inset-0"><SelectionPaint seed="barra" /></motion.span>}
-            <span className="relative">
+            <span className="relative shrink-0">
               <CourseIcon icon={c.icon} hue={c.hue} size={30} title={sampleLabel(c.id, c.title)} animation="drop" radius={8} />
+              {collapsed&&review&&<span aria-hidden className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-accent text-white"><Icon name="clock" size={11}/></span>}
               {problem && <span aria-hidden className={cx('absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full', issue === 'failed' ? 'bg-danger' : 'bg-warning')} />}
               {/* con la barra plegada es la única señal de que sigue creándose (el texto va en el tooltip) */}
               {(building || issue === 'building') && <span aria-hidden className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent animate-pulse motion-reduce:animate-none" />}
             </span>
             {!collapsed && (
               <span className="relative min-w-0 flex-1">
-                <span className="block truncate t-ui font-medium text-text">{sampleLabel(c.id, c.title)}</span>
+                <span className="block truncate t-ui font-medium text-text">{title}</span>
                 {marker ? (
                   <span className={cx('block truncate text-[12px] leading-4', issue === 'failed' ? 'text-danger' : issue === 'building' || building ? 'text-accent-text' : 'text-warning')}>{marker}</span>
                 ) : partial ? (
                   <span className="block truncate text-[12px] leading-4 text-warning">{t('course:failure.marker.partial')}</span>
                 ) : (
-                  <span className={cx('block truncate text-[12px] leading-4', soon ? 'text-accent-text' : 'text-text3')}>
-                    {sample ? t('nav.sampleCourse') : n != null && n >= 0 ? (n === 0 ? t('nav.examToday') : n === 1 ? t('nav.examTomorrow') : t('nav.examInDays', { count: n })) : c.subject}
+                  <span className={cx('block truncate text-[12px] leading-4', soon && !original ? 'text-accent-text' : 'text-text3')}>
+                    {original ? l(c.skillCount+' 个主题',c.skillCount+(c.skillCount===1?' topic':' topics'),c.skillCount+(c.skillCount===1?' tema':' temas')) : sample ? t('nav.sampleCourse') : n != null && n >= 0 ? (n === 0 ? t('nav.examToday') : n === 1 ? t('nav.examTomorrow') : t('nav.examInDays', { count: n })) : c.subject}
                   </span>
                 )}
               </span>
@@ -80,7 +101,9 @@ export function SidebarCourses({ collapsed }: { collapsed: boolean }) {
         ) : (
           row
         )
-      })}
+          })}
+        </div>
+      ))}
       <NewCourseRow collapsed={collapsed} delay={0.03 * courses.length} />
     </div>
   )

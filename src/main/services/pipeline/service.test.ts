@@ -140,6 +140,21 @@ describe('crear un curso', () => {
     expect(svc.runs().find((x) => x.id === runId)).toMatchObject({ state: 'done', stageLabel: 'Terminado' })
   })
 
+  it('replans selected existing materials without a new upload or overwriting the original', async () => {
+    const original = store(packId).loadPack()
+    const id=original.sources[0].id
+    const input={...BASE,title:'New term',topics:'Only fractions',goal:'Prove results',materialIds:[id],officialIds:[],examDate:'2027-01-20T09:00:00Z'}
+    await expect(svc.start(undefined,{...input,materialIds:['missing']},packId)).rejects.toMatchObject({code:'invalid_args'})
+    const next=await svc.start(undefined,input,packId)
+    expect(next.packId).not.toBe(packId)
+    const state=await svc.whenFinished(next.runId)
+    expect(state?.request).toMatchObject({topics:input.topics,goal:input.goal,mode:{kind:'create'}})
+    expect(svc.run(next.runId)?.state).toBe('done')
+    expect(store(next.packId).loadPack().sources.map(s=>s.id)).toEqual([id])
+    expect(store(packId).loadPack()).toEqual(original)
+    await svc.removePack(next.packId,()=>getLibrary().deletePack(next.packId))
+  })
+
   it('«Pedir cambios» recoge la petición de «Preparar más ejercicios», amplía solo esa habilidad y se deshace', async () => {
     const s = store(packId)
     const pack = s.loadPack()
@@ -199,6 +214,13 @@ describe('crear un curso', () => {
     await svc.drafts.idle(e.draftId)
     await new Promise((r) => setTimeout(r, 20))
     expect(store(packId).loadPack().sources.some((x) => x.title === 'Mixtas')).toBe(true)
+    for (const title of ['First update', 'Second update']) {
+      const batch = svc.drafts.addText(undefined, 'Additional lecture notes on mixed fractions and percentages.', title)
+      const receipt = await svc.attachBatch(packId, batch.draftId)
+      expect(receipt.moved).toBe(1)
+      expect(store(packId).loadPack().sources.find(x=>x.id===receipt.ids[0])?.title).toBe(title)
+      expect((await svc.attachBatch(packId,batch.draftId)).moved).toBe(0)
+    }
     expect(() => svc.attachMaterials('no-existe', d.draftId)).toThrow()
     expect(() => svc.attachMaterials(packId, '../x')).toThrow()
   })

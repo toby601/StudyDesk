@@ -1,3 +1,4 @@
+import { displayFileName } from '../../../shared/displayFileName'
 // Canal de lectura (port de Ingest.swift y de `WebIngest` de WebFetcher.swift): comprueba el archivo, detecta su tipo, llama
 // al extractor y aplica los retoques comunes (límite de páginas, título razonable, metadatos y avisos acotados).
 import { extractMedia } from './extract/media'
@@ -35,7 +36,8 @@ export function baseName(path: string): string {
 
 /** Título de reserva de un archivo: el nombre sin extensión y con los «_» como espacios. */
 export function titleFromFileName(path: string): string {
-  return baseName(path).replace(/_/g, ' ')
+  const name = baseName(path).replace(/_/g, ' ')
+  return displayFileName(name)
 }
 
 // MARK: Archivos

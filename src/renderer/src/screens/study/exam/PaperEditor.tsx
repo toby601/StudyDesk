@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { ExamBuilder } from '@engine/study'
-import { paperKinds, validPaper, type Paper, type PaperPart } from '@shared/mockPaper'
+import { paperKindMatches, paperKinds, validPaper, type Paper, type PaperPart } from '@shared/mockPaper'
 import type { CourseData } from '../data'
 
 const key = (id:string) => 'studydesk.exam.v1:' + id
@@ -33,6 +33,16 @@ export function PaperEditor({ loading,setLoading,data,custom,toggle,paper,change
   const [lastNotes,setLastNotes]=useState(paper.reviewNotes??'')
   const [error,setError]=useState('')
   const [generating,setGenerating]=useState(false)
+  const historyKey = key(data.pack.id)+':recent-prompts'
+  function priorPrompts() {
+    const current = paper.parts.flatMap(x=>x.generated?.map(q=>q.prompt)??[])
+    let older: string[] = []
+    try {
+      const stored=JSON.parse(localStorage.getItem(historyKey)??'[]')
+      if(Array.isArray(stored)) older=stored.filter(v=>typeof v==='string')
+    } catch { /* no local history */ }
+    return [...new Set([...current,...older])].slice(0,40).map(s=>s.slice(0,600))
+  }
   const reference=useRef('')
   const ready=paper.parts.every(x=>x.generated?.length===x.count)
   const all=paper.parts.flatMap(x=>x.generated??[])
@@ -43,7 +53,11 @@ export function PaperEditor({ loading,setLoading,data,custom,toggle,paper,change
   const generate=async(recheck=false)=>{
     setLoading(true);setGenerating(true);setError('')
     try{
-      const result=await api.invoke('study.analyzePaper',{path:reference.current,range:importedRange.current,topics:data.skills.map(({id,title})=>({id,title})),plan:recheck?paper:strip(paper),recheck,instructions:notes,previous:recheck?[]:paper.parts.flatMap(x=>x.generated?.map(q=>q.prompt)??[])})
+      const result=await api.invoke('study.analyzePaper',{path:reference.current,range:importedRange.current,topics:data.skills.map(({id,title})=>({id,title})),plan:recheck?paper:strip(paper),recheck,instructions:notes,previous:recheck?priorPrompts().filter(p=>!all.some(q=>q.prompt.slice(0,600)===p)):priorPrompts()})
+      try {
+        const prompts=result.parts.flatMap(x=>x.generated?.map(q=>q.prompt.slice(0,600))??[])
+        localStorage.setItem(historyKey,JSON.stringify([...new Set([...prompts,...priorPrompts()])].slice(0,40)))
+      } catch { /* saving the paper itself takes priority */ }
       setLastNotes(notes);update({...result,simulation:true,reviewNotes:notes})
     }catch(e){if(!ready)update({...strip(paper),simulation:true});setError((ready?l('本次未通过，仍显示原卷。','Review failed. Previous paper retained. ','Falló la revisión. Se conserva el anterior. '):'')+(e as Error).message)}finally{setLoading(false);setGenerating(false)}
   }
@@ -62,7 +76,7 @@ export function PaperEditor({ loading,setLoading,data,custom,toggle,paper,change
     }catch(e){toast.error((e as Error).message)}finally{setLoading(false)}
   }
   const skills=Object.fromEntries(data.skills.map(s=>[s.id,s]))
-  const refs=custom?ExamBuilder.pool(skills).refs:[]
+  const refs=custom?ExamBuilder.pool(skills,true,true).refs:[]
   return <fieldset disabled={loading} className="mt-4 min-w-0" data-paper-editor>
     <div className="flex gap-1 rounded-xl bg-sunken p-1">{[false,true].map((v,i)=><button key={i} aria-pressed={custom===v} className={'flex-1 rounded-lg p-2 t-ui '+(custom===v?'bg-surface shadow-sm font-medium':'text-text2')} onClick={()=>toggle(v)}>{v?l('自定义组卷','Custom paper','Personalizar'):l('课程默认','Course default','Predeterminado')}</button>)}</div>
     {custom && <div className="mt-4 grid gap-3">
@@ -97,8 +111,9 @@ export function PaperEditor({ loading,setLoading,data,custom,toggle,paper,change
         const candidates=refs.filter(r=>{
           const s=skills[r.skillID]
           const e=r.isTemplate?s.templates.find(t=>t.id===r.id.split('#')[0]):s.exercises.find(t=>t.id===r.id)
-          return (!x.skills.length||x.skills.includes(r.skillID))&&(!x.level||x.level===r.level)&&(x.kind==='any'||e?.answer.kind===x.kind)
+          return (!x.skills.length||x.skills.includes(r.skillID))&&(!x.level||x.level===r.level)&&paperKindMatches(x.kind,e?.answer.kind??'')
         })
+        const written=candidates.some(r=>(!x.ids?.length||x.ids.includes(r.id))&&skills[r.skillID].exercises.some(e=>e.id===r.id&&e.answer.kind==='open'))
         const count=candidates.filter(r=>!x.ids?.length||x.ids.includes(r.id)).length
         return <div key={i} data-paper-part className="rounded-2xl border border-line p-3">
           <div className="flex items-center gap-3"><input className={input+' flex-1 font-medium'} aria-label={l('分区名称','Section','Sección')} value={x.title} maxLength={100} onChange={e=>patch(i,{title:e.target.value})}/>
@@ -113,11 +128,21 @@ export function PaperEditor({ loading,setLoading,data,custom,toggle,paper,change
           {x.generated && <details className="mt-3 t-footnote"><summary className="cursor-pointer">{l('预览新题','Preview','Vista previa')} · {x.generated.length}</summary>
             {x.generated.map((q,j)=><div key={j} className="mt-2 border-t border-line pt-2 whitespace-pre-wrap break-words"><p>{j+1}. {q.prompt}</p>{q.kind==='choice' && q.options?.map((o,k)=><p key={k}>{String.fromCharCode(65+k)}. {o}</p>)}
               {x.count>1 && <button className="mt-2 text-danger" onClick={()=>patch(i,{count:x.count-1,generated:x.generated!.filter((_,k)=>k!==j)})}>{l('移除此题','Remove question','Quitar pregunta')}</button>}</div>)}</details>}
-          <details className="mt-3 t-footnote"><summary className="cursor-pointer">{l('知识点范围','Topics','Temas')} · {x.skills.length||l('全部知识点','All topics','Todos')} {!paper.simulation && <span className={count<x.count?'text-danger':'text-text2'}>{count} {l('题可用','available','disponibles')}</span>}</summary>
-            <div className="my-2 grid max-h-60 gap-2 overflow-auto">{data.skills.map(s=><label key={s.id}><input type="checkbox" checked={x.skills.includes(s.id)} onChange={()=>patch(i,{skills:toggleId(x.skills,s.id),ids:[]})}/> {s.title}</label>)}
+          <details className="mt-3 t-footnote">
+            <summary className="cursor-pointer rounded-lg bg-sunken px-3 py-2.5">
+              <span className="inline-flex w-[90%] flex-wrap items-center justify-between gap-x-3 gap-y-1 align-middle">
+                <span>{l('知识点范围','Topics','Temas')} · {x.skills.length ? l('已选 ','Selected ','Selección ')+x.skills.length+'/'+data.skills.length : l('全部知识点','All topics','Todos')}</span>
+                {!paper.simulation && <span className={count<x.count?'text-danger':'text-text2'}>{count} {l('题可用','available','disponibles')}</span>}
+              </span>
+            </summary>
+            <div className="my-2 grid max-h-60 gap-2 overflow-auto">
+            <button type="button" className="justify-self-start rounded-lg border border-line px-3 py-2" onClick={()=>patch(i,{skills:[],ids:[]})}>{l('使用全部知识点','Use all topics','Usar todos')}</button>
+            {data.skills.map(s=><label className="flex items-center gap-2 py-1" key={s.id}><input type="checkbox" checked={x.skills.includes(s.id)} onChange={()=>patch(i,{skills:toggleId(x.skills,s.id),ids:[]})}/> {s.title}</label>)}
             {!paper.simulation && <><p className="text-text3">{l('不勾选时从全部候选题中抽取。','Leave empty to draw from all candidates.','Sin selección se usan todas.')}</p>
             {candidates.map(r=><label key={r.id} className="truncate"><input type="checkbox" checked={!!x.ids?.includes(r.id)} onChange={()=>patch(i,{ids:toggleId(x.ids??[],r.id)})}/> {skills[r.skillID].exercises.find(e=>e.id===r.id)?.prompt.map(b=>'md' in b?b.md:'').join(' ')||r.id}</label>)}</>}</div>
           </details>
+          {!paper.simulation && count<x.count && <p className="mt-2 t-footnote text-danger">{l('还差 '+(x.count-count)+' 题，请调整范围、难度或题量。','Not enough questions. Adjust topics, level or count.','Faltan preguntas. Ajusta los temas, nivel o cantidad.')}</p>}
+          {!paper.simulation && written && <p className="mt-2 t-footnote text-text2">{l('含主观题，交卷时由当前 AI 批改。','Written responses go to your AI for grading.','Tu IA corregirá las respuestas abiertas.')}</p>}
         </div>
       })}
       <Button variant="ghost" disabled={paper.parts.length>=30} onClick={()=>update({...paper,parts:[...paper.parts,part(paper.parts.length+1)]})}>{l('＋ 添加分区','+ Section','+ Sección')}</Button>

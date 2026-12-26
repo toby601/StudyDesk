@@ -2,6 +2,7 @@ import { uiTemplate } from '@shared/ai/translatedUI'
 // IPC de «Crear curso» (create.*) y del equipo que crea y amplía cursos (generation.*). La lógica vive en
 // `@main/services/pipeline`; aquí se validan los argumentos, se avisa a la interfaz y se pone lo que solo tiene Electron: el
 // navegador de plataformas (con la sesión del estudiante) y el dibujante de páginas para las herramientas de la IA.
+import { overview } from '@main/services/study'
 import { IDs } from '@engine/base/ids'
 import type { GenerationRequest } from '@engine/pipeline'
 import type { PageInfo } from '@engine/platforms/page'
@@ -132,8 +133,33 @@ export function register(): void {
         }
       } finally { jobs.delete(job) }
     }
-    const o = obj(args)
-    return s.drafts.addFiles(str(o, 'draftId', 64, false), paths(o, ctx.remote?.deviceId))
+    const files = paths(request, ctx.remote?.deviceId)
+    const draftId = str(request, 'draftId', 64, false)
+    // Existing courses and change requests can submit ZIP files without a preview.
+    if (!ctx.remote && files.some(file => /\.zip$/i.test(file))) {
+      const id = s.drafts.open(draftId)
+      const staged: string[] = []
+      const dirs: string[] = []
+      try {
+        for (const file of files) {
+          if (!/\.zip$/i.test(file)) {
+            staged.push(file)
+            continue
+          }
+          const preview = previewZip(file)
+          const result = await extractZip(file, s.drafts.directory(id), preview.version,
+            preview.files.map((_, i) => i), new AbortController().signal, () => undefined)
+          dirs.push(result.dir)
+          staged.push(...result.paths)
+        }
+        return s.drafts.queueExtracted(id, staged)
+      } finally {
+        void s.drafts.idle(id).then(async () => {
+          for (const dir of dirs) await rm(dir, { recursive: true, force: true, maxRetries: 3 })
+        }).catch(() => undefined)
+      }
+    }
+    return s.drafts.addFiles(draftId, files)
   })
   handle('create.addText', (args) => {
     const o = obj(args)
@@ -155,16 +181,22 @@ export function register(): void {
   })
   handle('create.attachToCourse', (args) => {
     const o = obj(args)
+    if (o.wait === true) return s.attachBatch(str(o, 'packId', 200) as string, str(o, 'draftId', 64) as string)
     return s.attachMaterials(str(o, 'packId', 200), str(o, 'draftId', 64))
   })
   handle('create.start', (args) => {
     const o = obj(args)
-    return s.start(str(o, 'draftId', 64, false), o.request)
+    return s.start(str(o, 'draftId', 64, false), o.request, str(o, 'fromPackId', 200, false))
   })
 
+  handle('generation.suggestPlan', args=>{
+    const o=obj(args)
+    const id=str(o,'id',200) as string
+    return s.suggestPlan(id,str(o,'goal',1320) as string,str(o,'language',32) as string,overview(id).skills)
+  })
   handle('generation.extend', (args) => {
     const o = obj(args)
-    return s.extend(str(o, 'packId', 200), str(o, 'instruction', 4000), str(o, 'skillId', 200, false))
+    return s.extend(str(o, 'packId', 200), str(o, 'instruction', 4000), str(o, 'skillId', 200, false),str(o,'gapPlanId',200,false))
   })
   handle('generation.runs', () => s.runs())
   handle('generation.run', (args) => s.run(str(obj(args), 'id', 100)))

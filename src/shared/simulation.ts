@@ -1,3 +1,4 @@
+import { weakOptions } from './questionQuality'
 import { decodeExercise, type Exercise } from './schema/exercises'
 import type { Paper } from './mockPaper'
 export const supported = ['choice','numeric','truefalse','short','open']
@@ -21,7 +22,7 @@ export function verifyQuestions(p:Paper, topics:string[], reference='') {
         :q.kind==='truefalse'? typeof a!=='boolean'
         :q.kind==='open'? !clean(a,2000)||!Array.isArray(q.rubric)||q.rubric.length<2||q.rubric.length>8||q.rubric.some(c=>!c||!clean(c.text,400)||!Number.isInteger(c.points)||c.points<1||c.points>1000)
         :q.kind==='short'? !clean(a,200)
-        : !Array.isArray(opts)||opts.length<2||opts.length>8||!opts.every(o=>clean(o,800))||new Set(opts.map(norm)).size!==opts.length||typeof a!=='number'||!Number.isInteger(a)||a<0||a>=opts.length) throw Error('题目答案或选项无效，请重新生成。')
+        : !Array.isArray(opts)||opts.length<2||opts.length>8||!opts.every(o=>clean(o,800))||weakOptions(opts)||typeof a!=='number'||!Number.isInteger(a)||a<0||a>=opts.length) throw Error('题目答案或选项无效，请重新生成。')
     }
   }
 }

@@ -11,7 +11,7 @@ import { trimWSNL } from '../text/unicode'
 import { collapse, extractHTML } from './htmlExtractor'
 import { parseHTML, type HNode } from './htmlParser'
 import { Markers } from './markers'
-import { MAX_PART_BYTES, openPackage, PartName, readXmlPart, resolvePart, usableTitle } from './ooxml'
+import { MAX_PART_BYTES, withPackage, PartName, readXmlPart, resolvePart, usableTitle } from './ooxml'
 
 interface ManifestItem { id: string; href: string; mediaType: string; properties: string }
 interface Package { opfPath: string; root: XNode; manifest: Map<string, ManifestItem>; spine: Array<{ idref: string; linear: boolean }> }
@@ -19,7 +19,7 @@ interface TOCEntry { title: string; depth: number; path: string }
 interface TOC { entries: TOCEntry[]; titleByPath: Map<string, string> }
 
 export async function extractEPUB(path: string, ctx: IngestContext): Promise<SourceDocument> {
-  return extractEPUBFromZip(openPackage(path, ctx.options), ctx)
+  return withPackage(path, ctx.options, zip => extractEPUBFromZip(zip, ctx))
 }
 
 export function extractEPUBFromZip(zip: ZipArchive, ctx: IngestContext): SourceDocument {

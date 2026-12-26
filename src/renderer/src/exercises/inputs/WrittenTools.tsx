@@ -25,9 +25,9 @@ export function WrittenTools({locked,value,append}:{locked:boolean;value:string;
       {!api.remote && <label className="cursor-pointer rounded-lg bg-sunken px-3 py-2 font-medium text-text">{busy?l('识别中…','Reading…','Leyendo…'):l('识别手写图片','Read handwriting','Leer manuscrito')}
         <input type="file" hidden disabled={busy||locked||!!draft} accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0];if(file)void read(file);e.target.value=''}}/>
       </label>}
-      <span>{l('公式示例','Formula','Fórmula')} <code>$PV=nRT$</code></span>
+
     </div>
-    {!api.remote && <span>{l('选图后将原图发给当前 AI。请核对符号和单位，只有确认后的文字计入答案。','The selected image goes to your AI. Only confirmed text is graded.','La imagen se enviará a tu IA. Solo se evalúa el texto confirmado.')}</span>}
+    {!api.remote && <span>{l('图片会发给当前 AI，确认后才会填入答案。','The selected image goes to your AI. Only confirmed text is graded.','La imagen se enviará a tu IA. Solo se evalúa el texto confirmado.')}</span>}
     {error && <p role="alert" className="text-danger">{error}</p>}
     {photo && <img src={photo} className="max-h-64 max-w-full object-contain" alt={l('待核对的手写稿','Handwriting','Manuscrito')}/>}
     {draft!=='' && <div className="grid gap-2 rounded-xl bg-sunken p-3">
